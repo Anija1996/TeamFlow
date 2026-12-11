@@ -1,26 +1,22 @@
+
 require("dotenv").config();
 
-const express = require("express");
-const cors = require("cors");
-const connectDB = require("./config/db");
+const connectDB = require("./db");
+const app = require("./app");
 
-const app = express();
-
-app.use(cors({ origin: "http://localhost:5173" }));
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.send("TeamFlow API is running");
-});
+const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
 
-  const PORT = process.env.PORT || 5000;
-
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
 };
 
 startServer();

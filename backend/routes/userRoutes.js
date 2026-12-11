@@ -1,4 +1,5 @@
 const express = require("express");
+
 const userValidation = require("../validations/userValidation");
 
 const router = express.Router();

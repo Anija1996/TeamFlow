@@ -1,14 +1,24 @@
+
 const userValidation = (req, res, next) => {
-    const { name, email, password, role } = req.body;
+  const { name, email, password, role } = req.body;
 
-    if (!name || !email || !password || !role) {
-        return res.status(400).json({
-        success: false,
-        message: "Please provide all required fields",
-        });
-    }
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    password.length < 8 ||
+    !["Project Manager", "Team Member"].includes(role)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "Please provide a valid name, email, password (minimum 8 characters), and role",
+    });
+  }
 
-    next();
+  next();
 };
 
 module.exports = userValidation;

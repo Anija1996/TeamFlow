@@ -1,20 +1,42 @@
-
 const express = require("express");
 
-const router = express.Router();
+const protect = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
 
 const {
   createTask,
   getTasks,
   getTaskById,
   updateTask,
+  updateTaskStatus,
   deleteTask,
 } = require("../controllers/taskController");
 
-router.post("/", createTask);
+const router = express.Router();
+
+router.use(protect);
+
+router.post(
+  "/",
+  authorizeRoles("Project Manager"),
+  createTask
+);
+
 router.get("/", getTasks);
 router.get("/:id", getTaskById);
+
+router.patch(
+  "/:id/status",
+  authorizeRoles("Team Member"),
+  updateTaskStatus
+);
+
 router.put("/:id", updateTask);
-router.delete("/:id", deleteTask);
+
+router.delete(
+  "/:id",
+  authorizeRoles("Project Manager"),
+  deleteTask
+);
 
 module.exports = router;

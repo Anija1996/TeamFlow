@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const taskSchema = new mongoose.Schema(
@@ -6,18 +7,25 @@ const taskSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Project",
       required: true,
+      index: true,
     },
     title: {
       type: String,
       required: true,
+      trim: true,
+      maxlength: 150,
     },
     description: {
       type: String,
+      trim: true,
+      maxlength: 2000,
+      default: "",
     },
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null,
+      index: true,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -31,8 +39,8 @@ const taskSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["To Do", "In Progress", "Completed"],
-      default: "To Do",
+      enum: ["Not Started", "To Do", "In Progress", "Completed"],
+      default: "Not Started",
     },
     originalDeadline: {
       type: Date,
@@ -56,4 +64,7 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("Task", taskSchema);;
+taskSchema.index({ projectId: 1, status: 1, priority: 1 });
+taskSchema.index({ assignedTo: 1, isActive: 1, status: 1 });
+
+module.exports = mongoose.model("Task", taskSchema);

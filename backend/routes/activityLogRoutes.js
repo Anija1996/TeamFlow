@@ -1,14 +1,17 @@
+
 const express = require("express");
 
-const router = express.Router();
+const protect = require("../middleware/authMiddleware");
 
 const {
-  createActivityLog,
   getAllActivityLogs,
   getActivityLog,
 } = require("../controllers/activityLogController");
 
-router.post("/", createActivityLog);
+const router = express.Router();
+
+router.use(protect);
+
 router.get("/", getAllActivityLogs);
 router.get("/:projectId", getActivityLog);
 

@@ -320,7 +320,12 @@ const updateTask = async (req, res, next) => {
             "currentDeadline"
         ];
 
-        const oldStatus = task.status;
+        const oldValues = {};
+
+        allowedFields.forEach(field => {
+            oldValues[field] = task[field];
+        });
+
         const oldAssignee = task.assignedTo
             ? task.assignedTo.toString()
             : null;
@@ -395,16 +400,42 @@ const updateTask = async (req, res, next) => {
 
         await task.save();
 
-        if (oldStatus !== task.status) {
-            await ActivityLog.create({
-                projectId: task.projectId,
-                taskId: task._id,
-                performedBy: req.user._id,
-                activityType: "TASK_STATUS_UPDATED",
-                description: `Task "${task.title}" status changed from ${oldStatus} to ${task.status}.`,
-                oldValue: oldStatus,
-                newValue: task.status
-            });
+        const activityTypes = {
+            title: "TASK_TITLE_UPDATED",
+            description: "TASK_DESCRIPTION_UPDATED",
+            priority: "TASK_PRIORITY_UPDATED",
+            status: "TASK_STATUS_UPDATED",
+            originalDeadline: "TASK_ORIGINAL_DEADLINE_UPDATED",
+            currentDeadline: "TASK_CURRENT_DEADLINE_UPDATED"
+        };
+
+        for (const field of Object.keys(activityTypes)) {
+            if (req.body[field] === undefined) {
+                continue;
+            }
+
+            const oldValue = oldValues[field];
+            const newValue = task[field];
+
+            const oldComparable = oldValue instanceof Date
+                ? oldValue.getTime()
+                : oldValue == null ? null : String(oldValue);
+
+            const newComparable = newValue instanceof Date
+                ? newValue.getTime()
+                : newValue == null ? null : String(newValue);
+
+            if (oldComparable !== newComparable) {
+                await ActivityLog.create({
+                    projectId: task.projectId,
+                    taskId: task._id,
+                    performedBy: req.user._id,
+                    activityType: activityTypes[field],
+                    description: `Task "${task.title}" ${field} was updated.`,
+                    oldValue,
+                    newValue
+                });
+            }
         }
 
         const newAssignee = task.assignedTo

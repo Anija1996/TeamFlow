@@ -7,8 +7,24 @@ const User = require("../models/userModel");
 const searchTasks = async (req, res, next) => {
     try {
         const { search, status, priority } = req.query;
-
         const filter = {};
+
+        if (status && !["To Do", "In Progress", "Completed"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task status."
+            });
+        }
+
+        if (priority && !["Low", "Medium", "High"].includes(priority)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task priority."
+            });
+        }
+
+        if (status) filter.status = status;
+        if (priority) filter.priority = priority;
 
         if (search && search.trim()) {
             const searchRegex = new RegExp(
@@ -27,43 +43,9 @@ const searchTasks = async (req, res, next) => {
             filter.$or = [
                 { title: searchRegex },
                 { description: searchRegex },
-                {
-                    projectId: {
-                        $in: projects.map(project => project._id)
-                    }
-                },
-                {
-                    assignedTo: {
-                        $in: users.map(user => user._id)
-                    }
-                }
+                { projectId: { $in: projects.map(project => project._id) } },
+                { assignedTo: { $in: users.map(user => user._id) } }
             ];
-        }
-
-        if (status) {
-            const validStatuses = ["To Do", "In Progress", "Completed"];
-
-            if (!validStatuses.includes(status)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid task status."
-                });
-            }
-
-            filter.status = status;
-        }
-
-        if (priority) {
-            const validPriorities = ["Low", "Medium", "High"];
-
-            if (!validPriorities.includes(priority)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid task priority."
-                });
-            }
-
-            filter.priority = priority;
         }
 
         if (req.user.role === "Project Manager") {
@@ -80,10 +62,11 @@ const searchTasks = async (req, res, next) => {
                 removedAt: null
             }).select("projectId");
 
-            filter.assignedTo = req.user._id;
             filter.projectId = {
                 $in: memberships.map(member => member.projectId)
             };
+
+            filter.assignedTo = req.user._id;
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -108,6 +91,4 @@ const searchTasks = async (req, res, next) => {
     }
 };
 
-module.exports = {
-    searchTasks
-};
+module.exports = { searchTasks };

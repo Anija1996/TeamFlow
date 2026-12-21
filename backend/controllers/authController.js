@@ -167,7 +167,6 @@ const changePassword = async (req, res, next) => {
         }
 
         user.password = await bcrypt.hash(newPassword, 10);
-
         await user.save();
 
         res.status(200).json({
@@ -225,7 +224,15 @@ const forgotPassword = async (req, res, next) => {
 
         const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
 
-        await sendPasswordResetEmail(user.email, resetUrl);
+        try {
+            await sendPasswordResetEmail(user.email, resetUrl);
+        } catch (error) {
+            user.passwordResetToken = undefined;
+            user.passwordResetExpires = undefined;
+            await user.save();
+
+            throw error;
+        }
 
         res.status(200).json({
             success: true,

@@ -6,6 +6,20 @@ const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 const User = require("../models/userModel");
 
+const getTeamMemberProjectIds = async (userId) => {
+    const memberships = await ProjectMember.find({
+        userId,
+        removedAt: null
+    }).select("projectId");
+
+    const projectIds = memberships.map(member => member.projectId);
+
+    return Task.distinct("projectId", {
+        assignedTo: userId,
+        projectId: { $in: projectIds }
+    });
+};
+
 const createProject = async (req, res, next) => {
     try {
         const {
@@ -32,7 +46,7 @@ const createProject = async (req, res, next) => {
             isNaN(originalEnd.getTime()) ||
             isNaN(currentEnd.getTime()) ||
             originalEnd < start ||
-            currentEnd < start
+            currentEnd < originalEnd
         ) {
             return res.status(400).json({
                 success: false,
@@ -78,12 +92,8 @@ const getAllProjects = async (req, res, next) => {
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
         } else if (req.user.role === "Team Member") {
-            const tasks = await Task.find({
-                assignedTo: req.user._id
-            }).select("projectId");
-
             filter._id = {
-                $in: [...new Set(tasks.map(task => task.projectId.toString()))]
+                $in: await getTeamMemberProjectIds(req.user._id)
             };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
@@ -137,12 +147,8 @@ const searchProjects = async (req, res, next) => {
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
         } else if (req.user.role === "Team Member") {
-            const tasks = await Task.find({
-                assignedTo: req.user._id
-            }).select("projectId");
-
             filter._id = {
-                $in: [...new Set(tasks.map(task => task.projectId.toString()))]
+                $in: await getTeamMemberProjectIds(req.user._id)
             };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
@@ -186,12 +192,9 @@ const getProjectById = async (req, res, next) => {
                 });
             }
         } else if (req.user.role === "Team Member") {
-            const task = await Task.findOne({
-                projectId: project._id,
-                assignedTo: req.user._id
-            });
+            const projectIds = await getTeamMemberProjectIds(req.user._id);
 
-            if (!task) {
+            if (!projectIds.some(id => id.toString() === project._id.toString())) {
                 return res.status(403).json({
                     success: false,
                     message: "You are not authorized to view this project."
@@ -262,7 +265,7 @@ const updateProject = async (req, res, next) => {
             isNaN(originalDeadline.getTime()) ||
             isNaN(currentDeadline.getTime()) ||
             originalDeadline < startDate ||
-            currentDeadline < startDate
+            currentDeadline < originalDeadline
         ) {
             return res.status(400).json({
                 success: false,

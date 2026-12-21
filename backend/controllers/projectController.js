@@ -3,6 +3,7 @@ const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 const ActivityLog = require("../models/activityLogModel");
+const User = require("../models/userModel");
 
 const createProject = async (req, res, next) => {
     try {
@@ -77,6 +78,7 @@ const getAllProjects = async (req, res, next) => {
 
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
+
         } else if (req.user.role === "Team Member") {
             const assignedTasks = await Task.find({
                 assignedTo: req.user._id,
@@ -90,6 +92,7 @@ const getAllProjects = async (req, res, next) => {
             ];
 
             filter._id = { $in: projectIds };
+
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -107,6 +110,69 @@ const getAllProjects = async (req, res, next) => {
             count: projects.length,
             data: projects
         });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const searchProjects = async (req, res, next) => {
+    try {
+        const { search } = req.query;
+
+        const filter = {};
+
+        if (search && search.trim()) {
+            const searchRegex = new RegExp(
+                search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                "i"
+            );
+
+            const managers = await User.find({
+                name: searchRegex,
+                role: "Project Manager"
+            }).select("_id");
+
+            filter.$or = [
+                { projectName: searchRegex },
+                { description: searchRegex },
+                {
+                    projectManager: {
+                        $in: managers.map(manager => manager._id)
+                    }
+                }
+            ];
+        }
+
+        if (req.user.role === "Project Manager") {
+            filter.projectManager = req.user._id;
+
+        } else if (req.user.role === "Team Member") {
+            const memberships = await ProjectMember.find({
+                userId: req.user._id
+            }).select("projectId");
+
+            filter._id = {
+                $in: memberships.map(member => member.projectId)
+            };
+
+        } else if (req.user.role !== "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
+        }
+
+        const projects = await Project.find(filter)
+            .populate("projectManager", "name email")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            message: "Projects retrieved successfully.",
+            count: projects.length,
+            data: projects
+        });
+
     } catch (error) {
         next(error);
     }
@@ -131,6 +197,7 @@ const getProjectById = async (req, res, next) => {
                     message: "You are not authorized to view this project."
                 });
             }
+
         } else if (req.user.role === "Team Member") {
             if (!project.isActive) {
                 return res.status(404).json({
@@ -151,6 +218,7 @@ const getProjectById = async (req, res, next) => {
                     message: "You are not authorized to view this project."
                 });
             }
+
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -417,6 +485,7 @@ const reactivateProject = async (req, res, next) => {
 module.exports = {
     createProject,
     getAllProjects,
+    searchProjects,
     getProjectById,
     updateProject,
     deactivateProject,

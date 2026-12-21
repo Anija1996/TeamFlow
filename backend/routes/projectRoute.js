@@ -4,6 +4,7 @@ const express = require("express");
 const {
     createProject,
     getAllProjects,
+    searchProjects,
     getProjectById,
     updateProject,
     deactivateProject,
@@ -19,6 +20,7 @@ router.use(protect);
 
 router.post("/", authorizeRoles("Project Manager"), createProject);
 router.get("/", getAllProjects);
+router.get("/search", searchProjects);
 router.get("/:id", getProjectById);
 router.put("/:id", authorizeRoles("Project Manager"), updateProject);
 router.patch("/:id/deactivate", authorizeRoles("Project Manager"), deactivateProject);

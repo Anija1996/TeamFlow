@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const projectSchema = new mongoose.Schema(
@@ -35,14 +34,6 @@ const projectSchema = new mongoose.Schema(
             default: "Not Started"
         },
         completedAt: {
-            type: Date,
-            default: null
-        },
-        isActive: {
-            type: Boolean,
-            default: true
-        },
-        deactivatedAt: {
             type: Date,
             default: null
         }

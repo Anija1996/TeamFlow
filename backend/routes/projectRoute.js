@@ -6,9 +6,7 @@ const {
     getAllProjects,
     searchProjects,
     getProjectById,
-    updateProject,
-    deactivateProject,
-    reactivateProject
+    updateProject
 } = require("../controllers/projectController");
 
 const protect = require("../middleware/authMiddleware");
@@ -23,7 +21,5 @@ router.get("/", getAllProjects);
 router.get("/search", searchProjects);
 router.get("/:id", getProjectById);
 router.put("/:id", authorizeRoles("Project Manager"), updateProject);
-router.patch("/:id/deactivate", authorizeRoles("Project Manager"), deactivateProject);
-router.patch("/:id/reactivate", authorizeRoles("Project Manager"), reactivateProject);
 
 module.exports = router;

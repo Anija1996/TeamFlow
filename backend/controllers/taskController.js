@@ -40,13 +40,6 @@ const createTask = async (req, res, next) => {
             });
         }
 
-        if (!project.isActive) {
-            return res.status(400).json({
-                success: false,
-                message: "Tasks cannot be created in an inactive project."
-            });
-        }
-
         if (new Date(originalDeadline) < new Date(project.startDate)) {
             return res.status(400).json({
                 success: false,
@@ -120,14 +113,11 @@ const createTask = async (req, res, next) => {
 
 const getAllTasks = async (req, res, next) => {
     try {
-        let filter = {
-            isActive: true
-        };
+        let filter = {};
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
-                projectManager: req.user._id,
-                isActive: true
+                projectManager: req.user._id
             }).select("_id");
 
             filter.projectId = {
@@ -135,14 +125,6 @@ const getAllTasks = async (req, res, next) => {
             };
         } else if (req.user.role === "Team Member") {
             filter.assignedTo = req.user._id;
-
-            const projects = await Project.find({
-                isActive: true
-            }).select("_id");
-
-            filter.projectId = {
-                $in: projects.map(project => project._id)
-            };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -169,11 +151,11 @@ const getAllTasks = async (req, res, next) => {
 const getTaskById = async (req, res, next) => {
     try {
         const task = await Task.findById(req.params.id)
-            .populate("projectId", "projectName projectManager isActive")
+            .populate("projectId", "projectName projectManager")
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email");
 
-        if (!task || !task.isActive || !task.projectId.isActive) {
+        if (!task) {
             return res.status(404).json({
                 success: false,
                 message: "Task not found."
@@ -235,13 +217,6 @@ const updateTask = async (req, res, next) => {
             return res.status(404).json({
                 success: false,
                 message: "Associated project not found."
-            });
-        }
-
-        if (!task.isActive || !project.isActive) {
-            return res.status(400).json({
-                success: false,
-                message: "Inactive tasks or projects cannot be updated."
             });
         }
 
@@ -484,13 +459,6 @@ const deleteTask = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You can delete tasks only in your own projects."
-            });
-        }
-
-        if (!project.isActive || !task.isActive) {
-            return res.status(400).json({
-                success: false,
-                message: "Tasks in inactive projects cannot be deleted."
             });
         }
 

@@ -10,7 +10,6 @@ const generateToken = (id) => {
     });
 };
 
-// Login user
 const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
@@ -59,7 +58,6 @@ const loginUser = async (req, res, next) => {
     }
 };
 
-// Get logged-in user
 const getMe = async (req, res, next) => {
     try {
         res.status(200).json({
@@ -72,7 +70,42 @@ const getMe = async (req, res, next) => {
     }
 };
 
-// Forgot password
+const updateProfile = async (req, res, next) => {
+    try {
+        const { name, phone, designation } = req.body;
+
+        const user = await User.findById(req.user._id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        if (name !== undefined) user.name = name;
+        if (phone !== undefined) user.phone = phone;
+        if (designation !== undefined) user.designation = designation;
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Profile updated successfully.",
+            data: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                designation: user.designation
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
@@ -127,7 +160,6 @@ const forgotPassword = async (req, res, next) => {
     }
 };
 
-// Reset password
 const resetPassword = async (req, res, next) => {
     try {
         const { token } = req.params;
@@ -182,6 +214,7 @@ const resetPassword = async (req, res, next) => {
 module.exports = {
     loginUser,
     getMe,
+    updateProfile,
     forgotPassword,
     resetPassword
 };

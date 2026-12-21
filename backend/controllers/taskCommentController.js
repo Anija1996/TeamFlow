@@ -18,6 +18,7 @@ const checkTaskAccess = async (task, user) => {
 
     if (user.role === "Project Manager") {
         return (
+            project.projectManager &&
             project.projectManager.toString() === user._id.toString()
         );
     }

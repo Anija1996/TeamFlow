@@ -1,24 +1,25 @@
 const nodemailer = require("nodemailer");
 
-const sendEmail = async (options) => {
-    const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT),
-        secure: Number(process.env.SMTP_PORT) === 465,
-        auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
-        }
-    });
+const sendPasswordResetEmail = async (email, resetUrl) => {
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === "true",
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
 
-    const mailOptions = {
-        from: process.env.SMTP_USER,
-        to: options.email,
-        subject: options.subject,
-        html: options.message
-    };
-
-    await transporter.sendMail(mailOptions);
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to: email,
+    subject: "Reset your TeamFlow password",
+    text: `Use this link to reset your password. It expires in one hour: ${resetUrl}`,
+    html: `<p>Use this link to reset your TeamFlow password.</p>
+           <p><a href="${resetUrl}">Reset Password</a></p>
+           <p>This link expires in one hour.</p>`,
+  });
 };
 
-module.exports = sendEmail;
+module.exports = { sendPasswordResetEmail };

@@ -2,8 +2,7 @@
 const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const sendEmail = require("../utils/mailer");
-
+const { sendPasswordResetEmail } = require("../utils/mailer");
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
         expiresIn: "1d"
@@ -216,21 +215,8 @@ const forgotPassword = async (req, res, next) => {
             { expiresIn: "15m" }
         );
 
-        const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
-
-        await sendEmail({
-            email: user.email,
-            subject: "TeamFlow Password Reset",
-            message: `
-                <h2>Password Reset</h2>
-                <p>You requested to reset your TeamFlow password.</p>
-                <p>
-                    <a href="${resetUrl}">Reset Password</a>
-                </p>
-                <p>This link expires in 15 minutes.</p>
-                <p>If you did not request this, please ignore this email.</p>
-            `
-        });
+const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+        await sendPasswordResetEmail(user.email, resetUrl);        
 
         res.status(200).json({
             success: true,

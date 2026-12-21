@@ -40,17 +40,13 @@ const createTask = async (req, res, next) => {
             });
         }
 
-        if (new Date(originalDeadline) < new Date(project.startDate)) {
+        if (
+            new Date(originalDeadline) < new Date(project.startDate) ||
+            new Date(originalDeadline) > new Date(project.currentDeadline)
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Task deadline cannot be before the project start date."
-            });
-        }
-
-        if (new Date(originalDeadline) > new Date(project.currentDeadline)) {
-            return res.status(400).json({
-                success: false,
-                message: "Task deadline cannot be after the project deadline."
+                message: "Task deadline must be within the project dates."
             });
         }
 
@@ -113,7 +109,7 @@ const createTask = async (req, res, next) => {
 
 const getAllTasks = async (req, res, next) => {
     try {
-        let filter = {};
+        const filter = {};
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
@@ -231,10 +227,9 @@ const updateTask = async (req, res, next) => {
                 });
             }
 
-            const allowedFields = ["status"];
-            const requestedFields = Object.keys(req.body);
-
-            if (requestedFields.some(field => !allowedFields.includes(field))) {
+            if (
+                Object.keys(req.body).some(field => field !== "status")
+            ) {
                 return res.status(403).json({
                     success: false,
                     message: "You can update only the task status."
@@ -261,7 +256,7 @@ const updateTask = async (req, res, next) => {
                     projectId: task.projectId,
                     taskId: task._id,
                     performedBy: req.user._id,
-                    activityType: "TASK_STATUS_UPDATED",
+                    activityType: "TASK_STATUS_CHANGED",
                     description: `Task "${task.title}" status changed from ${oldStatus} to ${task.status}.`,
                     oldValue: oldStatus,
                     newValue: task.status
@@ -295,15 +290,22 @@ const updateTask = async (req, res, next) => {
             "currentDeadline"
         ];
 
-        const oldValues = {};
+        if (Object.keys(req.body).some(field => !allowedFields.includes(field))) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task fields."
+            });
+        }
 
-        allowedFields.forEach(field => {
-            oldValues[field] = task[field];
-        });
-
+        const oldTitle = task.title;
+        const oldDescription = task.description;
+        const oldPriority = task.priority;
+        const oldStatus = task.status;
         const oldAssignee = task.assignedTo
             ? task.assignedTo.toString()
             : null;
+        const oldOriginalDeadline = task.originalDeadline;
+        const oldCurrentDeadline = task.currentDeadline;
 
         if (
             req.body.assignedTo !== undefined &&
@@ -339,9 +341,10 @@ const updateTask = async (req, res, next) => {
 
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
-                task[field] = field === "assignedTo" && req.body[field] === ""
-                    ? null
-                    : req.body[field];
+                task[field] =
+                    field === "assignedTo" && req.body[field] === ""
+                        ? null
+                        : req.body[field];
             }
         });
 
@@ -371,46 +374,36 @@ const updateTask = async (req, res, next) => {
         }
 
         task.completedAt =
-            task.status === "Completed" ? task.completedAt || new Date() : null;
+            task.status === "Completed"
+                ? task.completedAt || new Date()
+                : null;
 
         await task.save();
 
-        const activityTypes = {
-            title: "TASK_TITLE_UPDATED",
-            description: "TASK_DESCRIPTION_UPDATED",
-            priority: "TASK_PRIORITY_UPDATED",
-            status: "TASK_STATUS_UPDATED",
-            originalDeadline: "TASK_ORIGINAL_DEADLINE_UPDATED",
-            currentDeadline: "TASK_CURRENT_DEADLINE_UPDATED"
-        };
+        if (
+            oldTitle !== task.title ||
+            oldDescription !== task.description ||
+            oldPriority !== task.priority
+        ) {
+            await ActivityLog.create({
+                projectId: task.projectId,
+                taskId: task._id,
+                performedBy: req.user._id,
+                activityType: "TASK_UPDATED",
+                description: `Task "${task.title}" details were updated.`
+            });
+        }
 
-        for (const field of Object.keys(activityTypes)) {
-            if (req.body[field] === undefined) {
-                continue;
-            }
-
-            const oldValue = oldValues[field];
-            const newValue = task[field];
-
-            const oldComparable = oldValue instanceof Date
-                ? oldValue.getTime()
-                : oldValue == null ? null : String(oldValue);
-
-            const newComparable = newValue instanceof Date
-                ? newValue.getTime()
-                : newValue == null ? null : String(newValue);
-
-            if (oldComparable !== newComparable) {
-                await ActivityLog.create({
-                    projectId: task.projectId,
-                    taskId: task._id,
-                    performedBy: req.user._id,
-                    activityType: activityTypes[field],
-                    description: `Task "${task.title}" ${field} was updated.`,
-                    oldValue,
-                    newValue
-                });
-            }
+        if (oldStatus !== task.status) {
+            await ActivityLog.create({
+                projectId: task.projectId,
+                taskId: task._id,
+                performedBy: req.user._id,
+                activityType: "TASK_STATUS_CHANGED",
+                description: `Task "${task.title}" status changed from ${oldStatus} to ${task.status}.`,
+                oldValue: oldStatus,
+                newValue: task.status
+            });
         }
 
         const newAssignee = task.assignedTo
@@ -418,14 +411,50 @@ const updateTask = async (req, res, next) => {
             : null;
 
         if (oldAssignee !== newAssignee) {
+            const oldUser = oldAssignee
+                ? await User.findById(oldAssignee)
+                : null;
+            const newUser = newAssignee
+                ? await User.findById(newAssignee)
+                : null;
+
+            const activityType = !oldAssignee
+                ? "TASK_ASSIGNED"
+                : !newAssignee
+                    ? "TASK_UNASSIGNED"
+                    : "TASK_REASSIGNED";
+
             await ActivityLog.create({
                 projectId: task.projectId,
                 taskId: task._id,
                 performedBy: req.user._id,
-                activityType: "TASK_ASSIGNED",
-                description: `Task "${task.title}" assignment was updated.`,
-                oldValue: oldAssignee,
-                newValue: newAssignee
+                activityType,
+                description: `Task "${task.title}" assignment was changed.`,
+                oldValue: oldUser ? oldUser.name : null,
+                newValue: newUser ? newUser.name : null
+            });
+        }
+
+        if (
+            new Date(oldOriginalDeadline).getTime() !==
+                new Date(task.originalDeadline).getTime() ||
+            new Date(oldCurrentDeadline).getTime() !==
+                new Date(task.currentDeadline).getTime()
+        ) {
+            await ActivityLog.create({
+                projectId: task.projectId,
+                taskId: task._id,
+                performedBy: req.user._id,
+                activityType: "TASK_DEADLINE_CHANGED",
+                description: `Task "${task.title}" deadline was changed.`,
+                oldValue: {
+                    originalDeadline: oldOriginalDeadline,
+                    currentDeadline: oldCurrentDeadline
+                },
+                newValue: {
+                    originalDeadline: task.originalDeadline,
+                    currentDeadline: task.currentDeadline
+                }
             });
         }
 
@@ -463,13 +492,20 @@ const deleteTask = async (req, res, next) => {
         }
 
         await TaskComment.deleteMany({ taskId: task._id });
-        await ActivityLog.deleteMany({ taskId: task._id });
+
+        await ActivityLog.create({
+            projectId: task.projectId,
+            taskId: task._id,
+            performedBy: req.user._id,
+            activityType: "TASK_DELETED",
+            description: `Task "${task.title}" was deleted.`
+        });
 
         await task.deleteOne();
 
         res.status(200).json({
             success: true,
-            message: "Task and its comments deleted successfully."
+            message: "Task and its comments deleted successfully. Activity history has been preserved."
         });
     } catch (error) {
         next(error);

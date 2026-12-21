@@ -57,7 +57,7 @@ const createProject = async (req, res, next) => {
         await ActivityLog.create({
             projectId: project._id,
             performedBy: req.user._id,
-            activityType: "Project Created",
+            activityType: "PROJECT_CREATED",
             description: `Project "${project.projectName}" was created.`
         });
 
@@ -73,24 +73,18 @@ const createProject = async (req, res, next) => {
 
 const getAllProjects = async (req, res, next) => {
     try {
-        let filter = {};
+        const filter = {};
 
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
-
         } else if (req.user.role === "Team Member") {
-            const assignedTasks = await Task.find({
+            const tasks = await Task.find({
                 assignedTo: req.user._id
             }).select("projectId");
 
-            const projectIds = [
-                ...new Set(
-                    assignedTasks.map(task => task.projectId.toString())
-                )
-            ];
-
-            filter._id = { $in: projectIds };
-
+            filter._id = {
+                $in: [...new Set(tasks.map(task => task.projectId.toString()))]
+            };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -142,20 +136,14 @@ const searchProjects = async (req, res, next) => {
 
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
-
         } else if (req.user.role === "Team Member") {
-            const assignedTasks = await Task.find({
+            const tasks = await Task.find({
                 assignedTo: req.user._id
             }).select("projectId");
 
-            const projectIds = [
-                ...new Set(
-                    assignedTasks.map(task => task.projectId.toString())
-                )
-            ];
-
-            filter._id = { $in: projectIds };
-
+            filter._id = {
+                $in: [...new Set(tasks.map(task => task.projectId.toString()))]
+            };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -197,20 +185,18 @@ const getProjectById = async (req, res, next) => {
                     message: "You are not authorized to view this project."
                 });
             }
-
         } else if (req.user.role === "Team Member") {
-            const assignedTask = await Task.findOne({
+            const task = await Task.findOne({
                 projectId: project._id,
                 assignedTo: req.user._id
             });
 
-            if (!assignedTask) {
+            if (!task) {
                 return res.status(403).json({
                     success: false,
                     message: "You are not authorized to view this project."
                 });
             }
-
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -263,14 +249,10 @@ const updateProject = async (req, res, next) => {
             }
         });
 
-        const startDate = new Date(
-            updates.startDate || project.startDate
-        );
-
+        const startDate = new Date(updates.startDate || project.startDate);
         const originalDeadline = new Date(
             updates.originalDeadline || project.originalDeadline
         );
-
         const currentDeadline = new Date(
             updates.currentDeadline || project.currentDeadline
         );
@@ -289,6 +271,10 @@ const updateProject = async (req, res, next) => {
         }
 
         const oldStatus = project.status;
+        const oldDeadline = project.currentDeadline;
+        const oldOriginalDeadline = project.originalDeadline;
+        const oldName = project.projectName;
+        const oldDescription = project.description;
 
         Object.assign(project, updates);
 
@@ -300,11 +286,46 @@ const updateProject = async (req, res, next) => {
 
         await project.save();
 
+        const generalChanges =
+            oldName !== project.projectName ||
+            oldDescription !== project.description;
+
+        if (generalChanges) {
+            await ActivityLog.create({
+                projectId: project._id,
+                performedBy: req.user._id,
+                activityType: "PROJECT_UPDATED",
+                description: `Project "${project.projectName}" details were updated.`
+            });
+        }
+
+        if (
+            new Date(oldDeadline).getTime() !==
+                new Date(project.currentDeadline).getTime() ||
+            new Date(oldOriginalDeadline).getTime() !==
+                new Date(project.originalDeadline).getTime()
+        ) {
+            await ActivityLog.create({
+                projectId: project._id,
+                performedBy: req.user._id,
+                activityType: "PROJECT_DEADLINE_CHANGED",
+                description: `Project "${project.projectName}" deadline was changed.`,
+                oldValue: {
+                    originalDeadline: oldOriginalDeadline,
+                    currentDeadline: oldDeadline
+                },
+                newValue: {
+                    originalDeadline: project.originalDeadline,
+                    currentDeadline: project.currentDeadline
+                }
+            });
+        }
+
         if (updates.status && updates.status !== oldStatus) {
             await ActivityLog.create({
                 projectId: project._id,
                 performedBy: req.user._id,
-                activityType: "Project Status Updated",
+                activityType: "PROJECT_STATUS_CHANGED",
                 description: `Project status changed from ${oldStatus} to ${project.status}.`,
                 oldValue: oldStatus,
                 newValue: project.status
@@ -360,8 +381,8 @@ const deleteProject = async (req, res, next) => {
         await ActivityLog.create({
             projectId: project._id,
             performedBy: req.user._id,
-            activityType: "Project Deleted",
-            description: `Project "${project.projectName}" was deleted by ${req.user.name} on ${new Date().toISOString()}.`
+            activityType: "PROJECT_DELETED",
+            description: `Project "${project.projectName}" was deleted.`
         });
 
         await Project.findByIdAndDelete(project._id);

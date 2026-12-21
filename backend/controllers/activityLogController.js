@@ -6,27 +6,31 @@ const Task = require("../models/taskModel");
 const getProjectActivities = async (req, res, next) => {
     try {
         const { projectId } = req.params;
-
         const project = await Project.findById(projectId);
 
-        if (!project && req.user.role !== "Admin") {
-            return res.status(404).json({
-                success: false,
-                message: "Project not found."
-            });
-        }
-
-        let filter = { projectId };
+        const filter = { projectId };
 
         if (req.user.role === "Project Manager") {
-            if (
-                !project ||
-                project.projectManager.toString() !== req.user._id.toString()
-            ) {
-                return res.status(403).json({
-                    success: false,
-                    message: "You cannot view this project's activity history."
+            if (project) {
+                if (project.projectManager.toString() !== req.user._id.toString()) {
+                    return res.status(403).json({
+                        success: false,
+                        message: "Access denied."
+                    });
+                }
+            } else {
+                const deletionRecord = await ActivityLog.findOne({
+                    projectId,
+                    activityType: "PROJECT_DELETED",
+                    performedBy: req.user._id
                 });
+
+                if (!deletionRecord) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Project not found."
+                    });
+                }
             }
         } else if (req.user.role === "Team Member") {
             if (!project) {
@@ -44,7 +48,7 @@ const getProjectActivities = async (req, res, next) => {
             if (assignedTasks.length === 0) {
                 return res.status(403).json({
                     success: false,
-                    message: "You cannot view this project's activity history."
+                    message: "Access denied."
                 });
             }
 
@@ -63,68 +67,7 @@ const getProjectActivities = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: "Project activity history retrieved successfully.",
-            data: activities
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const getTaskActivities = async (req, res, next) => {
-    try {
-        const { taskId } = req.params;
-
-        const task = await Task.findById(taskId);
-
-        if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found."
-            });
-        }
-
-        const project = await Project.findById(task.projectId);
-
-        if (!project) {
-            return res.status(404).json({
-                success: false,
-                message: "Associated project not found."
-            });
-        }
-
-        if (req.user.role === "Project Manager") {
-            if (project.projectManager.toString() !== req.user._id.toString()) {
-                return res.status(403).json({
-                    success: false,
-                    message: "You cannot view this task's activity history."
-                });
-            }
-        } else if (req.user.role === "Team Member") {
-            if (
-                !task.assignedTo ||
-                task.assignedTo.toString() !== req.user._id.toString()
-            ) {
-                return res.status(403).json({
-                    success: false,
-                    message: "You can view activity only for your assigned tasks."
-                });
-            }
-        } else if (req.user.role !== "Admin") {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied."
-            });
-        }
-
-        const activities = await ActivityLog.find({ taskId })
-            .populate("performedBy", "name email role")
-            .populate("taskId", "title")
-            .sort({ createdAt: -1 });
-
-        res.status(200).json({
-            success: true,
-            message: "Task activity history retrieved successfully.",
+            message: "Activity history retrieved successfully.",
             data: activities
         });
     } catch (error) {
@@ -133,6 +76,5 @@ const getTaskActivities = async (req, res, next) => {
 };
 
 module.exports = {
-    getProjectActivities,
-    getTaskActivities
+    getProjectActivities
 };

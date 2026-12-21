@@ -77,8 +77,9 @@ const addProjectMember = async (req, res, next) => {
         await ActivityLog.create({
             projectId,
             performedBy: req.user._id,
-            activityType: "MEMBER_ADDED",
-            description: `${user.name} was added to project "${project.projectName}".`
+            activityType: "PROJECT_MEMBER_ADDED",
+            description: `${user.name} was added to project "${project.projectName}".`,
+            newValue: user.name
         });
 
         res.status(201).json({
@@ -94,7 +95,6 @@ const addProjectMember = async (req, res, next) => {
 const getProjectMembers = async (req, res, next) => {
     try {
         const { projectId } = req.params;
-
         const project = await Project.findById(projectId);
 
         if (!project) {
@@ -148,7 +148,6 @@ const getProjectMembers = async (req, res, next) => {
 const removeProjectMember = async (req, res, next) => {
     try {
         const { projectId, userId } = req.params;
-
         const project = await Project.findById(projectId);
 
         if (!project) {
@@ -205,8 +204,9 @@ const removeProjectMember = async (req, res, next) => {
         await ActivityLog.create({
             projectId,
             performedBy: req.user._id,
-            activityType: "MEMBER_REMOVED",
-            description: `${user ? user.name : "A team member"} was removed from project "${project.projectName}".`
+            activityType: "PROJECT_MEMBER_REMOVED",
+            description: `${user ? user.name : "A team member"} was removed from project "${project.projectName}".`,
+            oldValue: user ? user.name : userId
         });
 
         res.status(200).json({

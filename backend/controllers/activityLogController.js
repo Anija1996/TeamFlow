@@ -26,17 +26,9 @@ const getProjectActivities = async (req, res, next) => {
                 });
             }
         } else if (req.user.role === "Team Member") {
-            if (!project.isActive) {
-                return res.status(403).json({
-                    success: false,
-                    message: "You cannot view activity for an inactive project."
-                });
-            }
-
             const assignedTasks = await Task.find({
                 projectId,
-                assignedTo: req.user._id,
-                isActive: true
+                assignedTo: req.user._id
             }).distinct("_id");
 
             if (assignedTasks.length === 0) {
@@ -100,14 +92,12 @@ const getTaskActivities = async (req, res, next) => {
             }
         } else if (req.user.role === "Team Member") {
             if (
-                !task.isActive ||
-                !project.isActive ||
                 !task.assignedTo ||
                 task.assignedTo.toString() !== req.user._id.toString()
             ) {
                 return res.status(403).json({
                     success: false,
-                    message: "You can view activity only for your active assigned tasks."
+                    message: "You can view activity only for your assigned tasks."
                 });
             }
         } else if (req.user.role !== "Admin") {

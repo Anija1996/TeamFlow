@@ -1,6 +1,8 @@
+
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
+const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 const User = require("../models/userModel");
 
@@ -114,7 +116,6 @@ const getAllProjects = async (req, res, next) => {
 const searchProjects = async (req, res, next) => {
     try {
         const { search } = req.query;
-
         const filter = {};
 
         if (search && search.trim()) {
@@ -143,13 +144,17 @@ const searchProjects = async (req, res, next) => {
             filter.projectManager = req.user._id;
 
         } else if (req.user.role === "Team Member") {
-            const memberships = await ProjectMember.find({
-                userId: req.user._id
+            const assignedTasks = await Task.find({
+                assignedTo: req.user._id
             }).select("projectId");
 
-            filter._id = {
-                $in: memberships.map(member => member.projectId)
-            };
+            const projectIds = [
+                ...new Set(
+                    assignedTasks.map(task => task.projectId.toString())
+                )
+            ];
+
+            filter._id = { $in: projectIds };
 
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
@@ -168,7 +173,6 @@ const searchProjects = async (req, res, next) => {
             count: projects.length,
             data: projects
         });
-
     } catch (error) {
         next(error);
     }
@@ -317,10 +321,65 @@ const updateProject = async (req, res, next) => {
     }
 };
 
+const deleteProject = async (req, res, next) => {
+    try {
+        const project = await Project.findById(req.params.id);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found."
+            });
+        }
+
+        if (project.projectManager.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to delete this project."
+            });
+        }
+
+        const tasks = await Task.find({
+            projectId: project._id
+        }).select("_id");
+
+        const taskIds = tasks.map(task => task._id);
+
+        await TaskComment.deleteMany({
+            taskId: { $in: taskIds }
+        });
+
+        await Task.deleteMany({
+            projectId: project._id
+        });
+
+        await ProjectMember.deleteMany({
+            projectId: project._id
+        });
+
+        await ActivityLog.create({
+            projectId: project._id,
+            performedBy: req.user._id,
+            activityType: "Project Deleted",
+            description: `Project "${project.projectName}" was deleted by ${req.user.name} on ${new Date().toISOString()}.`
+        });
+
+        await Project.findByIdAndDelete(project._id);
+
+        res.status(200).json({
+            success: true,
+            message: "Project and its tasks were deleted successfully. Activity history has been preserved."
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createProject,
     getAllProjects,
     searchProjects,
     getProjectById,
-    updateProject
+    updateProject,
+    deleteProject
 };

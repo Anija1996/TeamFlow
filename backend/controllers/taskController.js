@@ -71,13 +71,13 @@ const createTask = async (req, res, next) => {
             const membership = await ProjectMember.findOne({
                 projectId,
                 userId: assignedTo,
-                isActive: true
+                removedAt: null
             });
 
             if (!membership) {
                 return res.status(400).json({
                     success: false,
-                    message: "The selected user is not an active member of this project."
+                    message: "The selected user is not a member of this project."
                 });
             }
         }
@@ -326,13 +326,13 @@ const updateTask = async (req, res, next) => {
             const membership = await ProjectMember.findOne({
                 projectId: task.projectId,
                 userId: req.body.assignedTo,
-                isActive: true
+                removedAt: null
             });
 
             if (!membership) {
                 return res.status(400).json({
                     success: false,
-                    message: "The selected user is not an active member of this project."
+                    message: "The selected user is not a member of this project."
                 });
             }
         }

@@ -6,7 +6,8 @@ const {
     getAllProjects,
     searchProjects,
     getProjectById,
-    updateProject
+    updateProject,
+    deleteProject
 } = require("../controllers/projectController");
 
 const protect = require("../middleware/authMiddleware");
@@ -21,5 +22,6 @@ router.get("/", getAllProjects);
 router.get("/search", searchProjects);
 router.get("/:id", getProjectById);
 router.put("/:id", authorizeRoles("Project Manager"), updateProject);
+router.delete("/:id", authorizeRoles("Project Manager"), deleteProject);
 
 module.exports = router;

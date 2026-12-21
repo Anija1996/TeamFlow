@@ -16,7 +16,9 @@ const checkTaskAccess = async (task, user) => {
     }
 
     if (user.role === "Project Manager") {
-        return project.projectManager.toString() === user._id.toString();
+        return (
+            project.projectManager.toString() === user._id.toString()
+        );
     }
 
     if (user.role === "Team Member") {
@@ -157,13 +159,6 @@ const updateComment = async (req, res, next) => {
             });
         }
 
-        if (existingComment.userId.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: "You can edit only your own comments."
-            });
-        }
-
         const task = await Task.findById(existingComment.taskId);
 
         if (!task) {
@@ -179,6 +174,13 @@ const updateComment = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You do not have permission to edit this comment."
+            });
+        }
+
+        if (existingComment.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You can edit only your own comments."
             });
         }
 
@@ -230,13 +232,6 @@ const deleteComment = async (req, res, next) => {
             });
         }
 
-        if (existingComment.userId.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: "You can delete only your own comments."
-            });
-        }
-
         const task = await Task.findById(existingComment.taskId);
 
         if (!task) {
@@ -252,6 +247,13 @@ const deleteComment = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You do not have permission to delete this comment."
+            });
+        }
+
+        if (existingComment.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You can delete only your own comments."
             });
         }
 

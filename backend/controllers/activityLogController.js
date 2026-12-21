@@ -9,7 +9,7 @@ const getProjectActivities = async (req, res, next) => {
 
         const project = await Project.findById(projectId);
 
-        if (!project) {
+        if (!project && req.user.role !== "Admin") {
             return res.status(404).json({
                 success: false,
                 message: "Project not found."
@@ -19,13 +19,23 @@ const getProjectActivities = async (req, res, next) => {
         let filter = { projectId };
 
         if (req.user.role === "Project Manager") {
-            if (project.projectManager.toString() !== req.user._id.toString()) {
+            if (
+                !project ||
+                project.projectManager.toString() !== req.user._id.toString()
+            ) {
                 return res.status(403).json({
                     success: false,
                     message: "You cannot view this project's activity history."
                 });
             }
         } else if (req.user.role === "Team Member") {
+            if (!project) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Project not found."
+                });
+            }
+
             const assignedTasks = await Task.find({
                 projectId,
                 assignedTo: req.user._id

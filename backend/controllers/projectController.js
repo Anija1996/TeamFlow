@@ -185,7 +185,10 @@ const getProjectById = async (req, res, next) => {
         }
 
         if (req.user.role === "Project Manager") {
-            if (project.projectManager._id.toString() !== req.user._id.toString()) {
+            if (
+                !project.projectManager ||
+                project.projectManager._id.toString() !== req.user._id.toString()
+            ) {
                 return res.status(403).json({
                     success: false,
                     message: "You are not authorized to view this project."
@@ -270,6 +273,26 @@ const updateProject = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: "Please provide valid project dates."
+            });
+        }
+
+        const existingTasks = await Task.find({
+            projectId: project._id
+        }).select("originalDeadline currentDeadline");
+
+        const invalidTask = existingTasks.some(task => {
+            return (
+                task.originalDeadline < startDate ||
+                task.currentDeadline < startDate ||
+                task.currentDeadline < task.originalDeadline ||
+                task.currentDeadline > currentDeadline
+            );
+        });
+
+        if (invalidTask) {
+            return res.status(400).json({
+                success: false,
+                message: "Project dates cannot be changed because one or more task deadlines would fall outside the project dates. Update those task deadlines first."
             });
         }
 

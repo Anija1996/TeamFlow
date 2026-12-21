@@ -33,20 +33,26 @@ const createTask = async (req, res, next) => {
             });
         }
 
-        if (project.projectManager.toString() !== req.user._id.toString()) {
+        if (
+            !project.projectManager ||
+            project.projectManager.toString() !== req.user._id.toString()
+        ) {
             return res.status(403).json({
                 success: false,
                 message: "You can create tasks only in your own projects."
             });
         }
 
+        const taskDeadline = new Date(originalDeadline);
+
         if (
-            new Date(originalDeadline) < new Date(project.startDate) ||
-            new Date(originalDeadline) > new Date(project.currentDeadline)
+            isNaN(taskDeadline.getTime()) ||
+            taskDeadline < new Date(project.startDate) ||
+            taskDeadline > new Date(project.currentDeadline)
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Task deadline must be within the project dates."
+                message: "Task deadline must be a valid date within the project dates."
             });
         }
 
@@ -85,8 +91,8 @@ const createTask = async (req, res, next) => {
             assignedTo: assignedTo || null,
             createdBy: req.user._id,
             priority: priority || "Medium",
-            originalDeadline,
-            currentDeadline: originalDeadline
+            originalDeadline: taskDeadline,
+            currentDeadline: taskDeadline
         });
 
         await ActivityLog.create({
@@ -168,7 +174,11 @@ const getTaskById = async (req, res, next) => {
 
         if (
             req.user.role === "Project Manager" &&
-            task.projectId.projectManager.toString() !== req.user._id.toString()
+            (
+                !task.projectId ||
+                !task.projectId.projectManager ||
+                task.projectId.projectManager.toString() !== req.user._id.toString()
+            )
         ) {
             return res.status(403).json({
                 success: false,
@@ -177,6 +187,13 @@ const getTaskById = async (req, res, next) => {
         }
 
         if (req.user.role === "Team Member") {
+            if (!task.projectId) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Associated project not found."
+                });
+            }
+
             const membership = await ProjectMember.findOne({
                 projectId: task.projectId._id,
                 userId: req.user._id,
@@ -295,6 +312,7 @@ const updateTask = async (req, res, next) => {
 
         if (
             req.user.role !== "Project Manager" ||
+            !project.projectManager ||
             project.projectManager.toString() !== req.user._id.toString()
         ) {
             return res.status(403).json({
@@ -362,6 +380,36 @@ const updateTask = async (req, res, next) => {
             }
         }
 
+        const originalDeadline = new Date(
+            req.body.originalDeadline !== undefined
+                ? req.body.originalDeadline
+                : task.originalDeadline
+        );
+
+        const currentDeadline = new Date(
+            req.body.currentDeadline !== undefined
+                ? req.body.currentDeadline
+                : task.currentDeadline
+        );
+
+        const projectStartDate = new Date(project.startDate);
+        const projectCurrentDeadline = new Date(project.currentDeadline);
+
+        if (
+            isNaN(originalDeadline.getTime()) ||
+            isNaN(currentDeadline.getTime()) ||
+            originalDeadline < projectStartDate ||
+            originalDeadline > projectCurrentDeadline ||
+            currentDeadline < projectStartDate ||
+            currentDeadline < originalDeadline ||
+            currentDeadline > projectCurrentDeadline
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Task deadlines must be valid dates within the project dates, and the current deadline cannot be earlier than the original deadline."
+            });
+        }
+
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 task[field] =
@@ -370,6 +418,9 @@ const updateTask = async (req, res, next) => {
                         : req.body[field];
             }
         });
+
+        task.originalDeadline = originalDeadline;
+        task.currentDeadline = currentDeadline;
 
         if (!["Low", "Medium", "High"].includes(task.priority)) {
             return res.status(400).json({
@@ -382,17 +433,6 @@ const updateTask = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid task status."
-            });
-        }
-
-        if (
-            new Date(task.originalDeadline) < new Date(project.startDate) ||
-            new Date(task.currentDeadline) < new Date(project.startDate) ||
-            new Date(task.currentDeadline) > new Date(project.currentDeadline)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Task deadlines must be within the project dates."
             });
         }
 
@@ -506,6 +546,7 @@ const deleteTask = async (req, res, next) => {
 
         if (
             !project ||
+            !project.projectManager ||
             project.projectManager.toString() !== req.user._id.toString()
         ) {
             return res.status(403).json({

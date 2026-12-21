@@ -10,13 +10,12 @@ const getProjectActivities = async (req, res, next) => {
         const user = req.user;
 
         const project = await Project.findById(projectId);
-
         const filter = { projectId };
 
         if (user.role === "Project Manager") {
             if (project) {
                 if (
-                    project.projectManager.toString() !==
+                    project.projectManager?.toString() !==
                     user._id.toString()
                 ) {
                     return res.status(403).json({

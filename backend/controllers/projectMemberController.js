@@ -3,6 +3,23 @@ const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const User = require("../models/userModel");
 
+const getManagedProject = async (projectId, userId) => {
+    const project = await Project.findById(projectId);
+
+    if (!project) {
+        return { error: "Project not found.", status: 404 };
+    }
+
+    if (project.projectManager.toString() !== userId.toString()) {
+        return {
+            error: "You can manage members only in your own projects.",
+            status: 403
+        };
+    }
+
+    return { project };
+};
+
 const addProjectMember = async (req, res, next) => {
     try {
         const { userId } = req.body;
@@ -15,19 +32,12 @@ const addProjectMember = async (req, res, next) => {
             });
         }
 
-        const project = await Project.findById(projectId);
+        const access = await getManagedProject(projectId, req.user._id);
 
-        if (!project) {
-            return res.status(404).json({
+        if (access.error) {
+            return res.status(access.status).json({
                 success: false,
-                message: "Project not found."
-            });
-        }
-
-        if (project.projectManager.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: "You can manage members only in your own projects."
+                message: access.error
             });
         }
 
@@ -47,29 +57,21 @@ const addProjectMember = async (req, res, next) => {
             });
         }
 
-        const existingMembership = await ProjectMember.findOne({
-            projectId,
-            userId
-        });
+        let membership = await ProjectMember.findOne({ projectId, userId });
 
-        if (existingMembership && !existingMembership.removedAt) {
+        if (membership && !membership.removedAt) {
             return res.status(409).json({
                 success: false,
                 message: "This user is already a member of the project."
             });
         }
 
-        let membership;
-
-        if (existingMembership) {
-            existingMembership.assignedAt = new Date();
-            existingMembership.removedAt = null;
-            membership = await existingMembership.save();
+        if (membership) {
+            membership.assignedAt = new Date();
+            membership.removedAt = null;
+            await membership.save();
         } else {
-            membership = await ProjectMember.create({
-                projectId,
-                userId
-            });
+            membership = await ProjectMember.create({ projectId, userId });
         }
 
         res.status(201).json({
@@ -94,16 +96,6 @@ const getProjectMembers = async (req, res, next) => {
             });
         }
 
-        if (
-            req.user.role === "Project Manager" &&
-            project.projectManager.toString() !== req.user._id.toString()
-        ) {
-            return res.status(403).json({
-                success: false,
-                message: "You cannot view members of this project."
-            });
-        }
-
         if (req.user.role === "Team Member") {
             return res.status(403).json({
                 success: false,
@@ -111,7 +103,14 @@ const getProjectMembers = async (req, res, next) => {
             });
         }
 
-        if (!["Admin", "Project Manager"].includes(req.user.role)) {
+        if (req.user.role === "Project Manager") {
+            if (project.projectManager.toString() !== req.user._id.toString()) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You cannot view members of this project."
+                });
+            }
+        } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied."
@@ -138,23 +137,17 @@ const getProjectMembers = async (req, res, next) => {
 const removeProjectMember = async (req, res, next) => {
     try {
         const { projectId, userId } = req.params;
-        const project = await Project.findById(projectId);
 
-        if (!project) {
-            return res.status(404).json({
+        const access = await getManagedProject(projectId, req.user._id);
+
+        if (access.error) {
+            return res.status(access.status).json({
                 success: false,
-                message: "Project not found."
+                message: access.error
             });
         }
 
-        if (project.projectManager.toString() !== req.user._id.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: "You can manage members only in your own projects."
-            });
-        }
-
-        if (project.projectManager.toString() === userId) {
+        if (access.project.projectManager.toString() === userId) {
             return res.status(400).json({
                 success: false,
                 message: "The Project Manager cannot be removed from their own project."

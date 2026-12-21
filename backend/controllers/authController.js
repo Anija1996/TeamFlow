@@ -10,6 +10,7 @@ const generateToken = (id) => {
     });
 };
 
+// Login user
 const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
@@ -58,6 +59,7 @@ const loginUser = async (req, res, next) => {
     }
 };
 
+// Get logged-in user
 const getMe = async (req, res, next) => {
     try {
         res.status(200).json({
@@ -70,9 +72,26 @@ const getMe = async (req, res, next) => {
     }
 };
 
+// Update profile
 const updateProfile = async (req, res, next) => {
     try {
         const { name, phone, designation } = req.body;
+
+        if (name !== undefined && !name.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Name cannot be empty."
+            });
+        }
+
+        if (phone !== undefined && phone.trim()) {
+            if (!/^[0-9]{10}$/.test(phone.trim())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid 10-digit phone number."
+                });
+            }
+        }
 
         const user = await User.findById(req.user._id);
 
@@ -83,9 +102,17 @@ const updateProfile = async (req, res, next) => {
             });
         }
 
-        if (name !== undefined) user.name = name;
-        if (phone !== undefined) user.phone = phone;
-        if (designation !== undefined) user.designation = designation;
+        if (name !== undefined) {
+            user.name = name.trim();
+        }
+
+        if (phone !== undefined) {
+            user.phone = phone.trim();
+        }
+
+        if (designation !== undefined) {
+            user.designation = designation;
+        }
 
         await user.save();
 
@@ -106,6 +133,60 @@ const updateProfile = async (req, res, next) => {
     }
 };
 
+// Change password
+const changePassword = async (req, res, next) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide current password and new password."
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must contain at least 8 characters."
+            });
+        }
+
+        const user = await User.findById(req.user._id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            currentPassword,
+            user.password
+        );
+
+        if (!isMatch) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Password changed successfully."
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Forgot password
 const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
@@ -160,6 +241,7 @@ const forgotPassword = async (req, res, next) => {
     }
 };
 
+// Reset password
 const resetPassword = async (req, res, next) => {
     try {
         const { token } = req.params;
@@ -215,6 +297,7 @@ module.exports = {
     loginUser,
     getMe,
     updateProfile,
+    changePassword,
     forgotPassword,
     resetPassword
 };

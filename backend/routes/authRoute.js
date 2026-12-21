@@ -5,6 +5,7 @@ const {
     loginUser,
     getMe,
     updateProfile,
+    changePassword,
     forgotPassword,
     resetPassword
 } = require("../controllers/authController");
@@ -16,6 +17,7 @@ const router = express.Router();
 router.post("/login", loginUser);
 router.get("/me", protect, getMe);
 router.put("/update-profile", protect, updateProfile);
+router.put("/change-password", protect, changePassword);
 router.post("/forgot-password", forgotPassword);
 router.put("/reset-password/:token", resetPassword);
 

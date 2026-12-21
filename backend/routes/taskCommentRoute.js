@@ -1,8 +1,11 @@
+
 const express = require("express");
 
 const {
     addComment,
-    getTaskComments
+    getTaskComments,
+    updateComment,
+    deleteComment
 } = require("../controllers/taskCommentController");
 
 const protect = require("../middleware/authMiddleware");
@@ -13,5 +16,8 @@ router.use(protect);
 
 router.post("/:taskId/comments", addComment);
 router.get("/:taskId/comments", getTaskComments);
+
+router.put("/comments/:commentId", updateComment);
+router.delete("/comments/:commentId", deleteComment);
 
 module.exports = router;

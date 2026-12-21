@@ -33,13 +33,6 @@ const addProjectMember = async (req, res, next) => {
             });
         }
 
-        if (!project.isActive) {
-            return res.status(400).json({
-                success: false,
-                message: "Members cannot be added to an inactive project."
-            });
-        }
-
         const user = await User.findById(userId);
 
         if (!user || !user.isActive) {
@@ -61,7 +54,7 @@ const addProjectMember = async (req, res, next) => {
             userId
         });
 
-        if (existingMembership && existingMembership.isActive) {
+        if (existingMembership && !existingMembership.removedAt) {
             return res.status(409).json({
                 success: false,
                 message: "This user is already a member of the project."
@@ -71,11 +64,8 @@ const addProjectMember = async (req, res, next) => {
         let membership;
 
         if (existingMembership) {
-            existingMembership.isActive = true;
             existingMembership.assignedAt = new Date();
             existingMembership.removedAt = null;
-            existingMembership.deactivatedByProject = false;
-            existingMembership.deactivatedAt = null;
             membership = await existingMembership.save();
         } else {
             membership = await ProjectMember.create({
@@ -140,7 +130,7 @@ const getProjectMembers = async (req, res, next) => {
 
         const members = await ProjectMember.find({
             projectId,
-            isActive: true
+            removedAt: null
         })
             .populate("userId", "name email phone role designation")
             .sort({ assignedAt: -1 });
@@ -175,13 +165,6 @@ const removeProjectMember = async (req, res, next) => {
             });
         }
 
-        if (!project.isActive) {
-            return res.status(400).json({
-                success: false,
-                message: "Members cannot be removed from an inactive project."
-            });
-        }
-
         if (project.projectManager.toString() === userId) {
             return res.status(400).json({
                 success: false,
@@ -192,20 +175,19 @@ const removeProjectMember = async (req, res, next) => {
         const membership = await ProjectMember.findOne({
             projectId,
             userId,
-            isActive: true
+            removedAt: null
         });
 
         if (!membership) {
             return res.status(404).json({
                 success: false,
-                message: "Active project membership not found."
+                message: "Project membership not found."
             });
         }
 
         const assignedTasks = await Task.countDocuments({
             projectId,
-            assignedTo: userId,
-            isActive: true
+            assignedTo: userId
         });
 
         if (assignedTasks > 0) {
@@ -215,11 +197,7 @@ const removeProjectMember = async (req, res, next) => {
             });
         }
 
-        membership.isActive = false;
         membership.removedAt = new Date();
-        membership.deactivatedByProject = false;
-        membership.deactivatedAt = null;
-
         await membership.save();
 
         const user = await User.findById(userId);

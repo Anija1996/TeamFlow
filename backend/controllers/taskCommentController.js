@@ -5,13 +5,9 @@ const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 
 const checkTaskAccess = async (task, user) => {
-    if (!task.isActive) {
-        return false;
-    }
-
     const project = await Project.findById(task.projectId);
 
-    if (!project || !project.isActive) {
+    if (!project) {
         return false;
     }
 
@@ -24,8 +20,10 @@ const checkTaskAccess = async (task, user) => {
     }
 
     if (user.role === "Team Member") {
-        return task.assignedTo &&
-            task.assignedTo.toString() === user._id.toString();
+        return (
+            task.assignedTo &&
+            task.assignedTo.toString() === user._id.toString()
+        );
     }
 
     return false;
@@ -46,7 +44,7 @@ const addComment = async (req, res, next) => {
         if (req.user.role === "Admin") {
             return res.status(403).json({
                 success: false,
-                message: "Admin can view comments but cannot add comments."
+                message: "Admin can only view comments."
             });
         }
 
@@ -131,7 +129,155 @@ const getTaskComments = async (req, res, next) => {
     }
 };
 
+const updateComment = async (req, res, next) => {
+    try {
+        const { commentId } = req.params;
+        const { comment } = req.body;
+
+        if (req.user.role === "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Admin can only view comments."
+            });
+        }
+
+        if (!comment || !comment.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Comment is required."
+            });
+        }
+
+        const existingComment = await TaskComment.findById(commentId);
+
+        if (!existingComment) {
+            return res.status(404).json({
+                success: false,
+                message: "Comment not found."
+            });
+        }
+
+        if (existingComment.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You can edit only your own comments."
+            });
+        }
+
+        const task = await Task.findById(existingComment.taskId);
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found."
+            });
+        }
+
+        const hasAccess = await checkTaskAccess(task, req.user);
+
+        if (!hasAccess) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have permission to edit this comment."
+            });
+        }
+
+        const oldComment = existingComment.comment;
+
+        existingComment.comment = comment.trim();
+        await existingComment.save();
+
+        await ActivityLog.create({
+            projectId: task.projectId,
+            taskId: task._id,
+            performedBy: req.user._id,
+            activityType: "COMMENT_UPDATED",
+            description: `A comment was edited on task "${task.title}".`,
+            oldValue: oldComment,
+            newValue: existingComment.comment
+        });
+
+        const updatedComment = await TaskComment.findById(commentId)
+            .populate("userId", "name email role");
+
+        res.status(200).json({
+            success: true,
+            message: "Comment updated successfully.",
+            data: updatedComment
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const deleteComment = async (req, res, next) => {
+    try {
+        const { commentId } = req.params;
+
+        if (req.user.role === "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Admin can only view comments."
+            });
+        }
+
+        const existingComment = await TaskComment.findById(commentId);
+
+        if (!existingComment) {
+            return res.status(404).json({
+                success: false,
+                message: "Comment not found."
+            });
+        }
+
+        if (existingComment.userId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You can delete only your own comments."
+            });
+        }
+
+        const task = await Task.findById(existingComment.taskId);
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found."
+            });
+        }
+
+        const hasAccess = await checkTaskAccess(task, req.user);
+
+        if (!hasAccess) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have permission to delete this comment."
+            });
+        }
+
+        await ActivityLog.create({
+            projectId: task.projectId,
+            taskId: task._id,
+            performedBy: req.user._id,
+            activityType: "COMMENT_DELETED",
+            description: `A comment was deleted from task "${task.title}".`,
+            oldValue: existingComment.comment
+        });
+
+        await existingComment.deleteOne();
+
+        res.status(200).json({
+            success: true,
+            message: "Comment deleted successfully."
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     addComment,
-    getTaskComments
+    getTaskComments,
+    updateComment,
+    deleteComment
 };

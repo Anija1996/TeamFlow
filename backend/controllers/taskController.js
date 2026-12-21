@@ -120,7 +120,15 @@ const getAllTasks = async (req, res, next) => {
                 $in: projects.map(project => project._id)
             };
         } else if (req.user.role === "Team Member") {
+            const memberships = await ProjectMember.find({
+                userId: req.user._id,
+                removedAt: null
+            }).select("projectId");
+
             filter.assignedTo = req.user._id;
+            filter.projectId = {
+                $in: memberships.map(membership => membership.projectId)
+            };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -168,15 +176,23 @@ const getTaskById = async (req, res, next) => {
             });
         }
 
-        if (
-            req.user.role === "Team Member" &&
-            (!task.assignedTo ||
-                task.assignedTo._id.toString() !== req.user._id.toString())
-        ) {
-            return res.status(403).json({
-                success: false,
-                message: "You can access only your assigned tasks."
+        if (req.user.role === "Team Member") {
+            const membership = await ProjectMember.findOne({
+                projectId: task.projectId._id,
+                userId: req.user._id,
+                removedAt: null
             });
+
+            if (
+                !membership ||
+                !task.assignedTo ||
+                task.assignedTo._id.toString() !== req.user._id.toString()
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You can access only your assigned tasks in your active projects."
+                });
+            }
         }
 
         if (!["Admin", "Project Manager", "Team Member"].includes(req.user.role)) {
@@ -217,13 +233,20 @@ const updateTask = async (req, res, next) => {
         }
 
         if (req.user.role === "Team Member") {
+            const membership = await ProjectMember.findOne({
+                projectId: task.projectId,
+                userId: req.user._id,
+                removedAt: null
+            });
+
             if (
+                !membership ||
                 !task.assignedTo ||
                 task.assignedTo.toString() !== req.user._id.toString()
             ) {
                 return res.status(403).json({
                     success: false,
-                    message: "You can update only your assigned tasks."
+                    message: "You can update only your assigned tasks in your active projects."
                 });
             }
 

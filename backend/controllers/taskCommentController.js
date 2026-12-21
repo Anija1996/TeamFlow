@@ -1,6 +1,7 @@
 
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
+const ProjectMember = require("../models/projectMemberModel");
 const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 
@@ -22,7 +23,14 @@ const checkTaskAccess = async (task, user) => {
     }
 
     if (user.role === "Team Member") {
+        const membership = await ProjectMember.findOne({
+            projectId: task.projectId,
+            userId: user._id,
+            removedAt: null
+        });
+
         return (
+            !!membership &&
             task.assignedTo &&
             task.assignedTo.toString() === user._id.toString()
         );

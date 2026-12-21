@@ -2,8 +2,6 @@
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const User = require("../models/userModel");
-const Task = require("../models/taskModel");
-const ActivityLog = require("../models/activityLogModel");
 
 const addProjectMember = async (req, res, next) => {
     try {
@@ -73,14 +71,6 @@ const addProjectMember = async (req, res, next) => {
                 userId
             });
         }
-
-        await ActivityLog.create({
-            projectId,
-            performedBy: req.user._id,
-            activityType: "PROJECT_MEMBER_ADDED",
-            description: `${user.name} was added to project "${project.projectName}".`,
-            newValue: user.name
-        });
 
         res.status(201).json({
             success: true,
@@ -184,30 +174,8 @@ const removeProjectMember = async (req, res, next) => {
             });
         }
 
-        const assignedTasks = await Task.countDocuments({
-            projectId,
-            assignedTo: userId
-        });
-
-        if (assignedTasks > 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Reassign or unassign this member's tasks before removing them."
-            });
-        }
-
         membership.removedAt = new Date();
         await membership.save();
-
-        const user = await User.findById(userId);
-
-        await ActivityLog.create({
-            projectId,
-            performedBy: req.user._id,
-            activityType: "PROJECT_MEMBER_REMOVED",
-            description: `${user ? user.name : "A team member"} was removed from project "${project.projectName}".`,
-            oldValue: user ? user.name : userId
-        });
 
         res.status(200).json({
             success: true,

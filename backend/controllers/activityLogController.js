@@ -1,6 +1,7 @@
 
 const ActivityLog = require("../models/activityLogModel");
 const Project = require("../models/projectModel");
+const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 
 const getProjectActivities = async (req, res, next) => {
@@ -37,6 +38,19 @@ const getProjectActivities = async (req, res, next) => {
                 return res.status(404).json({
                     success: false,
                     message: "Project not found."
+                });
+            }
+
+            const membership = await ProjectMember.findOne({
+                projectId,
+                userId: req.user._id,
+                removedAt: null
+            });
+
+            if (!membership) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are no longer a member of this project."
                 });
             }
 

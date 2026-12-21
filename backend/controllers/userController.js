@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcrypt");
 const User = require("../models/userModel");
 
@@ -19,6 +20,15 @@ const createUser = async (req, res, next) => {
             });
         }
 
+        if (!name.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Name cannot be empty."
+            });
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+
         if (password.length < 8) {
             return res.status(400).json({
                 success: false,
@@ -26,7 +36,18 @@ const createUser = async (req, res, next) => {
             });
         }
 
-        const allowedRoles = ["Admin", "Project Manager", "Team Member"];
+        if (phone && !/^[0-9]{10}$/.test(phone.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid 10-digit phone number."
+            });
+        }
+
+        const allowedRoles = [
+            "Admin",
+            "Project Manager",
+            "Team Member"
+        ];
 
         if (!allowedRoles.includes(role)) {
             return res.status(400).json({
@@ -36,7 +57,7 @@ const createUser = async (req, res, next) => {
         }
 
         const existingUser = await User.findOne({
-            email: email.toLowerCase()
+            email: normalizedEmail
         });
 
         if (existingUser) {
@@ -49,10 +70,10 @@ const createUser = async (req, res, next) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
-            phone,
+            phone: phone ? phone.trim() : "",
             role,
             designation
         });
@@ -91,7 +112,8 @@ const getAllUsers = async (req, res, next) => {
 
 const getUserById = async (req, res, next) => {
     try {
-        const user = await User.findById(req.params.id).select("-password");
+        const user = await User.findById(req.params.id)
+            .select("-password");
 
         if (!user) {
             return res.status(404).json({

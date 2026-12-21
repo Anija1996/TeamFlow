@@ -1,22 +1,33 @@
 
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
+const User = require("../models/userModel");
 
 const searchTasks = async (req, res, next) => {
     try {
         const { search, status, priority } = req.query;
 
-        const filter = {
-            isActive: true
-        };
+        const filter = {};
 
-        if (search) {
+        if (search && search.trim()) {
             const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-            filter.title = {
-                $regex: escapedSearch,
-                $options: "i"
-            };
+            const searchRegex = new RegExp(escapedSearch, "i");
+
+            const projects = await Project.find({
+                projectName: searchRegex
+            }).select("_id");
+
+            const users = await User.find({
+                name: searchRegex
+            }).select("_id");
+
+            filter.$or = [
+                { title: searchRegex },
+                { description: searchRegex },
+                { projectId: { $in: projects.map(project => project._id) } },
+                { assignedTo: { $in: users.map(user => user._id) } }
+            ];
         }
 
         if (status) {
@@ -47,23 +58,19 @@ const searchTasks = async (req, res, next) => {
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
-                projectManager: req.user._id,
-                isActive: true
+                projectManager: req.user._id
             }).select("_id");
 
             filter.projectId = {
                 $in: projects.map(project => project._id)
             };
+
         } else if (req.user.role === "Team Member") {
-            const projects = await Project.find({
-                isActive: true
-            }).select("_id");
 
             filter.assignedTo = req.user._id;
-            filter.projectId = {
-                $in: projects.map(project => project._id)
-            };
+
         } else if (req.user.role !== "Admin") {
+
             return res.status(403).json({
                 success: false,
                 message: "Access denied."
@@ -82,6 +89,7 @@ const searchTasks = async (req, res, next) => {
             count: tasks.length,
             data: tasks
         });
+
     } catch (error) {
         next(error);
     }

@@ -7,33 +7,38 @@ const Task = require("../models/taskModel");
 const getProjectActivities = async (req, res, next) => {
     try {
         const { projectId } = req.params;
+        const user = req.user;
+
         const project = await Project.findById(projectId);
 
         const filter = { projectId };
 
-        if (req.user.role === "Project Manager") {
+        if (user.role === "Project Manager") {
             if (project) {
-                if (project.projectManager.toString() !== req.user._id.toString()) {
+                if (
+                    project.projectManager.toString() !==
+                    user._id.toString()
+                ) {
                     return res.status(403).json({
                         success: false,
                         message: "Access denied."
                     });
                 }
             } else {
-                const deletionRecord = await ActivityLog.findOne({
+                const deletedProject = await ActivityLog.findOne({
                     projectId,
                     activityType: "PROJECT_DELETED",
-                    performedBy: req.user._id
+                    performedBy: user._id
                 });
 
-                if (!deletionRecord) {
+                if (!deletedProject) {
                     return res.status(404).json({
                         success: false,
                         message: "Project not found."
                     });
                 }
             }
-        } else if (req.user.role === "Team Member") {
+        } else if (user.role === "Team Member") {
             if (!project) {
                 return res.status(404).json({
                     success: false,
@@ -43,7 +48,7 @@ const getProjectActivities = async (req, res, next) => {
 
             const membership = await ProjectMember.findOne({
                 projectId,
-                userId: req.user._id,
+                userId: user._id,
                 removedAt: null
             });
 
@@ -56,7 +61,7 @@ const getProjectActivities = async (req, res, next) => {
 
             const assignedTasks = await Task.find({
                 projectId,
-                assignedTo: req.user._id
+                assignedTo: user._id
             }).distinct("_id");
 
             if (assignedTasks.length === 0) {
@@ -67,7 +72,7 @@ const getProjectActivities = async (req, res, next) => {
             }
 
             filter.taskId = { $in: assignedTasks };
-        } else if (req.user.role !== "Admin") {
+        } else if (user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied."

@@ -4,7 +4,6 @@ const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
-const User = require("../models/userModel");
 
 const getTeamMemberProjectIds = async (userId) => {
     const memberships = await ProjectMember.find({
@@ -12,12 +11,22 @@ const getTeamMemberProjectIds = async (userId) => {
         removedAt: null
     }).select("projectId");
 
-    const projectIds = memberships.map(member => member.projectId);
-
     return Task.distinct("projectId", {
         assignedTo: userId,
-        projectId: { $in: projectIds }
+        projectId: {
+            $in: memberships.map(member => member.projectId)
+        }
     });
+};
+
+const validateProjectDates = (startDate, originalDeadline, currentDeadline) => {
+    return (
+        !isNaN(startDate.getTime()) &&
+        !isNaN(originalDeadline.getTime()) &&
+        !isNaN(currentDeadline.getTime()) &&
+        originalDeadline >= startDate &&
+        currentDeadline >= originalDeadline
+    );
 };
 
 const createProject = async (req, res, next) => {
@@ -41,13 +50,7 @@ const createProject = async (req, res, next) => {
         const originalEnd = new Date(originalDeadline);
         const currentEnd = new Date(currentDeadline);
 
-        if (
-            isNaN(start.getTime()) ||
-            isNaN(originalEnd.getTime()) ||
-            isNaN(currentEnd.getTime()) ||
-            originalEnd < start ||
-            currentEnd < originalEnd
-        ) {
+        if (!validateProjectDates(start, originalEnd, currentEnd)) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide valid project dates."
@@ -119,28 +122,15 @@ const getAllProjects = async (req, res, next) => {
 
 const searchProjects = async (req, res, next) => {
     try {
-        const { search } = req.query;
         const filter = {};
+        const search = req.query.search?.trim();
 
-        if (search && search.trim()) {
-            const searchRegex = new RegExp(
-                search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-                "i"
-            );
-
-            const managers = await User.find({
-                name: searchRegex,
-                role: "Project Manager"
-            }).select("_id");
+        if (search) {
+            const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
             filter.$or = [
-                { projectName: searchRegex },
-                { description: searchRegex },
-                {
-                    projectManager: {
-                        $in: managers.map(manager => manager._id)
-                    }
-                }
+                { projectName: { $regex: safeSearch, $options: "i" } },
+                { description: { $regex: safeSearch, $options: "i" } }
             ];
         }
 
@@ -255,39 +245,31 @@ const updateProject = async (req, res, next) => {
             }
         });
 
-        const startDate = new Date(updates.startDate || project.startDate);
+        const startDate = new Date(updates.startDate ?? project.startDate);
         const originalDeadline = new Date(
-            updates.originalDeadline || project.originalDeadline
+            updates.originalDeadline ?? project.originalDeadline
         );
         const currentDeadline = new Date(
-            updates.currentDeadline || project.currentDeadline
+            updates.currentDeadline ?? project.currentDeadline
         );
 
-        if (
-            isNaN(startDate.getTime()) ||
-            isNaN(originalDeadline.getTime()) ||
-            isNaN(currentDeadline.getTime()) ||
-            originalDeadline < startDate ||
-            currentDeadline < originalDeadline
-        ) {
+        if (!validateProjectDates(startDate, originalDeadline, currentDeadline)) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide valid project dates."
             });
         }
 
-        const existingTasks = await Task.find({
+        const tasks = await Task.find({
             projectId: project._id
         }).select("originalDeadline currentDeadline");
 
-        const invalidTask = existingTasks.some(task => {
-            return (
-                task.originalDeadline < startDate ||
-                task.currentDeadline < startDate ||
-                task.currentDeadline < task.originalDeadline ||
-                task.currentDeadline > currentDeadline
-            );
-        });
+        const invalidTask = tasks.some(task =>
+            task.originalDeadline < startDate ||
+            task.currentDeadline < startDate ||
+            task.currentDeadline < task.originalDeadline ||
+            task.currentDeadline > currentDeadline
+        );
 
         if (invalidTask) {
             return res.status(400).json({
@@ -312,11 +294,10 @@ const updateProject = async (req, res, next) => {
 
         await project.save();
 
-        const generalChanges =
+        if (
             oldName !== project.projectName ||
-            oldDescription !== project.description;
-
-        if (generalChanges) {
+            oldDescription !== project.description
+        ) {
             await ActivityLog.create({
                 projectId: project._id,
                 performedBy: req.user._id,
@@ -326,10 +307,8 @@ const updateProject = async (req, res, next) => {
         }
 
         if (
-            new Date(oldDeadline).getTime() !==
-                new Date(project.currentDeadline).getTime() ||
-            new Date(oldOriginalDeadline).getTime() !==
-                new Date(project.originalDeadline).getTime()
+            oldDeadline.getTime() !== project.currentDeadline.getTime() ||
+            oldOriginalDeadline.getTime() !== project.originalDeadline.getTime()
         ) {
             await ActivityLog.create({
                 projectId: project._id,

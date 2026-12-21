@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const mongoose = require("mongoose");
@@ -17,8 +18,8 @@ const seedAdmin = async () => {
             return;
         }
 
-        const name = process.env.ADMIN_NAME;
-        const email = process.env.ADMIN_EMAIL;
+        const name = process.env.ADMIN_NAME?.trim();
+        const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
         const password = process.env.ADMIN_PASSWORD;
 
         if (!name || !email || !password) {
@@ -31,9 +32,7 @@ const seedAdmin = async () => {
             return;
         }
 
-        const existingUser = await User.findOne({
-            email: email.toLowerCase()
-        });
+        const existingUser = await User.findOne({ email });
 
         if (existingUser) {
             console.log("This email is already registered.");

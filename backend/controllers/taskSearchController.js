@@ -6,7 +6,9 @@ const searchTasks = async (req, res, next) => {
     try {
         const { search, status, priority } = req.query;
 
-        const filter = {};
+        const filter = {
+            isActive: true
+        };
 
         if (search) {
             const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -45,14 +47,22 @@ const searchTasks = async (req, res, next) => {
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
-                projectManager: req.user._id
+                projectManager: req.user._id,
+                isActive: true
             }).select("_id");
 
             filter.projectId = {
                 $in: projects.map(project => project._id)
             };
         } else if (req.user.role === "Team Member") {
+            const projects = await Project.find({
+                isActive: true
+            }).select("_id");
+
             filter.assignedTo = req.user._id;
+            filter.projectId = {
+                $in: projects.map(project => project._id)
+            };
         } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,

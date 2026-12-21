@@ -1,3 +1,4 @@
+
 const ActivityLog = require("../models/activityLogModel");
 const Project = require("../models/projectModel");
 const Task = require("../models/taskModel");
@@ -25,9 +26,17 @@ const getProjectActivities = async (req, res, next) => {
                 });
             }
         } else if (req.user.role === "Team Member") {
+            if (!project.isActive) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You cannot view activity for an inactive project."
+                });
+            }
+
             const assignedTasks = await Task.find({
                 projectId,
-                assignedTo: req.user._id
+                assignedTo: req.user._id,
+                isActive: true
             }).distinct("_id");
 
             if (assignedTasks.length === 0) {
@@ -38,6 +47,11 @@ const getProjectActivities = async (req, res, next) => {
             }
 
             filter.taskId = { $in: assignedTasks };
+        } else if (req.user.role !== "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
         }
 
         const activities = await ActivityLog.find(filter)
@@ -77,24 +91,29 @@ const getTaskActivities = async (req, res, next) => {
             });
         }
 
-        if (
-            req.user.role === "Project Manager" &&
-            project.projectManager.toString() !== req.user._id.toString()
-        ) {
+        if (req.user.role === "Project Manager") {
+            if (project.projectManager.toString() !== req.user._id.toString()) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You cannot view this task's activity history."
+                });
+            }
+        } else if (req.user.role === "Team Member") {
+            if (
+                !task.isActive ||
+                !project.isActive ||
+                !task.assignedTo ||
+                task.assignedTo.toString() !== req.user._id.toString()
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You can view activity only for your active assigned tasks."
+                });
+            }
+        } else if (req.user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
-                message: "You cannot view this task's activity history."
-            });
-        }
-
-        if (
-            req.user.role === "Team Member" &&
-            (!task.assignedTo ||
-                task.assignedTo.toString() !== req.user._id.toString())
-        ) {
-            return res.status(403).json({
-                success: false,
-                message: "You can view activity only for your assigned tasks."
+                message: "Access denied."
             });
         }
 

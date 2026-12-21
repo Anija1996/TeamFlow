@@ -1,7 +1,7 @@
+
 const User = require("../models/userModel");
 const Project = require("../models/projectModel");
 const Task = require("../models/taskModel");
-const ProjectMember = require("../models/projectMemberModel");
 
 const getAdminDashboard = async (req, res, next) => {
     try {
@@ -16,11 +16,11 @@ const getAdminDashboard = async (req, res, next) => {
         ] = await Promise.all([
             User.countDocuments(),
             User.countDocuments({ isActive: true }),
-            Project.countDocuments(),
-            Task.countDocuments(),
-            Task.countDocuments({ status: "To Do" }),
-            Task.countDocuments({ status: "In Progress" }),
-            Task.countDocuments({ status: "Completed" })
+            Project.countDocuments({ isActive: true }),
+            Task.countDocuments({ isActive: true }),
+            Task.countDocuments({ isActive: true, status: "To Do" }),
+            Task.countDocuments({ isActive: true, status: "In Progress" }),
+            Task.countDocuments({ isActive: true, status: "Completed" })
         ]);
 
         res.status(200).json({
@@ -47,10 +47,16 @@ const getAdminDashboard = async (req, res, next) => {
 const getProjectManagerDashboard = async (req, res, next) => {
     try {
         const projects = await Project.find({
-            projectManager: req.user._id
+            projectManager: req.user._id,
+            isActive: true
         }).select("_id status");
 
         const projectIds = projects.map(project => project._id);
+
+        const activeTaskFilter = {
+            projectId: { $in: projectIds },
+            isActive: true
+        };
 
         const [
             totalTasks,
@@ -60,26 +66,26 @@ const getProjectManagerDashboard = async (req, res, next) => {
             highPriorityTasks,
             overdueTasks
         ] = await Promise.all([
-            Task.countDocuments({ projectId: { $in: projectIds } }),
+            Task.countDocuments(activeTaskFilter),
             Task.countDocuments({
-                projectId: { $in: projectIds },
+                ...activeTaskFilter,
                 status: "To Do"
             }),
             Task.countDocuments({
-                projectId: { $in: projectIds },
+                ...activeTaskFilter,
                 status: "In Progress"
             }),
             Task.countDocuments({
-                projectId: { $in: projectIds },
+                ...activeTaskFilter,
                 status: "Completed"
             }),
             Task.countDocuments({
-                projectId: { $in: projectIds },
+                ...activeTaskFilter,
                 priority: "High",
                 status: { $ne: "Completed" }
             }),
             Task.countDocuments({
-                projectId: { $in: projectIds },
+                ...activeTaskFilter,
                 currentDeadline: { $lt: new Date() },
                 status: { $ne: "Completed" }
             })
@@ -114,8 +120,16 @@ const getProjectManagerDashboard = async (req, res, next) => {
 
 const getTeamMemberDashboard = async (req, res, next) => {
     try {
+        const activeProjects = await Project.find({
+            isActive: true
+        }).select("_id");
+
+        const activeProjectIds = activeProjects.map(project => project._id);
+
         const assignedTasks = await Task.find({
-            assignedTo: req.user._id
+            assignedTo: req.user._id,
+            isActive: true,
+            projectId: { $in: activeProjectIds }
         });
 
         const totalTasks = assignedTasks.length;

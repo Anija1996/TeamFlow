@@ -28,6 +28,10 @@ const projectMemberSchema = new mongoose.Schema(
         deactivatedByProject: {
             type: Boolean,
             default: false
+        },
+        deactivatedAt: {
+            type: Date,
+            default: null
         }
     }
 );

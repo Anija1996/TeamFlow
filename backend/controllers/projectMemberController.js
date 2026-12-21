@@ -1,3 +1,4 @@
+
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const User = require("../models/userModel");
@@ -29,6 +30,13 @@ const addProjectMember = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You can manage members only in your own projects."
+            });
+        }
+
+        if (!project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Members cannot be added to an inactive project."
             });
         }
 
@@ -66,6 +74,8 @@ const addProjectMember = async (req, res, next) => {
             existingMembership.isActive = true;
             existingMembership.assignedAt = new Date();
             existingMembership.removedAt = null;
+            existingMembership.deactivatedByProject = false;
+            existingMembership.deactivatedAt = null;
             membership = await existingMembership.save();
         } else {
             membership = await ProjectMember.create({
@@ -121,6 +131,13 @@ const getProjectMembers = async (req, res, next) => {
             });
         }
 
+        if (!["Admin", "Project Manager"].includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
+        }
+
         const members = await ProjectMember.find({
             projectId,
             isActive: true
@@ -158,6 +175,13 @@ const removeProjectMember = async (req, res, next) => {
             });
         }
 
+        if (!project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Members cannot be removed from an inactive project."
+            });
+        }
+
         if (project.projectManager.toString() === userId) {
             return res.status(400).json({
                 success: false,
@@ -180,7 +204,8 @@ const removeProjectMember = async (req, res, next) => {
 
         const assignedTasks = await Task.countDocuments({
             projectId,
-            assignedTo: userId
+            assignedTo: userId,
+            isActive: true
         });
 
         if (assignedTasks > 0) {
@@ -192,6 +217,8 @@ const removeProjectMember = async (req, res, next) => {
 
         membership.isActive = false;
         membership.removedAt = new Date();
+        membership.deactivatedByProject = false;
+        membership.deactivatedAt = null;
 
         await membership.save();
 

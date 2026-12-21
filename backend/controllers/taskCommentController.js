@@ -1,17 +1,22 @@
+
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
 const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 
 const checkTaskAccess = async (task, user) => {
-    if (user.role === "Admin") {
-        return true;
+    if (!task.isActive) {
+        return false;
     }
 
     const project = await Project.findById(task.projectId);
 
-    if (!project) {
+    if (!project || !project.isActive) {
         return false;
+    }
+
+    if (user.role === "Admin") {
+        return true;
     }
 
     if (user.role === "Project Manager") {

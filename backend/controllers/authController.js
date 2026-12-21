@@ -2,14 +2,15 @@
 const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const { sendPasswordResetEmail } = require("../utils/mailer");
+
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
         expiresIn: "1d"
     });
 };
 
-// Login user
 const loginUser = async (req, res, next) => {
     try {
         const { email, password } = req.body;
@@ -58,7 +59,6 @@ const loginUser = async (req, res, next) => {
     }
 };
 
-// Get logged-in user
 const getMe = async (req, res, next) => {
     try {
         res.status(200).json({
@@ -71,10 +71,9 @@ const getMe = async (req, res, next) => {
     }
 };
 
-// Update profile
 const updateProfile = async (req, res, next) => {
     try {
-        const { name, phone, designation } = req.body;
+        const { name, phone } = req.body;
 
         if (name !== undefined && !name.trim()) {
             return res.status(400).json({
@@ -109,10 +108,6 @@ const updateProfile = async (req, res, next) => {
             user.phone = phone.trim();
         }
 
-        if (designation !== undefined) {
-            user.designation = designation;
-        }
-
         await user.save();
 
         res.status(200).json({
@@ -132,7 +127,6 @@ const updateProfile = async (req, res, next) => {
     }
 };
 
-// Change password
 const changePassword = async (req, res, next) => {
     try {
         const { currentPassword, newPassword } = req.body;
@@ -185,7 +179,6 @@ const changePassword = async (req, res, next) => {
     }
 };
 
-// Forgot password
 const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
@@ -210,13 +203,29 @@ const forgotPassword = async (req, res, next) => {
         }
 
         const resetToken = jwt.sign(
-            { id: user._id, purpose: "password-reset" },
+            {
+                id: user._id,
+                purpose: "password-reset"
+            },
             process.env.JWT_RESET_SECRET,
-            { expiresIn: "15m" }
+            {
+                expiresIn: "15m"
+            }
         );
 
-const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
-        await sendPasswordResetEmail(user.email, resetUrl);        
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(resetToken)
+            .digest("hex");
+
+        user.passwordResetToken = hashedToken;
+        user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+        await user.save();
+
+        const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+        await sendPasswordResetEmail(user.email, resetUrl);
 
         res.status(200).json({
             success: true,
@@ -227,7 +236,6 @@ const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}
     }
 };
 
-// Reset password
 const resetPassword = async (req, res, next) => {
     try {
         const { token } = req.params;
@@ -258,17 +266,40 @@ const resetPassword = async (req, res, next) => {
             });
         }
 
-        const user = await User.findById(decoded.id);
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
 
-        if (!user || !user.isActive) {
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await User.findOneAndUpdate(
+            {
+                _id: decoded.id,
+                isActive: true,
+                passwordResetToken: hashedToken,
+                passwordResetExpires: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    password: hashedPassword
+                },
+                $unset: {
+                    passwordResetToken: "",
+                    passwordResetExpires: ""
+                }
+            },
+            {
+                new: true
+            }
+        );
+
+        if (!user) {
             return res.status(400).json({
                 success: false,
-                message: "User account not found or inactive."
+                message: "Password reset link is invalid, expired or already used."
             });
         }
-
-        user.password = await bcrypt.hash(password, 10);
-        await user.save();
 
         res.status(200).json({
             success: true,

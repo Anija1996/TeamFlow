@@ -6,8 +6,8 @@ const {
     createUser,
     getAllUsers,
     getUserById,
-    updateUser,
-    deleteUser
+    deactivateUser,
+    reactivateUser
 } = require("../controllers/userController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -19,7 +19,7 @@ router.use(roleMiddleware("Admin"));
 router.post("/", createUser);
 router.get("/", getAllUsers);
 router.get("/:id", getUserById);
-router.put("/:id", updateUser);
-router.delete("/:id", deleteUser);
+router.patch("/:id/deactivate", deactivateUser);
+router.patch("/:id/reactivate", reactivateUser);
 
 module.exports = router;

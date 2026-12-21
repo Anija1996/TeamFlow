@@ -7,7 +7,8 @@ const {
     getTasks,
     getTaskById,
     updateTask,
-    deleteTask
+    archiveTask,
+    restoreTask
 } = require("../controllers/taskController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -18,6 +19,7 @@ router.post("/", createTask);
 router.get("/", getTasks);
 router.get("/:id", getTaskById);
 router.put("/:id", updateTask);
-router.delete("/:id", deleteTask);
+router.patch("/:id/archive", archiveTask);
+router.patch("/:id/restore", restoreTask);
 
 module.exports = router;

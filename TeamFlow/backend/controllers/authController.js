@@ -77,6 +77,12 @@ const loginUser = async (req, res) => {
             });
         }
 
+        if (!user.isActive) {
+            return res.status(403).json({
+                message: "Your account has been deactivated. Contact the Admin."
+            });
+        }
+
         const token = createAuthToken(user);
 
         res.status(200).json({

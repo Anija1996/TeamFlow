@@ -1,4 +1,3 @@
-
 const User = require("../models/userModel");
 const Project = require("../models/projectModel");
 const Task = require("../models/taskModel");
@@ -11,6 +10,17 @@ const getDashboardStats = async (req, res) => {
         let stats = {};
 
         if (role === "Admin") {
+            const activeProjects = await Project.find({
+                isArchived: false
+            }).select("_id");
+
+            const projectIds = activeProjects.map(project => project._id);
+
+            const taskFilter = {
+                isArchived: false,
+                project: { $in: projectIds }
+            };
+
             const [
                 totalUsers,
                 totalManagers,
@@ -21,14 +31,32 @@ const getDashboardStats = async (req, res) => {
                 pendingTasks,
                 inProgressTasks
             ] = await Promise.all([
-                User.countDocuments({ role: { $ne: "Admin" } }),
-                User.countDocuments({ role: "Project Manager" }),
-                User.countDocuments({ role: "Team Member" }),
-                Project.countDocuments(),
-                Task.countDocuments(),
-                Task.countDocuments({ status: "Completed" }),
-                Task.countDocuments({ status: "To Do" }),
-                Task.countDocuments({ status: "In Progress" })
+                User.countDocuments({
+                    role: { $ne: "Admin" },
+                    isActive: true
+                }),
+                User.countDocuments({
+                    role: "Project Manager",
+                    isActive: true
+                }),
+                User.countDocuments({
+                    role: "Team Member",
+                    isActive: true
+                }),
+                Project.countDocuments({ isArchived: false }),
+                Task.countDocuments(taskFilter),
+                Task.countDocuments({
+                    ...taskFilter,
+                    status: "Completed"
+                }),
+                Task.countDocuments({
+                    ...taskFilter,
+                    status: "To Do"
+                }),
+                Task.countDocuments({
+                    ...taskFilter,
+                    status: "In Progress"
+                })
             ]);
 
             stats = {
@@ -45,10 +73,16 @@ const getDashboardStats = async (req, res) => {
 
         else if (role === "Project Manager") {
             const projects = await Project.find({
-                manager: userId
+                manager: userId,
+                isArchived: false
             }).select("_id");
 
             const projectIds = projects.map(project => project._id);
+
+            const taskFilter = {
+                project: { $in: projectIds },
+                isArchived: false
+            };
 
             const [
                 totalProjects,
@@ -57,18 +91,21 @@ const getDashboardStats = async (req, res) => {
                 pendingTasks,
                 inProgressTasks
             ] = await Promise.all([
-                Project.countDocuments({ manager: userId }),
-                Task.countDocuments({ project: { $in: projectIds } }),
+                Project.countDocuments({
+                    manager: userId,
+                    isArchived: false
+                }),
+                Task.countDocuments(taskFilter),
                 Task.countDocuments({
-                    project: { $in: projectIds },
+                    ...taskFilter,
                     status: "Completed"
                 }),
                 Task.countDocuments({
-                    project: { $in: projectIds },
+                    ...taskFilter,
                     status: "To Do"
                 }),
                 Task.countDocuments({
-                    project: { $in: projectIds },
+                    ...taskFilter,
                     status: "In Progress"
                 })
             ]);
@@ -83,23 +120,41 @@ const getDashboardStats = async (req, res) => {
         }
 
         else if (role === "Team Member") {
+            const assignedProjectIds = await Task.distinct("project", {
+                assignedTo: userId,
+                isArchived: false
+            });
+
+            const activeProjects = await Project.find({
+                _id: { $in: assignedProjectIds },
+                isArchived: false
+            }).select("_id");
+
+            const projectIds = activeProjects.map(project => project._id);
+
+            const taskFilter = {
+                assignedTo: userId,
+                project: { $in: projectIds },
+                isArchived: false
+            };
+
             const [
                 totalTasks,
                 completedTasks,
                 pendingTasks,
                 inProgressTasks
             ] = await Promise.all([
-                Task.countDocuments({ assignedTo: userId }),
+                Task.countDocuments(taskFilter),
                 Task.countDocuments({
-                    assignedTo: userId,
+                    ...taskFilter,
                     status: "Completed"
                 }),
                 Task.countDocuments({
-                    assignedTo: userId,
+                    ...taskFilter,
                     status: "To Do"
                 }),
                 Task.countDocuments({
-                    assignedTo: userId,
+                    ...taskFilter,
                     status: "In Progress"
                 })
             ]);
@@ -112,10 +167,10 @@ const getDashboardStats = async (req, res) => {
             };
         }
 
-        res.status(200).json(stats);
+        return res.status(200).json(stats);
 
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: error.message
         });
     }

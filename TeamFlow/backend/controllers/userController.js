@@ -18,7 +18,17 @@ const createUser = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: "Password must contain at least 8 characters"
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(400).json({
@@ -29,8 +39,8 @@ const createUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
             role
         });
@@ -42,27 +52,41 @@ const createUser = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                profileImage: user.profileImage
+                profileImage: user.profileImage,
+                isActive: user.isActive
             }
         });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        if (error.code === 11000) {
+            return res.status(400).json({
+                message: "Email already exists"
+            });
+        }
+
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
 const getAllUsers = async (req, res) => {
     try {
-        const users = await User.find().select("-password");
+        const users = await User.find()
+            .select("-password -resetPasswordToken -resetPasswordExpires")
+            .sort({ createdAt: -1 });
 
         res.status(200).json(users);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
 const getUserById = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id).select("-password");
+        const user = await User.findById(req.params.id)
+            .select("-password -resetPasswordToken -resetPasswordExpires");
 
         if (!user) {
             return res.status(404).json({
@@ -72,66 +96,13 @@ const getUserById = async (req, res) => {
 
         res.status(200).json(user);
     } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-const updateUser = async (req, res) => {
-    try {
-        const { name, email, role, profileImage, password } = req.body;
-
-        const user = await User.findById(req.params.id);
-
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found"
-            });
-        }
-
-        if (email && email !== user.email) {
-            const existingUser = await User.findOne({ email });
-
-            if (existingUser) {
-                return res.status(400).json({
-                    message: "Email already exists"
-                });
-            }
-
-            user.email = email;
-        }
-
-        if (role && !["Project Manager", "Team Member"].includes(role)) {
-            return res.status(400).json({
-                message: "Invalid user role"
-            });
-        }
-
-        if (name) user.name = name;
-        if (role) user.role = role;
-        if (profileImage !== undefined) user.profileImage = profileImage;
-
-        if (password) {
-            user.password = await bcrypt.hash(password, 10);
-        }
-
-        await user.save();
-
-        res.status(200).json({
-            message: "User updated successfully",
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                profileImage: user.profileImage
-            }
+        res.status(500).json({
+            message: error.message
         });
-    } catch (error) {
-        res.status(500).json({ message: error.message });
     }
 };
 
-const deleteUser = async (req, res) => {
+const deactivateUser = async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
 
@@ -142,18 +113,82 @@ const deleteUser = async (req, res) => {
         }
 
         if (user.role === "Admin") {
-            return res.status(400).json({
-                message: "Admin account cannot be deleted here"
+            return res.status(403).json({
+                message: "Admin accounts cannot be deactivated here"
             });
         }
 
-        await User.findByIdAndDelete(req.params.id);
+        if (user._id.toString() === req.user.id) {
+            return res.status(403).json({
+                message: "You cannot deactivate your own account"
+            });
+        }
+
+        if (!user.isActive) {
+            return res.status(200).json({
+                message: "User is already deactivated"
+            });
+        }
+
+        user.isActive = false;
+        await user.save();
 
         res.status(200).json({
-            message: "User deleted successfully"
+            message: "User deactivated successfully",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                isActive: user.isActive
+            }
         });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+const reactivateUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        if (user.role === "Admin") {
+            return res.status(403).json({
+                message: "Admin accounts cannot be managed here"
+            });
+        }
+
+        if (user.isActive) {
+            return res.status(200).json({
+                message: "User is already active"
+            });
+        }
+
+        user.isActive = true;
+        await user.save();
+
+        res.status(200).json({
+            message: "User reactivated successfully",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                isActive: user.isActive
+            }
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
@@ -161,6 +196,6 @@ module.exports = {
     createUser,
     getAllUsers,
     getUserById,
-    updateUser,
-    deleteUser
+    deactivateUser,
+    reactivateUser
 };

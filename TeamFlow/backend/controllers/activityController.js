@@ -1,4 +1,3 @@
-
 const Activity = require("../models/activityModel");
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
@@ -9,7 +8,7 @@ const getTaskActivities = async (req, res) => {
 
         if (!task) {
             return res.status(404).json({
-                message: "Task not found"
+                message: "Task not found."
             });
         }
 
@@ -17,9 +16,14 @@ const getTaskActivities = async (req, res) => {
 
         if (req.user.role === "Admin") {
             hasAccess = true;
-        } else if (req.user.role === "Team Member") {
-            hasAccess = task.assignedTo.toString() === req.user.id;
-        } else if (req.user.role === "Project Manager") {
+        }
+
+        else if (req.user.role === "Team Member") {
+            hasAccess =
+                task.assignedTo.toString() === req.user.id;
+        }
+
+        else if (req.user.role === "Project Manager") {
             const project = await Project.findById(task.project);
 
             hasAccess = project &&
@@ -28,7 +32,7 @@ const getTaskActivities = async (req, res) => {
 
         if (!hasAccess) {
             return res.status(403).json({
-                message: "Access denied"
+                message: "You do not have permission to view this activity."
             });
         }
 
@@ -38,9 +42,10 @@ const getTaskActivities = async (req, res) => {
             .populate("user", "name email profileImage")
             .sort({ createdAt: -1 });
 
-        res.status(200).json(activities);
+        return res.status(200).json(activities);
+
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: error.message
         });
     }

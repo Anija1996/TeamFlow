@@ -6,6 +6,12 @@ const Activity = require("../models/activityModel");
 
 const createTask = async (req, res) => {
     try {
+        if (req.user.role !== "Project Manager") {
+            return res.status(403).json({
+                message: "Only Project Managers can create tasks"
+            });
+        }
+
         const {
             title,
             description,
@@ -21,34 +27,27 @@ const createTask = async (req, res) => {
             });
         }
 
-        if (req.user.role === "Team Member") {
-            return res.status(403).json({
-                message: "Access denied"
-            });
-        }
-
-        const projectData = await Project.findById(project);
+        const projectData = await Project.findOne({
+            _id: project,
+            manager: req.user.id,
+            isArchived: false
+        });
 
         if (!projectData) {
             return res.status(404).json({
-                message: "Project not found"
+                message: "Project not found or access denied"
             });
         }
 
-        if (
-            req.user.role === "Project Manager" &&
-            projectData.manager.toString() !== req.user.id
-        ) {
-            return res.status(403).json({
-                message: "Access denied"
-            });
-        }
+        const assignedUser = await User.findOne({
+            _id: assignedTo,
+            role: "Team Member",
+            isActive: true
+        });
 
-        const assignedUser = await User.findById(assignedTo);
-
-        if (!assignedUser || assignedUser.role !== "Team Member") {
+        if (!assignedUser) {
             return res.status(400).json({
-                message: "Invalid Team Member"
+                message: "Invalid or inactive Team Member"
             });
         }
 
@@ -82,15 +81,26 @@ const createTask = async (req, res) => {
 
 const getTasks = async (req, res) => {
     try {
-        let filter = {};
-
-        if (req.user.role === "Team Member") {
-            filter.assignedTo = req.user.id;
-        }
+        const filter = {
+            isArchived: false
+        };
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
-                manager: req.user.id
+                manager: req.user.id,
+                isArchived: false
+            }).select("_id");
+
+            filter.project = {
+                $in: projects.map(project => project._id)
+            };
+        }
+
+        if (req.user.role === "Team Member") {
+            filter.assignedTo = req.user.id;
+
+            const projects = await Project.find({
+                isArchived: false
             }).select("_id");
 
             filter.project = {
@@ -129,8 +139,11 @@ const getTasks = async (req, res) => {
 
 const getTaskById = async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id)
-            .populate("project", "name manager")
+        const task = await Task.findOne({
+            _id: req.params.id,
+            isArchived: false
+        })
+            .populate("project", "name manager isArchived")
             .populate("assignedTo", "name email profileImage")
             .populate("assignedBy", "name email");
 
@@ -140,9 +153,15 @@ const getTaskById = async (req, res) => {
             });
         }
 
+        if (!task.project || task.project.isArchived) {
+            return res.status(404).json({
+                message: "Project not found"
+            });
+        }
+
         if (
-            req.user.role === "Team Member" &&
-            task.assignedTo._id.toString() !== req.user.id
+            req.user.role === "Project Manager" &&
+            task.project.manager.toString() !== req.user.id
         ) {
             return res.status(403).json({
                 message: "Access denied"
@@ -150,8 +169,8 @@ const getTaskById = async (req, res) => {
         }
 
         if (
-            req.user.role === "Project Manager" &&
-            task.project.manager.toString() !== req.user.id
+            req.user.role === "Team Member" &&
+            task.assignedTo._id.toString() !== req.user.id
         ) {
             return res.status(403).json({
                 message: "Access denied"
@@ -168,7 +187,16 @@ const getTaskById = async (req, res) => {
 
 const updateTask = async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id);
+        if (req.user.role === "Admin") {
+            return res.status(403).json({
+                message: "Admin can only view tasks"
+            });
+        }
+
+        const task = await Task.findOne({
+            _id: req.params.id,
+            isArchived: false
+        });
 
         if (!task) {
             return res.status(404).json({
@@ -176,7 +204,10 @@ const updateTask = async (req, res) => {
             });
         }
 
-        const project = await Project.findById(task.project);
+        const project = await Project.findOne({
+            _id: task.project,
+            isArchived: false
+        });
 
         if (!project) {
             return res.status(404).json({
@@ -215,13 +246,25 @@ const updateTask = async (req, res) => {
             }
 
             if (req.body.status !== undefined) {
-                changes.push(
-                    `Status changed from "${task.status}" to "${req.body.status}"`
-                );
+                if (
+                    !["To Do", "In Progress", "Completed"].includes(
+                        req.body.status
+                    )
+                ) {
+                    return res.status(400).json({
+                        message: "Invalid task status"
+                    });
+                }
 
-                task.status = req.body.status;
+                if (req.body.status !== task.status) {
+                    changes.push(
+                        `Status changed from "${task.status}" to "${req.body.status}"`
+                    );
+
+                    task.status = req.body.status;
+                }
             }
-        } else {
+        } else if (req.user.role === "Project Manager") {
             const {
                 title,
                 description,
@@ -232,32 +275,36 @@ const updateTask = async (req, res) => {
             } = req.body;
 
             if (title !== undefined && title !== task.title) {
-                changes.push("Task title updated");
                 task.title = title;
+                changes.push("Task title updated");
             }
 
-            if (
-                description !== undefined &&
-                description !== task.description
-            ) {
-                changes.push("Task description updated");
+            if (description !== undefined && description !== task.description) {
                 task.description = description;
+                changes.push("Task description updated");
             }
 
             if (priority !== undefined && priority !== task.priority) {
+                task.priority = priority;
                 changes.push(
                     `Priority changed from "${task.priority}" to "${priority}"`
                 );
-
-                task.priority = priority;
             }
 
             if (deadline !== undefined) {
-                changes.push("Task deadline updated");
                 task.deadline = deadline;
+                changes.push("Task deadline updated");
             }
 
             if (status !== undefined && status !== task.status) {
+                if (
+                    !["To Do", "In Progress", "Completed"].includes(status)
+                ) {
+                    return res.status(400).json({
+                        message: "Invalid task status"
+                    });
+                }
+
                 changes.push(
                     `Status changed from "${task.status}" to "${status}"`
                 );
@@ -265,22 +312,21 @@ const updateTask = async (req, res) => {
                 task.status = status;
             }
 
-            if (assignedTo) {
-                const user = await User.findById(assignedTo);
+            if (assignedTo && task.assignedTo.toString() !== assignedTo) {
+                const user = await User.findOne({
+                    _id: assignedTo,
+                    role: "Team Member",
+                    isActive: true
+                });
 
-                if (!user || user.role !== "Team Member") {
+                if (!user) {
                     return res.status(400).json({
-                        message: "Invalid Team Member"
+                        message: "Invalid or inactive Team Member"
                     });
                 }
 
-                if (task.assignedTo.toString() !== assignedTo) {
-                    changes.push(
-                        "Task reassigned to another Team Member"
-                    );
-
-                    task.assignedTo = assignedTo;
-                }
+                task.assignedTo = assignedTo;
+                changes.push("Task reassigned to another Team Member");
             }
         }
 
@@ -306,9 +352,18 @@ const updateTask = async (req, res) => {
     }
 };
 
-const deleteTask = async (req, res) => {
+const archiveTask = async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id);
+        if (req.user.role !== "Project Manager") {
+            return res.status(403).json({
+                message: "Only Project Managers can archive tasks"
+            });
+        }
+
+        const task = await Task.findOne({
+            _id: req.params.id,
+            isArchived: false
+        });
 
         if (!task) {
             return res.status(404).json({
@@ -316,36 +371,89 @@ const deleteTask = async (req, res) => {
             });
         }
 
-        if (req.user.role === "Team Member") {
+        const project = await Project.findOne({
+            _id: task.project,
+            manager: req.user.id,
+            isArchived: false
+        });
+
+        if (!project) {
             return res.status(403).json({
                 message: "Access denied"
             });
         }
 
-        if (req.user.role === "Project Manager") {
-            const project = await Project.findById(task.project);
+        task.isArchived = true;
+        task.archivedAt = new Date();
+        task.archivedBy = req.user.id;
 
-            if (
-                !project ||
-                project.manager.toString() !== req.user.id
-            ) {
-                return res.status(403).json({
-                    message: "Access denied"
-                });
-            }
-        }
+        await task.save();
 
         await Activity.create({
             task: task._id,
             user: req.user.id,
-            action: "Task Deleted",
-            details: `Task "${task.title}" was deleted`
+            action: "Task Archived",
+            details: `Task "${task.title}" was archived`
         });
 
-        await Task.findByIdAndDelete(req.params.id);
+        res.status(200).json({
+            message: "Task archived successfully",
+            task
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+const restoreTask = async (req, res) => {
+    try {
+        if (req.user.role !== "Project Manager") {
+            return res.status(403).json({
+                message: "Only Project Managers can restore tasks"
+            });
+        }
+
+        const task = await Task.findOne({
+            _id: req.params.id,
+            isArchived: true
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                message: "Archived task not found"
+            });
+        }
+
+        const project = await Project.findOne({
+            _id: task.project,
+            manager: req.user.id,
+            isArchived: false
+        });
+
+        if (!project) {
+            return res.status(403).json({
+                message: "Restore the project first or check your access"
+            });
+        }
+
+        task.isArchived = false;
+        task.archivedAt = null;
+        task.archivedBy = null;
+
+        await task.save();
+
+        await Activity.create({
+            task: task._id,
+            user: req.user.id,
+            action: "Task Restored",
+            details: `Task "${task.title}" was restored`
+        });
 
         res.status(200).json({
-            message: "Task deleted successfully"
+            message: "Task restored successfully",
+            task
         });
     } catch (error) {
         res.status(500).json({
@@ -359,5 +467,6 @@ module.exports = {
     getTasks,
     getTaskById,
     updateTask,
-    deleteTask
+    archiveTask,
+    restoreTask
 };

@@ -48,6 +48,18 @@ const taskSchema = new mongoose.Schema(
         completedAt: {
             type: Date,
             default: null
+        },
+        isActive: {
+            type: Boolean,
+            default: true
+        },
+        deactivatedByProject: {
+            type: Boolean,
+            default: false
+        },
+        deactivatedAt: {
+            type: Date,
+            default: null
         }
     },
     {

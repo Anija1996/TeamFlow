@@ -2,7 +2,6 @@
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
-const TaskComment = require("../models/taskCommentModel");
 const ActivityLog = require("../models/activityLogModel");
 
 const createProject = async (req, res, next) => {
@@ -72,13 +71,16 @@ const createProject = async (req, res, next) => {
 
 const getAllProjects = async (req, res, next) => {
     try {
-        let filter = {};
+        let filter = {
+            isActive: true
+        };
 
         if (req.user.role === "Project Manager") {
             filter.projectManager = req.user._id;
         } else if (req.user.role === "Team Member") {
             const assignedTasks = await Task.find({
-                assignedTo: req.user._id
+                assignedTo: req.user._id,
+                isActive: true
             }).select("projectId");
 
             const projectIds = [
@@ -130,9 +132,17 @@ const getProjectById = async (req, res, next) => {
                 });
             }
         } else if (req.user.role === "Team Member") {
+            if (!project.isActive) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Project not found."
+                });
+            }
+
             const assignedTask = await Task.findOne({
                 projectId: project._id,
-                assignedTo: req.user._id
+                assignedTo: req.user._id,
+                isActive: true
             });
 
             if (!assignedTask) {
@@ -173,6 +183,13 @@ const updateProject = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to update this project."
+            });
+        }
+
+        if (!project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Inactive projects cannot be updated."
             });
         }
 
@@ -251,7 +268,7 @@ const updateProject = async (req, res, next) => {
     }
 };
 
-const deleteProject = async (req, res, next) => {
+const deactivateProject = async (req, res, next) => {
     try {
         const project = await Project.findById(req.params.id);
 
@@ -265,37 +282,132 @@ const deleteProject = async (req, res, next) => {
         if (project.projectManager.toString() !== req.user._id.toString()) {
             return res.status(403).json({
                 success: false,
-                message: "You are not authorized to delete this project."
+                message: "You are not authorized to deactivate this project."
             });
         }
 
-        const tasks = await Task.find({
-            projectId: project._id
-        }).select("_id");
+        if (!project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Project is already inactive."
+            });
+        }
 
-        const taskIds = tasks.map(task => task._id);
+        const deactivatedAt = new Date();
 
-        await TaskComment.deleteMany({
-            taskId: { $in: taskIds }
+        project.isActive = false;
+        project.deactivatedAt = deactivatedAt;
+        await project.save();
+
+        await Task.updateMany(
+            {
+                projectId: project._id,
+                isActive: true
+            },
+            {
+                $set: {
+                    isActive: false,
+                    deactivatedByProject: true,
+                    deactivatedAt
+                }
+            }
+        );
+
+        await ProjectMember.updateMany(
+            {
+                projectId: project._id,
+                isActive: true
+            },
+            {
+                $set: {
+                    isActive: false,
+                    deactivatedByProject: true
+                }
+            }
+        );
+
+        await ActivityLog.create({
+            projectId: project._id,
+            performedBy: req.user._id,
+            activityType: "Project Deactivated",
+            description: `Project "${project.projectName}" was deactivated along with its active tasks and memberships.`
         });
-
-        await ProjectMember.deleteMany({
-            projectId: project._id
-        });
-
-        await Task.deleteMany({
-            projectId: project._id
-        });
-
-        await ActivityLog.deleteMany({
-            projectId: project._id
-        });
-
-        await Project.findByIdAndDelete(project._id);
 
         res.status(200).json({
             success: true,
-            message: "Project and its related data deleted successfully."
+            message: "Project and its active tasks and memberships deactivated successfully."
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const reactivateProject = async (req, res, next) => {
+    try {
+        const project = await Project.findById(req.params.id);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found."
+            });
+        }
+
+        if (project.projectManager.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to reactivate this project."
+            });
+        }
+
+        if (project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Project is already active."
+            });
+        }
+
+        project.isActive = true;
+        project.deactivatedAt = null;
+        await project.save();
+
+        await Task.updateMany(
+            {
+                projectId: project._id,
+                deactivatedByProject: true
+            },
+            {
+                $set: {
+                    isActive: true,
+                    deactivatedByProject: false,
+                    deactivatedAt: null
+                }
+            }
+        );
+
+        await ProjectMember.updateMany(
+            {
+                projectId: project._id,
+                deactivatedByProject: true
+            },
+            {
+                $set: {
+                    isActive: true,
+                    deactivatedByProject: false
+                }
+            }
+        );
+
+        await ActivityLog.create({
+            projectId: project._id,
+            performedBy: req.user._id,
+            activityType: "Project Reactivated",
+            description: `Project "${project.projectName}" and its previously active tasks and memberships were reactivated.`
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Project and its previously active tasks and memberships reactivated successfully."
         });
     } catch (error) {
         next(error);
@@ -307,5 +419,6 @@ module.exports = {
     getAllProjects,
     getProjectById,
     updateProject,
-    deleteProject
+    deactivateProject,
+    reactivateProject
 };

@@ -24,6 +24,10 @@ const projectMemberSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
+        },
+        deactivatedByProject: {
+            type: Boolean,
+            default: false
         }
     }
 );

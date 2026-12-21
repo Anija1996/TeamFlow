@@ -37,6 +37,14 @@ const projectSchema = new mongoose.Schema(
         completedAt: {
             type: Date,
             default: null
+        },
+        isActive: {
+            type: Boolean,
+            default: true
+        },
+        deactivatedAt: {
+            type: Date,
+            default: null
         }
     },
     {

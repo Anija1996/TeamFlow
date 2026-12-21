@@ -1,3 +1,4 @@
+
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
@@ -36,6 +37,13 @@ const createTask = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You can create tasks only in your own projects."
+            });
+        }
+
+        if (!project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Tasks cannot be created in an inactive project."
             });
         }
 
@@ -112,11 +120,14 @@ const createTask = async (req, res, next) => {
 
 const getAllTasks = async (req, res, next) => {
     try {
-        let filter = {};
+        let filter = {
+            isActive: true
+        };
 
         if (req.user.role === "Project Manager") {
             const projects = await Project.find({
-                projectManager: req.user._id
+                projectManager: req.user._id,
+                isActive: true
             }).select("_id");
 
             filter.projectId = {
@@ -124,6 +135,19 @@ const getAllTasks = async (req, res, next) => {
             };
         } else if (req.user.role === "Team Member") {
             filter.assignedTo = req.user._id;
+
+            const projects = await Project.find({
+                isActive: true
+            }).select("_id");
+
+            filter.projectId = {
+                $in: projects.map(project => project._id)
+            };
+        } else if (req.user.role !== "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
         }
 
         const tasks = await Task.find(filter)
@@ -145,11 +169,11 @@ const getAllTasks = async (req, res, next) => {
 const getTaskById = async (req, res, next) => {
     try {
         const task = await Task.findById(req.params.id)
-            .populate("projectId", "projectName projectManager")
+            .populate("projectId", "projectName projectManager isActive")
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email");
 
-        if (!task) {
+        if (!task || !task.isActive || !task.projectId.isActive) {
             return res.status(404).json({
                 success: false,
                 message: "Task not found."
@@ -174,6 +198,13 @@ const getTaskById = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You can access only your assigned tasks."
+            });
+        }
+
+        if (!["Admin", "Project Manager", "Team Member"].includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
             });
         }
 
@@ -207,6 +238,13 @@ const updateTask = async (req, res, next) => {
             });
         }
 
+        if (!task.isActive || !project.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Inactive tasks or projects cannot be updated."
+            });
+        }
+
         if (req.user.role === "Team Member") {
             if (
                 !task.assignedTo ||
@@ -219,7 +257,6 @@ const updateTask = async (req, res, next) => {
             }
 
             const allowedFields = ["status"];
-
             const requestedFields = Object.keys(req.body);
 
             if (requestedFields.some(field => !allowedFields.includes(field))) {
@@ -288,7 +325,11 @@ const updateTask = async (req, res, next) => {
             ? task.assignedTo.toString()
             : null;
 
-        if (req.body.assignedTo !== undefined && req.body.assignedTo !== null && req.body.assignedTo !== "") {
+        if (
+            req.body.assignedTo !== undefined &&
+            req.body.assignedTo !== null &&
+            req.body.assignedTo !== ""
+        ) {
             const user = await User.findOne({
                 _id: req.body.assignedTo,
                 role: "Team Member",
@@ -412,6 +453,13 @@ const deleteTask = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You can delete tasks only in your own projects."
+            });
+        }
+
+        if (!project.isActive || !task.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Tasks in inactive projects cannot be deleted."
             });
         }
 

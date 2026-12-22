@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -16,11 +17,11 @@ function EditProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   const loadProfile = useCallback(async () => {
     try {
       const result = await getCurrentUser(token);
+
       setName(result.data.name || "");
       setPhone(result.data.phone || "");
       setEmail(result.data.email || "");
@@ -38,7 +39,6 @@ function EditProfilePage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
-    setMessage("");
 
     if (!name.trim()) {
       setError("Name cannot be empty.");
@@ -54,12 +54,14 @@ function EditProfilePage() {
 
     try {
       const result = await updateProfile(
-        { name: name.trim(), phone: phone.trim() },
+        {
+          name: name.trim(),
+          phone: phone.trim()
+        },
         token
       );
 
       updateAuthUser(result.data);
-      setMessage("Profile updated successfully.");
       navigate("/profile");
     } catch (error) {
       setError(error.message);
@@ -78,8 +80,9 @@ function EditProfilePage() {
       <p className="text-muted">Update your personal information.</p>
 
       <div className="card p-4">
-        {error && <div className="alert alert-danger">{error}</div>}
-        {message && <div className="alert alert-success">{message}</div>}
+        {error && (
+          <div className="alert alert-danger">{error}</div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">

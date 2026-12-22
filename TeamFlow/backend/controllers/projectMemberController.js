@@ -1,6 +1,9 @@
+
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const User = require("../models/userModel");
+const Task = require("../models/taskModel");
+const ActivityLog = require("../models/activityLogModel");
 
 const getManagedProject = async (projectId, userId) => {
     const project = await Project.findById(projectId);
@@ -202,12 +205,32 @@ const removeProjectMember = async (req, res, next) => {
             });
         }
 
+        const assignedTasks = await Task.find({
+            projectId,
+            assignedTo: userId
+        });
+
+        for (const task of assignedTasks) {
+            task.assignedTo = null;
+            await task.save();
+
+            await ActivityLog.create({
+                projectId,
+                taskId: task._id,
+                performedBy: req.user._id,
+                activityType: "TASK_UNASSIGNED",
+                description: `Task "${task.title}" was unassigned because its assigned member was removed from the project.`,
+                oldValue: userId,
+                newValue: null
+            });
+        }
+
         membership.removedAt = new Date();
         await membership.save();
 
         res.status(200).json({
             success: true,
-            message: "Project member removed successfully."
+            message: "Project member removed successfully. Their assigned tasks have been unassigned."
         });
     } catch (error) {
         next(error);

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 function ProjectMembers({
@@ -20,38 +21,44 @@ function ProjectMembers({
   return (
     <div>
       {isManager && (
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <select
-            className="form-select"
-            style={{ maxWidth: "300px" }}
-            value={selectedUser}
-            onChange={(event) => setSelectedUser(event.target.value)}
-          >
-            <option value="">Select a team member</option>
+        <div className="row g-2 align-items-end mb-3">
+          <div className="col-12 col-md-6 col-lg-5">
+            <label className="form-label">Select Team Member</label>
+            <select
+              className="form-select"
+              value={selectedUser}
+              onChange={(event) => setSelectedUser(event.target.value)}
+            >
+              <option value="">Select a team member</option>
 
-            {availableMembers.map((user) => (
-              <option key={user._id} value={user._id}>
-                {user.name} - {user.email}
-              </option>
-            ))}
-          </select>
+              {availableMembers.map((user) => (
+                <option key={user._id} value={user._id}>
+                  {user.name} - {user.email}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <button
-            className="btn btn-primary"
-            onClick={handleAdd}
-            disabled={!selectedUser || loading}
-          >
-            Add Member
-          </button>
+          <div className="col-12 col-md-auto">
+            <button
+              className="btn btn-primary"
+              onClick={handleAdd}
+              disabled={!selectedUser || loading}
+            >
+              Add Member
+            </button>
+          </div>
         </div>
       )}
 
       {members.length === 0 ? (
-        <p className="text-muted">No team members assigned yet.</p>
+        <p className="text-muted mb-0">
+          No team members assigned yet.
+        </p>
       ) : (
         <div className="table-responsive">
-          <table className="table table-dark table-hover align-middle">
-            <thead>
+          <table className="table table-hover align-middle">
+            <thead className="table-light">
               <tr>
                 <th>Name</th>
                 <th>Email</th>

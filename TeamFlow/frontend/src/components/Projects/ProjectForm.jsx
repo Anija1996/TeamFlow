@@ -5,7 +5,19 @@ function formatDate(date) {
   return date ? new Date(date).toISOString().slice(0, 10) : "";
 }
 
+function getTodayDate() {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
+  const today = getTodayDate();
+
   const [formData, setFormData] = useState({
     projectName: initialData?.projectName || "",
     description: initialData?.description || "",
@@ -40,10 +52,17 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
 
     if (
       !formData.startDate ||
-      !formData.originalDeadline ||
-      !formData.currentDeadline
+      !formData.originalDeadline
     ) {
       setError("Please provide all project dates.");
+      return;
+    }
+
+    if (
+      formData.startDate < today ||
+      formData.originalDeadline < today
+    ) {
+      setError("Past dates are not allowed.");
       return;
     }
 
@@ -55,6 +74,11 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     const currentDeadline = isEditing
       ? formData.currentDeadline
       : formData.originalDeadline;
+
+    if (!currentDeadline || currentDeadline < today) {
+      setError("Current deadline cannot be in the past.");
+      return;
+    }
 
     if (currentDeadline < formData.originalDeadline) {
       setError("Current deadline cannot be before the original deadline.");
@@ -106,6 +130,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
             className="form-control"
             value={formData.startDate}
             onChange={handleChange}
+            min={today}
             required
           />
         </div>
@@ -118,7 +143,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
             className="form-control"
             value={formData.originalDeadline}
             onChange={handleChange}
-            min={formData.startDate}
+            min={formData.startDate > today ? formData.startDate : today}
             required
           />
         </div>
@@ -132,7 +157,11 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
               className="form-control"
               value={formData.currentDeadline}
               onChange={handleChange}
-              min={formData.originalDeadline || formData.startDate}
+              min={
+                formData.originalDeadline > today
+                  ? formData.originalDeadline
+                  : today
+              }
               required
             />
           </div>

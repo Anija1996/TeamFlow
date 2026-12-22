@@ -86,15 +86,12 @@ const getMe = async (req, res, next) => {
 
 const updateProfile = async (req, res, next) => {
     try {
-        const { name, phone } = req.body;
+        const { email, phone } = req.body;
 
-        if (
-            name !== undefined &&
-            (typeof name !== "string" || !name.trim())
-        ) {
+        if (email !== undefined && !isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
-                message: "Name cannot be empty."
+                message: "Please provide a valid email address."
             });
         }
 
@@ -121,15 +118,43 @@ const updateProfile = async (req, res, next) => {
             });
         }
 
-        if (name !== undefined) {
-            user.name = name.trim();
+        if (email !== undefined) {
+            const normalizedEmail = email.trim().toLowerCase();
+
+            const existingUser = await User.findOne({
+                email: normalizedEmail,
+                _id: { $ne: user._id }
+            });
+
+            if (existingUser) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This email address is already in use."
+                });
+            }
+
+            user.email = normalizedEmail;
         }
 
         if (phone !== undefined) {
             user.phone = typeof phone === "string" ? phone.trim() : "";
         }
 
-        await user.save();
+        try {
+            await user.save();
+        } catch (error) {
+            if (
+                error.code === 11000 &&
+                error.keyPattern?.email
+            ) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This email address is already in use."
+                });
+            }
+
+            throw error;
+        }
 
         res.status(200).json({
             success: true,

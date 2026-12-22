@@ -143,11 +143,11 @@ function ProjectDetailsPage() {
     }
   };
 
-  if (loading) return <p className="p-3">Loading project details...</p>;
+  if (loading) return <p className="p-4">Loading project details...</p>;
 
   if (!project) {
     return (
-      <div className="container-fluid py-3">
+      <div className="container-fluid py-4 px-3">
         <div className="alert alert-danger">
           {error || "Project not found."}
         </div>
@@ -166,7 +166,7 @@ function ProjectDetailsPage() {
   ];
 
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid py-4 px-3">
       <Link to="/projects" className="btn btn-outline-secondary mb-3">
         Back to Projects
       </Link>
@@ -182,54 +182,66 @@ function ProjectDetailsPage() {
           loading={saving}
         />
       ) : (
-        <div className="card p-4 mb-4">
-          <div className="d-flex justify-content-between flex-wrap gap-2">
-            <h3>{project.projectName}</h3>
-            <span className="badge bg-secondary align-self-start">
+        <div className="dashboard-panel shadow-lg p-4 mb-4">
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 className="fw-semibold mb-0 text-break">
+              {project.projectName}
+            </h5>
+
+            {project.status !== "Not Started" && (
+              <span className="badge bg-secondary align-self-start">
               {project.status}
-            </span>
+              </span>
+            )}
+            
           </div>
 
-          <p className="text-muted mt-2">
+          <hr className="my-3" />
+
+          <p className="dashboard-muted mb-3">
             {project.description || "No description provided."}
           </p>
 
-          <hr />
+          <h6 className="fw-semibold mb-3">Project Details</h6>
 
-          <div className="row">
+          <div className="row g-3">
             {details.map(([label, value]) => (
-              <div className="col-md-6 mb-3" key={label}>
-                <strong>{label}</strong>
-                <p className="text-muted mb-0">{value}</p>
+              <div className="col-12 col-md-6" key={label}>
+                <p className="dashboard-muted small mb-1">{label}</p>
+                <p className="fw-semibold mb-0 text-break">{value}</p>
               </div>
             ))}
           </div>
 
           {isManager && (
-            <div className="d-flex gap-2 mt-3">
-              <button
-                className="btn btn-primary"
-                onClick={() => setEditing(true)}
-                disabled={saving}
-              >
-                Edit Project
-              </button>
+            <>
+              <hr className="my-3" />
 
-              <button
-                className="btn btn-danger"
-                onClick={handleDelete}
-                disabled={saving}
-              >
-                {saving ? "Please wait..." : "Delete Project"}
-              </button>
-            </div>
+              <div className="d-flex flex-wrap gap-2">
+                <button
+                  className="btn btn-primary"
+                  onClick={() => setEditing(true)}
+                  disabled={saving}
+                >
+                  Edit Project
+                </button>
+
+                <button
+                  className="btn btn-danger"
+                  onClick={handleDelete}
+                  disabled={saving}
+                >
+                  {saving ? "Please wait..." : "Delete Project"}
+                </button>
+              </div>
+            </>
           )}
         </div>
       )}
 
       {!isTeamMember && !editing && (
-        <div className="card p-4">
-          <h5 className="mb-3">Project Team</h5>
+        <div className="dashboard-panel shadow-lg p-4">
+          <h5 className="fw-semibold mb-3">Project Team</h5>
 
           <ProjectMembers
             members={members}

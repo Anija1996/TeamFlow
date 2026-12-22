@@ -43,7 +43,9 @@ function ChangePasswordPage() {
     }
 
     if (currentPassword === newPassword) {
-      setError("New password must be different from your current password.");
+      setError(
+        "New password must be different from your current password."
+      );
       return;
     }
 
@@ -67,82 +69,134 @@ function ChangePasswordPage() {
   };
 
   return (
-    <div className="container-fluid py-3">
-      <h3>Change Password</h3>
-      <p className="text-muted">Update your account password.</p>
+    <div className="container-fluid py-4 px-3">
+      <div className="row justify-content-center">
+        <div className="col-12 col-sm-10 col-md-8 col-lg-7 col-xl-6">
+          <div className="dashboard-panel shadow-lg p-4">
 
-      <div className="card p-4">
-        {error && <div className="alert alert-danger">{error}</div>}
-        {message && <div className="alert alert-success">{message}</div>}
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+              <div>
+                <h3 className="mb-1">Change Password</h3>
+                <p className="dashboard-muted mb-0">
+                  Update your account password.
+                </p>
+              </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label htmlFor="current-password" className="form-label">
-              Current Password
-            </label>
-            <input
-              id="current-password"
-              type="password"
-              className="form-control"
-              value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                onClick={() => navigate("/profile")}
+                disabled={loading}
+              >
+                Back to Profile
+              </button>
+            </div>
+
+            <hr className="my-3" />
+
+            {error && (
+              <div className="alert alert-danger" role="alert">
+                {error}
+              </div>
+            )}
+
+            {message && (
+              <div className="alert alert-success" role="alert">
+                {message}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="mb-3">
+                <label
+                  htmlFor="current-password"
+                  className="form-label"
+                >
+                  Current Password
+                </label>
+
+                <input
+                  id="current-password"
+                  type="password"
+                  className="form-control"
+                  value={currentPassword}
+                  onChange={(event) =>
+                    setCurrentPassword(event.target.value)
+                  }
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label
+                  htmlFor="new-password"
+                  className="form-label"
+                >
+                  New Password
+                </label>
+
+                <input
+                  id="new-password"
+                  type="password"
+                  className="form-control"
+                  value={newPassword}
+                  onChange={(event) =>
+                    setNewPassword(event.target.value)
+                  }
+                  autoComplete="new-password"
+                  required
+                />
+
+                <small className="dashboard-muted">
+                  At least 8 characters, including uppercase,
+                  lowercase, number and special character.
+                </small>
+              </div>
+
+              <div className="mb-4">
+                <label
+                  htmlFor="confirm-password"
+                  className="form-label"
+                >
+                  Confirm New Password
+                </label>
+
+                <input
+                  id="confirm-password"
+                  type="password"
+                  className="form-control"
+                  value={confirmPassword}
+                  onChange={(event) =>
+                    setConfirmPassword(event.target.value)
+                  }
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+
+              <div className="d-flex gap-2 flex-wrap">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => navigate("/profile")}
+                  disabled={loading}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={loading}
+                >
+                  {loading ? "Updating..." : "Change Password"}
+                </button>
+              </div>
+            </form>
+
           </div>
-
-          <div className="mb-3">
-            <label htmlFor="new-password" className="form-label">
-              New Password
-            </label>
-            <input
-              id="new-password"
-              type="password"
-              className="form-control"
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-              autoComplete="new-password"
-              required
-            />
-            <small className="text-muted">
-              At least 8 characters, including uppercase, lowercase, number and special character.
-            </small>
-          </div>
-
-          <div className="mb-3">
-            <label htmlFor="confirm-password" className="form-label">
-              Confirm New Password
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              className="form-control"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              autoComplete="new-password"
-              required
-            />
-          </div>
-
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => navigate("/profile")}
-              disabled={loading}
-            >
-              Back to Profile
-            </button>
-
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-            >
-              {loading ? "Updating..." : "Change Password"}
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
   );

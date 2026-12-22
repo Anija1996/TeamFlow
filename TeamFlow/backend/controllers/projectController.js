@@ -66,12 +66,7 @@ const createProject = async (req, res, next) => {
             currentDeadline: currentEnd
         });
 
-        await ProjectMember.create({
-            projectId: project._id,
-            userId: req.user._id
-        });
-
-        await ActivityLog.create({
+            await ActivityLog.create({
             projectId: project._id,
             performedBy: req.user._id,
             activityType: "PROJECT_CREATED",

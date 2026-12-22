@@ -1,4 +1,3 @@
-
 import { apiRequest } from "./api";
 
 export function getProjects(token, search = "") {
@@ -6,7 +5,11 @@ export function getProjects(token, search = "") {
     ? `?search=${encodeURIComponent(search)}`
     : "";
 
-  return apiRequest(`/api/projects${query}`, {
+  const path = search
+    ? `/api/projects/search${query}`
+    : "/api/projects";
+
+  return apiRequest(path, {
     token
   });
 }
@@ -21,6 +24,21 @@ export function createProject(data, token) {
 
 export function getProjectById(projectId, token) {
   return apiRequest(`/api/projects/${projectId}`, {
+    token
+  });
+}
+
+export function updateProject(projectId, data, token) {
+  return apiRequest(`/api/projects/${projectId}`, {
+    method: "PUT",
+    token,
+    body: JSON.stringify(data)
+  });
+}
+
+export function deleteProject(projectId, token) {
+  return apiRequest(`/api/projects/${projectId}`, {
+    method: "DELETE",
     token
   });
 }

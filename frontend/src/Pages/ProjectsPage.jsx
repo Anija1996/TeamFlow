@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getProjects, createProject } from "../services/projectService";
@@ -83,19 +82,35 @@ function ProjectsPage() {
       )}
 
       <div className="mb-4">
-        <input
-          type="search"
-          className="form-control"
-          placeholder="Search projects..."
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <div className="input-group">
+          <input
+            type="search"
+            className="form-control"
+            placeholder="Search projects..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          {search && (
+            <button
+              className="btn btn-outline-secondary"
+              type="button"
+              onClick={() => setSearch("")}
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (
         <p>Loading projects...</p>
       ) : projects.length === 0 ? (
-        <p className="text-muted">No projects found.</p>
+        <p className="text-muted">
+          {search
+            ? "No projects match your search."
+            : "No projects found."}
+        </p>
       ) : (
         <div className="row g-3">
           {projects.map((project) => (

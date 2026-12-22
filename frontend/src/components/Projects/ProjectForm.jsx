@@ -1,12 +1,28 @@
-
 import { useState } from "react";
 
-function ProjectForm({ onSubmit, onCancel, loading }) {
+function formatDateForInput(date) {
+  if (!date) return "";
+
+  return new Date(date).toISOString().slice(0, 10);
+}
+
+function ProjectForm({
+  onSubmit,
+  onCancel,
+  loading,
+  initialData,
+  isEditing = false
+}) {
   const [formData, setFormData] = useState({
-    projectName: "",
-    description: "",
-    startDate: "",
-    originalDeadline: ""
+    projectName: initialData?.projectName || "",
+    description: initialData?.description || "",
+    startDate: formatDateForInput(initialData?.startDate),
+    originalDeadline: formatDateForInput(
+      initialData?.originalDeadline
+    ),
+    currentDeadline: formatDateForInput(
+      initialData?.currentDeadline || initialData?.originalDeadline
+    )
   });
 
   const handleChange = (event) => {
@@ -21,13 +37,17 @@ function ProjectForm({ onSubmit, onCancel, loading }) {
 
     onSubmit({
       ...formData,
-      currentDeadline: formData.originalDeadline
+      currentDeadline: isEditing
+        ? formData.currentDeadline
+        : formData.originalDeadline
     });
   };
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5 className="mb-3">Create New Project</h5>
+      <h5 className="mb-3">
+        {isEditing ? "Edit Project" : "Create New Project"}
+      </h5>
 
       <div className="mb-3">
         <label className="form-label">Project Name</label>
@@ -66,7 +86,7 @@ function ProjectForm({ onSubmit, onCancel, loading }) {
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label">Deadline</label>
+          <label className="form-label">Original Deadline</label>
           <input
             type="date"
             name="originalDeadline"
@@ -77,6 +97,21 @@ function ProjectForm({ onSubmit, onCancel, loading }) {
             required
           />
         </div>
+
+        {isEditing && (
+          <div className="col-md-6 mb-3">
+            <label className="form-label">Current Deadline</label>
+            <input
+              type="date"
+              name="currentDeadline"
+              className="form-control"
+              value={formData.currentDeadline}
+              onChange={handleChange}
+              min={formData.originalDeadline || formData.startDate}
+              required
+            />
+          </div>
+        )}
       </div>
 
       <div className="d-flex gap-2">
@@ -85,7 +120,11 @@ function ProjectForm({ onSubmit, onCancel, loading }) {
           className="btn btn-primary"
           disabled={loading}
         >
-          {loading ? "Creating..." : "Create Project"}
+          {loading
+            ? "Saving..."
+            : isEditing
+              ? "Save Changes"
+              : "Create Project"}
         </button>
 
         <button

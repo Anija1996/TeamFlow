@@ -222,8 +222,7 @@ const forgotPassword = async (req, res, next) => {
 
         await user.save();
 
-        const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
-
+const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
         try {
             await sendPasswordResetEmail(user.email, resetUrl);
         } catch (error) {

@@ -11,7 +11,7 @@ import { getProjects } from "../services/projectService";
 import { getProjectMembers } from "../services/memberService";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
-import TaskTable from "../components/tasks/TaskTable";
+import KanbanBoard from "../components/tasks/KanbanBoard";
 
 function TasksPage() {
   const { token, user } = useAuth();
@@ -26,6 +26,7 @@ function TasksPage() {
   const [priority, setPriority] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [updatingTaskId, setUpdatingTaskId] = useState(null);
   const [error, setError] = useState("");
 
   const loadTasks = async () => {
@@ -125,12 +126,15 @@ function TasksPage() {
 
   const handleStatusChange = async (taskId, newStatus) => {
     setError("");
+    setUpdatingTaskId(taskId);
 
     try {
       await updateTask(taskId, { status: newStatus }, token);
       await loadTasks();
     } catch (error) {
       setError(error.message);
+    } finally {
+      setUpdatingTaskId(null);
     }
   };
 
@@ -146,7 +150,9 @@ function TasksPage() {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3>Tasks</h3>
-          <p className="text-muted mb-0">View and manage project tasks.</p>
+          <p className="text-muted mb-0">
+            View and manage project tasks.
+          </p>
         </div>
 
         {isManager && (
@@ -177,12 +183,11 @@ function TasksPage() {
         onPriorityChange={setPriority}
       />
 
-      <TaskTable
+      <KanbanBoard
         tasks={filteredTasks}
         role={user?.role}
-        onEdit={openForm}
-        onDelete={handleDelete}
         onStatusChange={handleStatusChange}
+        updatingTaskId={updatingTaskId}
       />
     </div>
   );

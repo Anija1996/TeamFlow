@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
@@ -13,7 +14,6 @@ function ProfilePage() {
   const [phone, setPhone] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -83,11 +83,7 @@ function ProfilePage() {
 
           <div className="mb-3">
             <label className="form-label">Email</label>
-            <input
-              className="form-control"
-              value={user?.email || ""}
-              disabled
-            />
+            <input className="form-control" value={user?.email || ""} disabled />
           </div>
 
           <div className="mb-3">
@@ -102,13 +98,8 @@ function ProfilePage() {
             />
           </div>
 
-          <p className="text-muted">
-            Role: {user?.role}
-          </p>
-
-          <button className="btn btn-primary">
-            Save Profile
-          </button>
+          <p className="text-muted">Role: {user?.role}</p>
+          <button className="btn btn-primary">Save Profile</button>
         </form>
       </div>
 
@@ -139,9 +130,7 @@ function ProfilePage() {
             />
           </div>
 
-          <button className="btn btn-primary">
-            Change Password
-          </button>
+          <button className="btn btn-primary">Change Password</button>
         </form>
       </div>
     </div>

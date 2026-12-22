@@ -6,7 +6,6 @@ import useLogin from "../hooks/useLogin";
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const { handleLogin, loading, error } = useLogin();
 
   const handleSubmit = (event) => {
@@ -40,20 +39,9 @@ function LoginPage() {
           </p>
 
           <div className="auth-feature-list">
-            <div>
-              <span>✓</span>
-              <p>Manage projects with clarity</p>
-            </div>
-
-            <div>
-              <span>✓</span>
-              <p>Stay on top of every task</p>
-            </div>
-
-            <div>
-              <span>✓</span>
-              <p>Keep your team aligned</p>
-            </div>
+            <p>✓ Manage projects with clarity</p>
+            <p>✓ Stay on top of every task</p>
+            <p>✓ Keep your team aligned</p>
           </div>
 
           <div className="login-decoration-footer">
@@ -65,15 +53,9 @@ function LoginPage() {
       <div className="auth-form-area">
         <div className="auth-card login-card">
           <div className="auth-brand">
-            <span className="auth-eyebrow">
-              TEAMFLOW WORKSPACE
-            </span>
-
+            <span className="auth-eyebrow">TEAMFLOW WORKSPACE</span>
             <h2>Welcome</h2>
-
-            <p>
-              Sign in to continue to your workspace.
-            </p>
+            <p>Sign in to continue to your workspace.</p>
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -81,7 +63,6 @@ function LoginPage() {
               <label htmlFor="email" className="form-label">
                 Email Address
               </label>
-
               <input
                 id="email"
                 type="email"
@@ -97,7 +78,6 @@ function LoginPage() {
               <label htmlFor="password" className="form-label">
                 Password
               </label>
-
               <input
                 id="password"
                 type="password"
@@ -109,11 +89,7 @@ function LoginPage() {
               />
             </div>
 
-            {error && (
-              <div className="alert alert-danger" role="alert">
-                {error}
-              </div>
-            )}
+            {error && <div className="alert alert-danger">{error}</div>}
 
             <button
               type="submit"
@@ -121,7 +97,6 @@ function LoginPage() {
               disabled={loading}
             >
               {loading ? "Signing In..." : "Sign In"}
-              {!loading && <span> →</span>}
             </button>
           </form>
 

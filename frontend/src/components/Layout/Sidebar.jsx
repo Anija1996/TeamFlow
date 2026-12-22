@@ -7,14 +7,23 @@ function Sidebar() {
 
   const links = [
     { label: "Dashboard", path: "/dashboard" },
-    { label: "Projects", path: "/projects" },
-    ...(user?.role !== "Admin"
-      ? [{ label: "Tasks", path: "/tasks", roles: ["Project Manager", "Team Member"] }]
-      : []),
-    { label: "Team", path: "/team", roles: ["Admin", "Project Manager"] },
-    { label: "User Management", path: "/users", roles: ["Admin"] },
-    { label: "Profile / Settings", path: "/profile" }
+    { label: "Projects", path: "/projects" }
   ];
+
+  if (user?.role === "Project Manager" || user?.role === "Team Member") {
+    links.push({ label: "Tasks", path: "/tasks" });
+  }
+
+  if (user?.role === "Admin") {
+    links.push({ label: "User Management", path: "/users" });
+  }
+
+  links.push({ label: "Profile / Settings", path: "/profile" });
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <aside className="teamflow-sidebar">
@@ -23,28 +32,23 @@ function Sidebar() {
       </div>
 
       <nav className="sidebar-navigation">
-        {links
-          .filter((link) => !link.roles || link.roles.includes(user?.role))
-          .map((link) => (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? "active" : ""}`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+        {links.map((link) => (
+          <NavLink
+            key={link.path}
+            to={link.path}
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            {link.label}
+          </NavLink>
+        ))}
       </nav>
 
       <button
         type="button"
         className="sidebar-logout"
-        onClick={() => {
-          logout();
-          navigate("/login", { replace: true });
-        }}
+        onClick={handleLogout}
       >
         Logout
       </button>

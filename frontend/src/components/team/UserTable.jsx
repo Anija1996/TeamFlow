@@ -3,15 +3,10 @@ function UserTable({
   users,
   currentUserId,
   onDeactivate,
-  onActivate,
-  onResetPassword
+  onActivate
 }) {
   if (!users.length) {
-    return (
-      <p className="text-muted">
-        No users found.
-      </p>
-    );
+    return <p className="text-muted">No users found.</p>;
   }
 
   return (
@@ -44,7 +39,6 @@ function UserTable({
                   >
                     {user.name?.charAt(0).toUpperCase()}
                   </div>
-
                   <span>{user.name}</span>
                 </div>
               </td>
@@ -69,34 +63,22 @@ function UserTable({
                   <span className="text-muted small">
                     Current account
                   </span>
+                ) : user.isActive ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-danger"
+                    onClick={() => onDeactivate(user._id)}
+                  >
+                    Deactivate
+                  </button>
                 ) : (
-                  <div className="d-flex flex-wrap gap-2">
-                    {user.isActive ? (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => onDeactivate(user._id)}
-                      >
-                        Deactivate
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-success"
-                        onClick={() => onActivate(user._id)}
-                      >
-                        Activate
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-info"
-                      onClick={() => onResetPassword(user)}
-                    >
-                      Reset Password
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-success"
+                    onClick={() => onActivate(user._id)}
+                  >
+                    Activate
+                  </button>
                 )}
               </td>
             </tr>

@@ -1,13 +1,23 @@
 
-import { Link } from 'react-router-dom'
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import useLogin from "../hooks/useLogin";
 
 function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { handleLogin, loading, error } = useLogin();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    handleLogin(email, password);
+  };
+
   return (
     <div className="auth-page login-page">
-
       <div className="auth-decoration">
         <div className="auth-decoration-content">
-
           <Link to="/login" className="login-brand">
             <span className="login-brand-icon">T</span>
             <span>TeamFlow</span>
@@ -49,13 +59,11 @@ function LoginPage() {
           <div className="login-decoration-footer">
             Organize better. Achieve more.
           </div>
-
         </div>
       </div>
 
       <div className="auth-form-area">
         <div className="auth-card login-card">
-
           <div className="auth-brand">
             <span className="auth-eyebrow">
               TEAMFLOW WORKSPACE
@@ -68,38 +76,52 @@ function LoginPage() {
             </p>
           </div>
 
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="mb-3">
-              <label className="form-label">
+              <label htmlFor="email" className="form-label">
                 Email Address
               </label>
 
               <input
+                id="email"
                 type="email"
                 className="form-control"
                 placeholder="Enter your email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 required
               />
             </div>
 
             <div className="mb-3">
-              <label className="form-label">
+              <label htmlFor="password" className="form-label">
                 Password
               </label>
 
               <input
+                id="password"
                 type="password"
                 className="form-control"
                 placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
                 required
               />
             </div>
 
+            {error && (
+              <div className="alert alert-danger" role="alert">
+                {error}
+              </div>
+            )}
+
             <button
-              type="button"
+              type="submit"
               className="btn btn-primary login-submit"
+              disabled={loading}
             >
-              Sign In <span>→</span>
+              {loading ? "Signing In..." : "Sign In"}
+              {!loading && <span> →</span>}
             </button>
           </form>
 
@@ -108,12 +130,10 @@ function LoginPage() {
               Forgot Password?
             </Link>
           </div>
-
         </div>
       </div>
-
     </div>
-  )
+  );
 }
 
-export default LoginPage
+export default LoginPage;

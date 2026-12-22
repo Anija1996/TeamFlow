@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
   getCurrentUser,
@@ -17,14 +17,19 @@ function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    getCurrentUser(token)
-      .then((result) => {
-        setName(result.data.name || "");
-        setPhone(result.data.phone || "");
-      })
-      .catch((error) => setError(error.message));
+  const loadProfile = useCallback(async () => {
+    try {
+      const result = await getCurrentUser(token);
+      setName(result.data.name || "");
+      setPhone(result.data.phone || "");
+    } catch (error) {
+      setError(error.message);
+    }
   }, [token]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   const handleProfileUpdate = async (event) => {
     event.preventDefault();
@@ -83,7 +88,11 @@ function ProfilePage() {
 
           <div className="mb-3">
             <label className="form-label">Email</label>
-            <input className="form-control" value={user?.email || ""} disabled />
+            <input
+              className="form-control"
+              value={user?.email || ""}
+              disabled
+            />
           </div>
 
           <div className="mb-3">

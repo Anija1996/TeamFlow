@@ -11,9 +11,11 @@ import UserManagement from "../Pages/UserManagement";
 import ProfilePage from "../Pages/ProfilePage";
 import EditProfilePage from "../Pages/EditProfilePage";
 import ChangePasswordPage from "../Pages/ChangePasswordPage";
-import NotFound from "../Pages/NotFound";
 import MainLayout from "../components/Layout/MainLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
+import ActivityHistoryPage from "../Pages/ActivityHistoryPage";
+import NotFound from "../Pages/NotFound";
+
 
 function AppRoutes() {
   return (
@@ -49,7 +51,15 @@ function AppRoutes() {
         />
       </Route>
 
-      <Route path="*" element={<NotFound />} />
+        
+        <Route
+            path="/activity-history"
+            element={<ActivityHistoryPage />}
+        />
+
+      <Route 
+        path="*" 
+        element={<NotFound />} />
     </Routes>
   );
 }

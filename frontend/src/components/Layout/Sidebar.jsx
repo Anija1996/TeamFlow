@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
@@ -8,7 +7,8 @@ function Sidebar() {
   const links = [
     { label: "Dashboard", path: "/dashboard" },
     { label: "Projects", path: "/projects" },
-    { label: "Tasks", path: "/tasks" }
+    { label: "Tasks", path: "/tasks" },
+    { label: "Activity History", path: "/activity-history" }
   ];
 
   if (user?.role === "Admin") {

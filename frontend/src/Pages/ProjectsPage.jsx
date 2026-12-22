@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getProjects, createProject } from "../services/projectService";
 import ProjectCard from "../components/Projects/ProjectCard";
@@ -7,6 +7,7 @@ import ProjectForm from "../components/Projects/ProjectForm";
 
 function ProjectsPage() {
   const { token, user } = useAuth();
+
   const [projects, setProjects] = useState([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -14,23 +15,23 @@ function ProjectsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const loadProjects = useCallback(async () => {
-    setError("");
-
-    try {
-      const result = await getProjects(token, search);
-      setProjects(result.data || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [token, search]);
-
   useEffect(() => {
-    setLoading(true);
+    const loadProjects = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await getProjects(token, search);
+        setProjects(result.data || []);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadProjects();
-  }, [loadProjects]);
+  }, [token, search]);
 
   const handleCreate = async (data) => {
     setSaving(true);
@@ -39,8 +40,9 @@ function ProjectsPage() {
     try {
       await createProject(data, token);
       setShowForm(false);
-      setLoading(true);
-      await loadProjects();
+
+      const result = await getProjects(token, search);
+      setProjects(result.data || []);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -97,7 +99,7 @@ function ProjectsPage() {
 
       {loading ? (
         <p>Loading projects...</p>
-      ) : projects.length ? (
+      ) : projects.length > 0 ? (
         <div className="row g-3">
           {projects.map((project) => (
             <div className="col-md-6 col-xl-4" key={project._id}>

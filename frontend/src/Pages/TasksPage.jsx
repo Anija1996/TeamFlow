@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
   getTasks,
@@ -28,37 +28,41 @@ function TasksPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const loadTasks = useCallback(async () => {
+  const loadTasks = async () => {
     try {
       const result = await getTasks(token);
       setTasks(result.data || []);
     } catch (error) {
       setError(error.message);
     }
-  }, [token]);
+  };
 
   useEffect(() => {
     const loadPage = async () => {
       setLoading(true);
       setError("");
 
-      await Promise.all([
-        loadTasks(),
-        isManager
-          ? getProjects(token)
-              .then((result) => setProjects(result.data || []))
-              .catch((error) => setError(error.message))
-          : Promise.resolve()
-      ]);
+      try {
+        const taskResult = await getTasks(token);
+        setTasks(taskResult.data || []);
 
-      setLoading(false);
+        if (isManager) {
+          const projectResult = await getProjects(token);
+          setProjects(projectResult.data || []);
+        }
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadPage();
-  }, [loadTasks, token, isManager]);
+  }, [token, isManager]);
 
   const loadMembers = async (projectId) => {
     setMembers([]);
+
     if (!projectId) return;
 
     try {

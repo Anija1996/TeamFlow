@@ -1,0 +1,137 @@
+/* Landing Page */
+
+.landing-page {
+  --tf-orange: #e9853c;
+  background-color: #f5f2e9;
+  color: #25231f;
+}
+
+.tf-logo {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tf-orange);
+  color: white;
+  border-radius: 12px;
+}
+
+.tf-logo-small {
+  width: 32px;
+  height: 32px;
+}
+
+.tf-orange,
+.tf-eyebrow,
+.tf-feature-icon {
+  color: #c66f30;
+}
+
+.tf-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.tf-primary-btn,
+.tf-progress-bar {
+  background-color: var(--tf-orange);
+  border-color: var(--tf-orange);
+  color: white;
+}
+
+.tf-primary-btn:hover {
+  background-color: #cf7130;
+  border-color: #cf7130;
+  color: white;
+}
+
+.tf-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f8eadb;
+  color: #b66c35;
+  font-weight: 700;
+}
+
+.tf-feature-icon {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.tf-description {
+  max-width: 600px;
+}
+
+.tf-floating-card {
+  max-width: 270px;
+}
+
+/* Dark Sections */
+
+.tf-dark-section {
+  background-color: #25231f;
+  color: #f5f2e9;
+}
+
+.tf-dark-section .tf-eyebrow {
+  color: #e9853c;
+}
+
+.tf-dark-card {
+  background-color: #34312c;
+  border: 1px solid #48443d;
+}
+
+.tf-dark-cta {
+  background-color: #25231f;
+}
+
+/* Responsive */
+
+@media (max-width: 575.98px) {
+  .tf-floating-card {
+    max-width: 100%;
+  }
+}
+
+/* Dark Navigation Bar */
+
+.tf-dark-navbar {
+  background-color: #25231f;
+  border-bottom: 1px solid #48443d;
+}
+
+.tf-dark-navbar .navbar-toggler {
+  border-color: #77716a;
+}
+
+.tf-dark-navbar .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.tf-dark-navbar .nav-link {
+  transition: color 0.2s ease;
+}
+
+.tf-dark-navbar .nav-link:hover {
+  color: #e9853c !important;
+}
+
+.tf-brand-text {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  font-weight: 700;
+}
+
+/* Dark Footer */
+
+.tf-dark-footer {
+  background-color: #25231f;
+  border-top: 1px solid #48443d;
+}

@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
   getTasks,
@@ -22,6 +22,7 @@ function TasksPage() {
   const [members, setMembers] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [loading, setLoading] = useState(true);
@@ -138,10 +139,31 @@ function TasksPage() {
     }
   }, [token, loadTasks]);
 
-  const filteredTasks = tasks.filter((task) =>
-    (!status || task.status === status) &&
-    (!priority || task.priority === priority)
-  );
+  const filteredTasks = useMemo(() => {
+    const searchText = search.trim().toLowerCase();
+
+    return tasks.filter((task) => {
+      const projectName = task.projectId?.projectName || "";
+      const assigneeName = task.assignedTo?.name || "";
+
+      const matchesSearch =
+        !searchText ||
+        [
+          task.title,
+          projectName,
+          assigneeName,
+          task.status,
+          task.priority
+        ].some((value) =>
+          String(value || "").toLowerCase().includes(searchText)
+        );
+
+      const matchesStatus = !status || task.status === status;
+      const matchesPriority = !priority || task.priority === priority;
+
+      return matchesSearch && matchesStatus && matchesPriority;
+    });
+  }, [tasks, search, status, priority]);
 
   if (loading) return <p className="p-3">Loading tasks...</p>;
 
@@ -177,8 +199,10 @@ function TasksPage() {
       )}
 
       <TaskFilters
+        search={search}
         status={status}
         priority={priority}
+        onSearchChange={setSearch}
         onStatusChange={setStatus}
         onPriorityChange={setPriority}
       />

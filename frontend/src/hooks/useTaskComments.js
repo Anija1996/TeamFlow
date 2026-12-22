@@ -36,7 +36,7 @@ export default function useTaskComments(taskId, token, user) {
     loadComments();
   }, [loadComments]);
 
-  const handleAddComment = useCallback(async (event) => {
+  async function handleAddComment(event) {
     event.preventDefault();
 
     if (!commentText.trim()) return;
@@ -53,9 +53,9 @@ export default function useTaskComments(taskId, token, user) {
     } finally {
       setSaving(false);
     }
-  }, [taskId, commentText, token, loadComments]);
+  }
 
-  const handleEditComment = useCallback(async (commentId) => {
+  async function handleEditComment(commentId) {
     if (!editText.trim()) return;
 
     setSaving(true);
@@ -71,9 +71,9 @@ export default function useTaskComments(taskId, token, user) {
     } finally {
       setSaving(false);
     }
-  }, [editText, token, loadComments]);
+  }
 
-  const handleDeleteComment = useCallback(async (commentId) => {
+  async function handleDeleteComment(commentId) {
     if (!window.confirm("Are you sure you want to delete this comment?")) {
       return;
     }
@@ -86,12 +86,12 @@ export default function useTaskComments(taskId, token, user) {
     } catch (error) {
       setError(error.message);
     }
-  }, [token, loadComments]);
+  }
 
-  const isCommentOwner = useCallback((comment) => {
+  function isCommentOwner(comment) {
     const commentUserId = comment.userId?._id || comment.userId;
     return String(commentUserId) === String(user?._id);
-  }, [user?._id]);
+  }
 
   return {
     comments,

@@ -35,10 +35,3 @@ export function activateUser(userId, token) {
   });
 }
 
-export function resetUserPassword(userId, password, token) {
-  return apiRequest(`/api/users/${userId}/reset-password`, {
-    method: "PATCH",
-    token,
-    body: JSON.stringify({ password })
-  });
-}

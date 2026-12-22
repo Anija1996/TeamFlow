@@ -199,50 +199,12 @@ const activateUser = async (req, res, next) => {
     }
 };
 
-const resetUserPassword = async (req, res, next) => {
-    try {
-        const { password } = req.body;
 
-        if (!password || password.length < 8) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must contain at least 8 characters."
-            });
-        }
-
-        if (req.user._id.toString() === req.params.id) {
-            return res.status(400).json({
-                success: false,
-                message: "Use your profile settings to change your own password."
-            });
-        }
-
-        const user = await User.findById(req.params.id);
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found."
-            });
-        }
-
-        user.password = await bcrypt.hash(password, 10);
-        await user.save();
-
-        res.status(200).json({
-            success: true,
-            message: "User password reset successfully."
-        });
-    } catch (error) {
-        next(error);
-    }
-};
 
 module.exports = {
     createUser,
     getAllUsers,
     getUserById,
     deactivateUser,
-    activateUser,
-    resetUserPassword
+    activateUser
 };

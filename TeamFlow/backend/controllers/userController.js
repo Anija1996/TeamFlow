@@ -95,9 +95,9 @@ const createUser = async (req, res, next) => {
             password: hashedPassword,
             phone: typeof phone === "string" ? phone.trim() : "",
             role,
-            designation: typeof designation === "string" ? designation.trim() : ""        });
-
-        res.status(201).json({
+                designation: typeof designation === "string" ? designation.trim() : ""
+});        
+            res.status(201).json({
             success: true,
             message: "User created successfully.",
             data: {

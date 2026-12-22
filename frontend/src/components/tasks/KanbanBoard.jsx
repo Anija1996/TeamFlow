@@ -3,9 +3,18 @@ import { Link } from "react-router-dom";
 
 const statuses = ["To Do", "In Progress", "Completed"];
 
-function KanbanBoard({ tasks, role, onStatusChange, updatingTaskId }) {
+function KanbanBoard({
+  tasks,
+  role,
+  onStatusChange,
+  updatingTaskId,
+  onEdit,
+  onDelete
+}) {
   const canUpdateStatus =
     role === "Project Manager" || role === "Team Member";
+
+  const canManage = role === "Project Manager";
 
   const formatDate = (date) =>
     date ? new Date(date).toLocaleDateString("en-IN") : "-";
@@ -80,7 +89,7 @@ function KanbanBoard({ tasks, role, onStatusChange, updatingTaskId }) {
 
                         {canUpdateStatus && (
                           <select
-                            className="form-select form-select-sm"
+                            className="form-select form-select-sm mb-3"
                             value={task.status}
                             disabled={updatingTaskId === task._id}
                             onChange={(event) =>
@@ -94,6 +103,26 @@ function KanbanBoard({ tasks, role, onStatusChange, updatingTaskId }) {
                               </option>
                             ))}
                           </select>
+                        )}
+
+                        {canManage && (
+                          <div className="d-flex gap-2">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-info"
+                              onClick={() => onEdit(task)}
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => onDelete(task._id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>

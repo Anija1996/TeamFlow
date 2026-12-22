@@ -9,6 +9,8 @@ import TasksPage from "../Pages/TasksPage";
 import TaskDetailsPage from "../Pages/TaskDetailsPage";
 import UserManagement from "../Pages/UserManagement";
 import ProfilePage from "../Pages/ProfilePage";
+import EditProfilePage from "../Pages/EditProfilePage";
+import ChangePasswordPage from "../Pages/ChangePasswordPage";
 import NotFound from "../Pages/NotFound";
 import MainLayout from "../components/Layout/MainLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
@@ -34,6 +36,8 @@ function AppRoutes() {
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/tasks/:id" element={<TaskDetailsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/edit-profile" element={<EditProfilePage />} />
+        <Route path="/change-password" element={<ChangePasswordPage />} />
 
         <Route
           path="/users"

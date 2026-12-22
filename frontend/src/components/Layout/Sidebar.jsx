@@ -1,4 +1,3 @@
-
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
@@ -6,18 +5,15 @@ function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
-
   const links = [
-    { label: "Dashboard", path: "/dashboard", roles: ["Admin", "Project Manager", "Team Member"] },
-    { label: "Projects", path: "/projects", roles: ["Admin", "Project Manager", "Team Member"] },
-    { label: "Tasks", path: "/tasks", roles: ["Project Manager", "Team Member"] },
+    { label: "Dashboard", path: "/dashboard" },
+    { label: "Projects", path: "/projects" },
+    ...(user?.role !== "Admin"
+      ? [{ label: "Tasks", path: "/tasks", roles: ["Project Manager", "Team Member"] }]
+      : []),
     { label: "Team", path: "/team", roles: ["Admin", "Project Manager"] },
     { label: "User Management", path: "/users", roles: ["Admin"] },
-    { label: "Profile / Settings", path: "/profile", roles: ["Admin", "Project Manager", "Team Member"] }
+    { label: "Profile / Settings", path: "/profile" }
   ];
 
   return (
@@ -28,7 +24,7 @@ function Sidebar() {
 
       <nav className="sidebar-navigation">
         {links
-          .filter((link) => link.roles.includes(user?.role))
+          .filter((link) => !link.roles || link.roles.includes(user?.role))
           .map((link) => (
             <NavLink
               key={link.path}
@@ -45,7 +41,10 @@ function Sidebar() {
       <button
         type="button"
         className="sidebar-logout"
-        onClick={handleLogout}
+        onClick={() => {
+          logout();
+          navigate("/login", { replace: true });
+        }}
       >
         Logout
       </button>

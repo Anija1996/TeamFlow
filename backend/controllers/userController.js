@@ -169,9 +169,40 @@ const deactivateUser = async (req, res, next) => {
     }
 };
 
+const activateUser = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        if (user.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "This user is already active."
+            });
+        }
+
+        user.isActive = true;
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "User activated successfully."
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createUser,
     getAllUsers,
     getUserById,
-    deactivateUser
+    deactivateUser,
+    activateUser
 };

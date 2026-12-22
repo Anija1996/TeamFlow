@@ -26,3 +26,10 @@ export function deactivateUser(userId, token) {
     token
   });
 }
+
+export function activateUser(userId, token) {
+  return apiRequest(`/api/users/${userId}/activate`, {
+    method: "PATCH",
+    token
+  });
+}

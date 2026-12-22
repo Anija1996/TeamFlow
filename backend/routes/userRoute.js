@@ -4,7 +4,8 @@ const {
     createUser,
     getAllUsers,
     getUserById,
-    deactivateUser
+    deactivateUser,
+    activateUser
 } = require("../controllers/userController");
 
 const protect = require("../middleware/authMiddleware");
@@ -19,5 +20,6 @@ router.post("/", createUser);
 router.get("/", getAllUsers);
 router.get("/:id", getUserById);
 router.patch("/:id/deactivate", deactivateUser);
+router.patch("/:id/activate", activateUser);
 
 module.exports = router;

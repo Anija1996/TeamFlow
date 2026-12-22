@@ -1,9 +1,9 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getUsers,
   createUser,
-  deactivateUser
+  deactivateUser,
+  activateUser
 } from "../services/userService";
 
 export default function useUserManagement(token, currentUserId) {
@@ -67,6 +67,23 @@ export default function useUserManagement(token, currentUserId) {
     }
   }
 
+  async function handleActivate(userId) {
+    if (!window.confirm("Are you sure you want to activate this user?")) {
+      return;
+    }
+
+    setError("");
+    setMessage("");
+
+    try {
+      const result = await activateUser(userId, token);
+      setMessage(result.message || "User activated successfully.");
+      await loadUsers();
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
   const filteredUsers = useMemo(() => {
     const searchText = search.toLowerCase();
 
@@ -89,6 +106,7 @@ export default function useUserManagement(token, currentUserId) {
     message,
     handleCreateUser,
     handleDeactivate,
+    handleActivate,
     currentUserId
   };
 }

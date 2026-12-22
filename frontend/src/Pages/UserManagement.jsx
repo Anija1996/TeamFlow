@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import useAuth from "../hooks/useAuth";
 import useUserManagement from "../hooks/useUserManagement";
@@ -19,7 +18,8 @@ function UserManagement() {
     error,
     message,
     handleCreateUser,
-    handleDeactivate
+    handleDeactivate,
+    handleActivate
   } = useUserManagement(token, user?._id);
 
   async function handleSubmit(data) {
@@ -81,6 +81,7 @@ function UserManagement() {
           users={filteredUsers}
           currentUserId={user?._id}
           onDeactivate={handleDeactivate}
+          onActivate={handleActivate}
         />
       </div>
     </div>

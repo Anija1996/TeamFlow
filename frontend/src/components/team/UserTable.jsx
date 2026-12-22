@@ -1,4 +1,4 @@
-function UserTable({ users, currentUserId, onDeactivate }) {
+function UserTable({ users, currentUserId, onDeactivate, onActivate }) {
   if (!users.length) {
     return (
       <p className="text-muted">
@@ -42,17 +42,22 @@ function UserTable({ users, currentUserId, onDeactivate }) {
               </td>
 
               <td>
-                {user.isActive && user._id !== currentUserId ? (
+                {user._id === currentUserId ? (
+                  <span className="text-muted small">Current account</span>
+                ) : user.isActive ? (
                   <button
                     className="btn btn-sm btn-outline-danger"
                     onClick={() => onDeactivate(user._id)}
                   >
                     Deactivate
                   </button>
-                ) : user._id === currentUserId ? (
-                  <span className="text-muted small">Current account</span>
                 ) : (
-                  <span className="text-muted small">Inactive</span>
+                  <button
+                    className="btn btn-sm btn-outline-success"
+                    onClick={() => onActivate(user._id)}
+                  >
+                    Activate
+                  </button>
                 )}
               </td>
             </tr>

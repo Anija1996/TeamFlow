@@ -7,17 +7,29 @@ function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
     setError("");
 
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const result = await forgotPassword(email);
+      const result = await forgotPassword(cleanEmail);
       setMessage(result.message);
     } catch (error) {
       setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -42,8 +54,12 @@ function ForgotPasswordPage() {
             required
           />
 
-          <button className="btn btn-primary w-100">
-            Send Reset Link
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+            disabled={loading}
+          >
+            {loading ? "Sending..." : "Send Reset Link"}
           </button>
         </form>
 

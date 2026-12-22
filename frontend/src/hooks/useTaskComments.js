@@ -39,13 +39,15 @@ export default function useTaskComments(taskId, token, user) {
   async function handleAddComment(event) {
     event.preventDefault();
 
-    if (!commentText.trim()) return;
+    const cleanComment = commentText.trim();
+
+    if (!cleanComment) return;
 
     setSaving(true);
     setError("");
 
     try {
-      await addTaskComment(taskId, commentText, token);
+      await addTaskComment(taskId, cleanComment, token);
       setCommentText("");
       await loadComments();
     } catch (error) {
@@ -56,13 +58,15 @@ export default function useTaskComments(taskId, token, user) {
   }
 
   async function handleEditComment(commentId) {
-    if (!editText.trim()) return;
+    const cleanComment = editText.trim();
+
+    if (!cleanComment) return;
 
     setSaving(true);
     setError("");
 
     try {
-      await updateTaskComment(commentId, editText, token);
+      await updateTaskComment(commentId, cleanComment, token);
       setEditingId(null);
       setEditText("");
       await loadComments();

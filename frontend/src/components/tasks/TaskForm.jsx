@@ -29,6 +29,7 @@ function TaskForm({
   loading
 }) {
   const [formData, setFormData] = useState(getFormData(initialData));
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setFormData(getFormData(initialData));
@@ -36,7 +37,13 @@ function TaskForm({
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData({ ...formData, [name]: value });
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+
+    setError("");
 
     if (name === "projectId") {
       onProjectChange(value);
@@ -45,14 +52,33 @@ function TaskForm({
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    setError("");
+
+    if (!formData.title.trim()) {
+      setError("Task title cannot be empty.");
+      return;
+    }
+
+    if (!formData.originalDeadline) {
+      setError("Please select an original deadline.");
+      return;
+    }
+
+    const currentDeadline =
+      formData.currentDeadline || formData.originalDeadline;
+
+    if (currentDeadline < formData.originalDeadline) {
+      setError("Current deadline cannot be before the original deadline.");
+      return;
+    }
 
     const data = {
-      title: formData.title,
-      description: formData.description,
+      title: formData.title.trim(),
+      description: formData.description.trim(),
       assignedTo: formData.assignedTo || null,
       priority: formData.priority,
       originalDeadline: formData.originalDeadline,
-      currentDeadline: formData.currentDeadline || formData.originalDeadline
+      currentDeadline
     };
 
     if (!initialData) {
@@ -65,6 +91,8 @@ function TaskForm({
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
       <h5>{initialData ? "Edit Task" : "Create New Task"}</h5>
+
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="mb-3">
         <label className="form-label">Project</label>

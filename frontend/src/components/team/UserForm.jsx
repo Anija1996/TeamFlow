@@ -1,32 +1,86 @@
+
 import { useState } from "react";
+
+function isStrongPassword(password) {
+  return (
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+}
 
 function UserForm({ onSubmit, onCancel, loading }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
     phone: "",
     role: "Team Member",
     designation: ""
   });
+
+  const [error, setError] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: value
+      [name]: name === "phone" ? value.replace(/\D/g, "").slice(0, 10) : value
     }));
+
+    setError("");
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    onSubmit(formData);
+    setError("");
+
+    if (!formData.name.trim()) {
+      setError("Please enter the user's full name.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!isStrongPassword(formData.password)) {
+      setError(
+        "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character."
+      );
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Password and confirmation do not match.");
+      return;
+    }
+
+    if (formData.phone && formData.phone.length !== 10) {
+      setError("Phone number must contain exactly 10 digits.");
+      return;
+    }
+
+    const { confirmPassword, ...userData } = formData;
+
+    onSubmit({
+      ...userData,
+      name: userData.name.trim(),
+      email: userData.email.trim().toLowerCase(),
+      designation: userData.designation.trim()
+    });
   };
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
       <h5 className="mb-3">Create New User</h5>
+
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="row">
         <div className="col-md-6 mb-3">
@@ -61,12 +115,25 @@ function UserForm({ onSubmit, onCancel, loading }) {
             className="form-control"
             value={formData.password}
             onChange={handleChange}
-            minLength="8"
+            autoComplete="new-password"
             required
           />
           <small className="text-muted">
-            Minimum 8 characters.
+            At least 8 characters, including uppercase, lowercase, number and special character.
           </small>
+        </div>
+
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Confirm Password</label>
+          <input
+            type="password"
+            name="confirmPassword"
+            className="form-control"
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            autoComplete="new-password"
+            required
+          />
         </div>
 
         <div className="col-md-6 mb-3">
@@ -77,8 +144,8 @@ function UserForm({ onSubmit, onCancel, loading }) {
             className="form-control"
             value={formData.phone}
             onChange={handleChange}
-            pattern="[0-9]{10}"
-            maxLength="10"
+            maxLength={10}
+            inputMode="numeric"
             placeholder="10-digit phone number"
           />
         </div>

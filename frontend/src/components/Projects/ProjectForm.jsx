@@ -16,25 +16,64 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     )
   });
 
+  const [error, setError] = useState("");
+
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData({ ...formData, [name]: value });
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+
+    setError("");
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    setError("");
+
+    if (!formData.projectName.trim()) {
+      setError("Project name cannot be empty.");
+      return;
+    }
+
+    if (
+      !formData.startDate ||
+      !formData.originalDeadline ||
+      !formData.currentDeadline
+    ) {
+      setError("Please provide all project dates.");
+      return;
+    }
+
+    if (formData.originalDeadline < formData.startDate) {
+      setError("Original deadline cannot be before the start date.");
+      return;
+    }
+
+    const currentDeadline = isEditing
+      ? formData.currentDeadline
+      : formData.originalDeadline;
+
+    if (currentDeadline < formData.originalDeadline) {
+      setError("Current deadline cannot be before the original deadline.");
+      return;
+    }
 
     onSubmit({
       ...formData,
-      currentDeadline: isEditing
-        ? formData.currentDeadline
-        : formData.originalDeadline
+      projectName: formData.projectName.trim(),
+      description: formData.description.trim(),
+      currentDeadline
     });
   };
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
       <h5>{isEditing ? "Edit Project" : "Create New Project"}</h5>
+
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="mb-3">
         <label className="form-label">Project Name</label>

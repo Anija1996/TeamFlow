@@ -4,6 +4,12 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { sendPasswordResetEmail } = require("../utils/mailer");
+const {
+    isValidEmail,
+    isStrongPassword,
+    isValidPhone,
+    passwordRequirements
+} = require("../utils/validators");
 
 const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -19,6 +25,13 @@ const loginUser = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: "Please provide email and password."
+            });
+        }
+
+        if (!isValidEmail(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
             });
         }
 
@@ -75,20 +88,25 @@ const updateProfile = async (req, res, next) => {
     try {
         const { name, phone } = req.body;
 
-        if (name !== undefined && !name.trim()) {
+        if (
+            name !== undefined &&
+            (typeof name !== "string" || !name.trim())
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Name cannot be empty."
             });
         }
 
-        if (phone !== undefined && phone.trim()) {
-            if (!/^[0-9]{10}$/.test(phone.trim())) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Please provide a valid 10-digit phone number."
-                });
-            }
+        if (
+            phone !== undefined &&
+            phone.trim() &&
+            !isValidPhone(phone.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid 10-digit phone number."
+            });
         }
 
         const user = await User.findById(req.user._id);
@@ -138,10 +156,10 @@ const changePassword = async (req, res, next) => {
             });
         }
 
-        if (newPassword.length < 8) {
+        if (!isStrongPassword(newPassword)) {
             return res.status(400).json({
                 success: false,
-                message: "New password must contain at least 8 characters."
+                message: passwordRequirements
             });
         }
 
@@ -166,6 +184,13 @@ const changePassword = async (req, res, next) => {
             });
         }
 
+        if (currentPassword === newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from your current password."
+            });
+        }
+
         user.password = await bcrypt.hash(newPassword, 10);
         await user.save();
 
@@ -186,6 +211,13 @@ const forgotPassword = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: "Please provide your email address."
+            });
+        }
+
+        if (!isValidEmail(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address."
             });
         }
 
@@ -222,7 +254,8 @@ const forgotPassword = async (req, res, next) => {
 
         await user.save();
 
-const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+        const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+
         try {
             await sendPasswordResetEmail(user.email, resetUrl);
         } catch (error) {
@@ -247,10 +280,10 @@ const resetPassword = async (req, res, next) => {
         const { token } = req.params;
         const { password } = req.body;
 
-        if (!password || password.length < 8) {
+        if (!isStrongPassword(password)) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain at least 8 characters."
+                message: passwordRequirements
             });
         }
 

@@ -6,11 +6,21 @@ import useLogin from "../hooks/useLogin";
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
   const { handleLogin, loading, error } = useLogin();
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    handleLogin(email, password);
+    setEmailError("");
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setEmailError("Please enter a valid email address.");
+      return;
+    }
+
+    handleLogin(cleanEmail, password);
   };
 
   return (
@@ -69,7 +79,10 @@ function LoginPage() {
                 className="form-control"
                 placeholder="Enter your email"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setEmailError("");
+                }}
                 required
               />
             </div>
@@ -89,6 +102,9 @@ function LoginPage() {
               />
             </div>
 
+            {emailError && (
+              <div className="alert alert-danger">{emailError}</div>
+            )}
             {error && <div className="alert alert-danger">{error}</div>}
 
             <button

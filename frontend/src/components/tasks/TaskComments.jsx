@@ -20,6 +20,16 @@ function TaskComments({
     return <p className="text-muted">Loading comments...</p>;
   }
 
+  const handleAdd = (event) => {
+    setCommentText(commentText.trim());
+    onAdd(event);
+  };
+
+  const handleEdit = (commentId) => {
+    setEditText(editText.trim());
+    onEdit(commentId);
+  };
+
   return (
     <div className="card p-3 mt-4">
       <h5 className="mb-3">Task Comments</h5>
@@ -27,7 +37,7 @@ function TaskComments({
       {error && <div className="alert alert-danger">{error}</div>}
 
       {!isAdmin && (
-        <form onSubmit={onAdd} className="mb-4">
+        <form onSubmit={handleAdd} className="mb-4">
           <textarea
             className="form-control mb-2"
             rows="3"
@@ -73,7 +83,7 @@ function TaskComments({
                   <button
                     type="button"
                     className="btn btn-sm btn-primary"
-                    onClick={() => onEdit(comment._id)}
+                    onClick={() => handleEdit(comment._id)}
                     disabled={saving || !editText.trim()}
                   >
                     Save

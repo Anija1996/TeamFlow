@@ -1,7 +1,18 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { changePassword } from "../services/authService";
+
+function isStrongPassword(password) {
+  return (
+    password.length >= 8 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  );
+}
 
 function ChangePasswordPage() {
   const { token } = useAuth();
@@ -19,8 +30,10 @@ function ChangePasswordPage() {
     setError("");
     setMessage("");
 
-    if (newPassword.length < 8) {
-      setError("New password must contain at least 8 characters.");
+    if (!isStrongPassword(newPassword)) {
+      setError(
+        "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character."
+      );
       return;
     }
 
@@ -88,12 +101,11 @@ function ChangePasswordPage() {
               className="form-control"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
-              minLength={8}
               autoComplete="new-password"
               required
             />
             <small className="text-muted">
-              Password must contain at least 8 characters.
+              At least 8 characters, including uppercase, lowercase, number and special character.
             </small>
           </div>
 

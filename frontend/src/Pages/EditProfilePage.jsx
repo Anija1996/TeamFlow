@@ -45,8 +45,8 @@ function EditProfilePage() {
       return;
     }
 
-    if (phone.trim() && !/^[0-9]{10}$/.test(phone.trim())) {
-      setError("Please enter a valid 10-digit phone number.");
+    if (phone && phone.length !== 10) {
+      setError("Phone number must contain exactly 10 digits.");
       return;
     }
 
@@ -56,7 +56,7 @@ function EditProfilePage() {
       const result = await updateProfile(
         {
           name: name.trim(),
-          phone: phone.trim()
+          phone
         },
         token
       );
@@ -80,9 +80,7 @@ function EditProfilePage() {
       <p className="text-muted">Update your personal information.</p>
 
       <div className="card p-4">
-        {error && (
-          <div className="alert alert-danger">{error}</div>
-        )}
+        {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
@@ -121,10 +119,16 @@ function EditProfilePage() {
               type="tel"
               className="form-control"
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) =>
+                setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))
+              }
               maxLength={10}
-              pattern="[0-9]{10}"
+              inputMode="numeric"
+              placeholder="10-digit phone number"
             />
+            <small className="text-muted">
+              Enter exactly 10 digits, or leave blank.
+            </small>
           </div>
 
           <div className="d-flex gap-2">

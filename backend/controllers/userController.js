@@ -1,6 +1,12 @@
 
 const bcrypt = require("bcrypt");
 const User = require("../models/userModel");
+const {
+    isValidEmail,
+    isStrongPassword,
+    isValidPhone,
+    passwordRequirements
+} = require("../utils/validators");
 
 const createUser = async (req, res, next) => {
     try {
@@ -20,23 +26,31 @@ const createUser = async (req, res, next) => {
             });
         }
 
-        if (!name.trim()) {
+        if (typeof name !== "string" || !name.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Name cannot be empty."
             });
         }
 
-        const normalizedEmail = email.toLowerCase().trim();
-
-        if (password.length < 8) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain at least 8 characters."
+                message: "Please provide a valid email address."
             });
         }
 
-        if (phone && !/^[0-9]{10}$/.test(phone.trim())) {
+        if (!isStrongPassword(password)) {
+            return res.status(400).json({
+                success: false,
+                message: passwordRequirements
+            });
+        }
+
+        if (
+            phone &&
+            !isValidPhone(phone.trim())
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a valid 10-digit phone number."
@@ -55,6 +69,8 @@ const createUser = async (req, res, next) => {
                 message: "Invalid user role."
             });
         }
+
+        const normalizedEmail = email.trim().toLowerCase();
 
         const existingUser = await User.findOne({
             email: normalizedEmail
@@ -75,7 +91,7 @@ const createUser = async (req, res, next) => {
             password: hashedPassword,
             phone: phone ? phone.trim() : "",
             role,
-            designation
+            designation: designation?.trim() || ""
         });
 
         res.status(201).json({
@@ -198,8 +214,6 @@ const activateUser = async (req, res, next) => {
         next(error);
     }
 };
-
-
 
 module.exports = {
     createUser,

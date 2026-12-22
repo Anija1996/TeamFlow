@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import LoginPage from "../Pages/LoginPage";
 import ForgotPasswordPage from "../Pages/ForgotPasswordPage";
@@ -11,11 +12,10 @@ import UserManagement from "../Pages/UserManagement";
 import ProfilePage from "../Pages/ProfilePage";
 import EditProfilePage from "../Pages/EditProfilePage";
 import ChangePasswordPage from "../Pages/ChangePasswordPage";
+import ActivityHistoryPage from "../Pages/ActivityHistoryPage";
 import MainLayout from "../components/Layout/MainLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
-import ActivityHistoryPage from "../Pages/ActivityHistoryPage";
 import NotFound from "../Pages/NotFound";
-
 
 function AppRoutes() {
   return (
@@ -40,6 +40,10 @@ function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/edit-profile" element={<EditProfilePage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route
+          path="/activity-history"
+          element={<ActivityHistoryPage />}
+        />
 
         <Route
           path="/users"
@@ -51,15 +55,7 @@ function AppRoutes() {
         />
       </Route>
 
-        
-        <Route
-            path="/activity-history"
-            element={<ActivityHistoryPage />}
-        />
-
-      <Route 
-        path="*" 
-        element={<NotFound />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

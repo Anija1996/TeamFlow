@@ -100,8 +100,11 @@ const updateProfile = async (req, res, next) => {
 
         if (
             phone !== undefined &&
-            phone.trim() &&
-            !isValidPhone(phone.trim())
+            phone !== null &&
+            (
+                typeof phone !== "string" ||
+                (phone.trim() !== "" && !isValidPhone(phone.trim()))
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -123,7 +126,7 @@ const updateProfile = async (req, res, next) => {
         }
 
         if (phone !== undefined) {
-            user.phone = phone.trim();
+            user.phone = typeof phone === "string" ? phone.trim() : "";
         }
 
         await user.save();

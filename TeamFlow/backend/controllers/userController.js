@@ -48,8 +48,12 @@ const createUser = async (req, res, next) => {
         }
 
         if (
-            phone &&
-            !isValidPhone(phone.trim())
+            phone !== undefined &&
+            phone !== null &&
+            (
+                typeof phone !== "string" ||
+                (phone.trim() !== "" && !isValidPhone(phone.trim()))
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -89,7 +93,7 @@ const createUser = async (req, res, next) => {
             name: name.trim(),
             email: normalizedEmail,
             password: hashedPassword,
-            phone: phone ? phone.trim() : "",
+            phone: typeof phone === "string" ? phone.trim() : "",
             role,
             designation: designation?.trim() || ""
         });

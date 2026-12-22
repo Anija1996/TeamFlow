@@ -17,7 +17,10 @@ export default function useTaskComments(taskId, token, user) {
   const [error, setError] = useState("");
 
   const loadComments = useCallback(async () => {
-    if (!taskId) return;
+    if (!taskId) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const result = await getTaskComments(taskId, token);
@@ -33,7 +36,7 @@ export default function useTaskComments(taskId, token, user) {
     loadComments();
   }, [loadComments]);
 
-  async function handleAddComment(event) {
+  const handleAddComment = useCallback(async (event) => {
     event.preventDefault();
 
     if (!commentText.trim()) return;
@@ -50,9 +53,9 @@ export default function useTaskComments(taskId, token, user) {
     } finally {
       setSaving(false);
     }
-  }
+  }, [taskId, commentText, token, loadComments]);
 
-  async function handleEditComment(commentId) {
+  const handleEditComment = useCallback(async (commentId) => {
     if (!editText.trim()) return;
 
     setSaving(true);
@@ -68,9 +71,9 @@ export default function useTaskComments(taskId, token, user) {
     } finally {
       setSaving(false);
     }
-  }
+  }, [editText, token, loadComments]);
 
-  async function handleDeleteComment(commentId) {
+  const handleDeleteComment = useCallback(async (commentId) => {
     if (!window.confirm("Are you sure you want to delete this comment?")) {
       return;
     }
@@ -83,12 +86,12 @@ export default function useTaskComments(taskId, token, user) {
     } catch (error) {
       setError(error.message);
     }
-  }
+  }, [token, loadComments]);
 
-  function isCommentOwner(comment) {
+  const isCommentOwner = useCallback((comment) => {
     const commentUserId = comment.userId?._id || comment.userId;
     return String(commentUserId) === String(user?._id);
-  }
+  }, [user?._id]);
 
   return {
     comments,

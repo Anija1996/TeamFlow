@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
   getTasks,
@@ -29,39 +29,39 @@ function TasksPage() {
   const [updatingTaskId, setUpdatingTaskId] = useState(null);
   const [error, setError] = useState("");
 
-  const loadTasks = async () => {
+  const loadTasks = useCallback(async () => {
     try {
       const result = await getTasks(token);
       setTasks(result.data || []);
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, [token]);
 
-  useEffect(() => {
-    const loadPage = async () => {
-      setLoading(true);
-      setError("");
+  const loadPage = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-      try {
-        const taskResult = await getTasks(token);
-        setTasks(taskResult.data || []);
+    try {
+      const taskResult = await getTasks(token);
+      setTasks(taskResult.data || []);
 
-        if (isManager) {
-          const projectResult = await getProjects(token);
-          setProjects(projectResult.data || []);
-        }
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
+      if (isManager) {
+        const projectResult = await getProjects(token);
+        setProjects(projectResult.data || []);
       }
-    };
-
-    loadPage();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }, [token, isManager]);
 
-  const loadMembers = async (projectId) => {
+  useEffect(() => {
+    loadPage();
+  }, [loadPage]);
+
+  const loadMembers = useCallback(async (projectId) => {
     setMembers([]);
 
     if (!projectId) return;
@@ -72,9 +72,9 @@ function TasksPage() {
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, [token]);
 
-  const openForm = async (task = null) => {
+  const openForm = useCallback(async (task = null) => {
     setError("");
     setEditingTask(task);
     setMembers([]);
@@ -83,15 +83,15 @@ function TasksPage() {
     if (task) {
       await loadMembers(task.projectId?._id || task.projectId);
     }
-  };
+  }, [loadMembers]);
 
-  const closeForm = () => {
+  const closeForm = useCallback(() => {
     setShowForm(false);
     setEditingTask(null);
     setMembers([]);
-  };
+  }, []);
 
-  const handleSave = async (data) => {
+  const handleSave = useCallback(async (data) => {
     setSaving(true);
     setError("");
 
@@ -109,9 +109,9 @@ function TasksPage() {
     } finally {
       setSaving(false);
     }
-  };
+  }, [editingTask, token, closeForm, loadTasks]);
 
-  const handleDelete = async (taskId) => {
+  const handleDelete = useCallback(async (taskId) => {
     if (!window.confirm("Are you sure you want to delete this task?")) return;
 
     setError("");
@@ -122,9 +122,9 @@ function TasksPage() {
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, [token, loadTasks]);
 
-  const handleStatusChange = async (taskId, newStatus) => {
+  const handleStatusChange = useCallback(async (taskId, newStatus) => {
     setError("");
     setUpdatingTaskId(taskId);
 
@@ -136,7 +136,7 @@ function TasksPage() {
     } finally {
       setUpdatingTaskId(null);
     }
-  };
+  }, [token, loadTasks]);
 
   const filteredTasks = tasks.filter((task) =>
     (!status || task.status === status) &&
@@ -188,6 +188,8 @@ function TasksPage() {
         role={user?.role}
         onStatusChange={handleStatusChange}
         updatingTaskId={updatingTaskId}
+        onEdit={openForm}
+        onDelete={handleDelete}
       />
     </div>
   );

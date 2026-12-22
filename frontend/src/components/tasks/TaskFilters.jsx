@@ -1,11 +1,24 @@
+
 function TaskFilters({
+  search,
   status,
   priority,
+  onSearchChange,
   onStatusChange,
   onPriorityChange
 }) {
   return (
     <div className="row g-2 mb-4">
+      <div className="col-md-4">
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search tasks, projects or assignees..."
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+        />
+      </div>
+
       <div className="col-md-4">
         <select
           className="form-select"

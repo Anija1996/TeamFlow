@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 import useAuth from "./useAuth";
@@ -11,7 +11,7 @@ function useLogin() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = async (email, password) => {
+  const handleLogin = useCallback(async (email, password) => {
     setError("");
     setLoading(true);
 
@@ -28,7 +28,7 @@ function useLogin() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [login, navigate]);
 
   return {
     handleLogin,

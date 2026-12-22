@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import { getTasks } from "../services/taskService";
+import { getTaskById } from "../services/taskService";
 import TaskComments from "../components/tasks/TaskComments";
 
 function TaskDetailsPage() {
@@ -14,18 +14,8 @@ function TaskDetailsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getTasks(token)
-      .then((result) => {
-        const foundTask = (result.data || []).find(
-          (item) => item._id === id
-        );
-
-        if (!foundTask) {
-          setError("Task not found or you do not have access to it.");
-        } else {
-          setTask(foundTask);
-        }
-      })
+    getTaskById(id, token)
+      .then((result) => setTask(result.data))
       .catch((error) => setError(error.message))
       .finally(() => setLoading(false));
   }, [id, token]);
@@ -65,9 +55,7 @@ function TaskDetailsPage() {
       <div className="card p-4">
         <div className="d-flex justify-content-between flex-wrap gap-2">
           <h3>{task.title}</h3>
-          <span className="badge bg-secondary align-self-start">
-            {task.status}
-          </span>
+          <span className="badge bg-secondary">{task.status}</span>
         </div>
 
         <p className="text-muted mt-2">

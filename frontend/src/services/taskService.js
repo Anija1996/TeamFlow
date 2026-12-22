@@ -1,9 +1,12 @@
+
 import { apiRequest } from "./api";
 
 export function getTasks(token) {
-  return apiRequest("/api/tasks", {
-    token
-  });
+  return apiRequest("/api/tasks", { token });
+}
+
+export function getTaskById(taskId, token) {
+  return apiRequest(`/api/tasks/${taskId}`, { token });
 }
 
 export function createTask(data, token) {

@@ -331,7 +331,6 @@ const updateTask = async (req, res, next) => {
             "description",
             "assignedTo",
             "priority",
-            "status",
             "originalDeadline",
             "currentDeadline"
         ];

@@ -11,9 +11,7 @@ function KanbanBoard({
   onEdit,
   onDelete
 }) {
-  const canUpdateStatus =
-    role === "Project Manager" || role === "Team Member";
-
+  const canUpdateStatus = role === "Team Member";
   const canManage = role === "Project Manager";
 
   const formatDate = (date) =>

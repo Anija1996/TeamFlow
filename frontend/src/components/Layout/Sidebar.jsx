@@ -1,3 +1,4 @@
+
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
@@ -10,7 +11,11 @@ function Sidebar() {
     { label: "Projects", path: "/projects" }
   ];
 
-  if (user?.role === "Project Manager" || user?.role === "Team Member") {
+  if (
+    user?.role === "Admin" ||
+    user?.role === "Project Manager" ||
+    user?.role === "Team Member"
+  ) {
     links.push({ label: "Tasks", path: "/tasks" });
   }
 

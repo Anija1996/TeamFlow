@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -22,6 +23,9 @@ function ProjectDetailsPage() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
 
+  const isTeamMember = user?.role === "Team Member";
+  const isManager = user?.role === "Project Manager";
+
   useEffect(() => {
     const loadProject = async () => {
       setLoading(true);
@@ -31,7 +35,7 @@ function ProjectDetailsPage() {
         const result = await getProjectById(id, token);
         setProject(result.data);
 
-        if (user?.role !== "Team Member") {
+        if (!isTeamMember) {
           const memberResult = await getProjectMembers(id, token);
           setMembers(memberResult.data || []);
         }
@@ -43,21 +47,17 @@ function ProjectDetailsPage() {
     };
 
     loadProject();
-  }, [id, token, user?.role]);
+  }, [id, token, isTeamMember]);
 
-  const formatDate = (date) => {
-    if (!date) return "-";
+  const formatDate = (date) =>
+    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
-    return new Date(date).toLocaleDateString("en-IN");
-  };
-
-  const handleUpdateProject = async (data) => {
+  const handleUpdate = async (data) => {
     setSaving(true);
     setError("");
 
     try {
       await updateProject(id, data, token);
-
       const result = await getProjectById(id, token);
       setProject(result.data);
       setEditing(false);
@@ -68,7 +68,7 @@ function ProjectDetailsPage() {
     }
   };
 
-  const handleDeleteProject = async () => {
+  const handleDelete = async () => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this project? Its tasks and team assignments will also be deleted."
     );
@@ -83,19 +83,18 @@ function ProjectDetailsPage() {
       navigate("/projects", { replace: true });
     } catch (error) {
       setError(error.message);
-    } finally {
       setSaving(false);
     }
   };
 
-  if (loading) {
-    return <p className="p-3">Loading project details...</p>;
-  }
+  if (loading) return <p className="p-3">Loading project details...</p>;
 
-  if (error && !project) {
+  if (!project) {
     return (
       <div className="container-fluid py-3">
-        <div className="alert alert-danger">{error}</div>
+        <div className="alert alert-danger">
+          {error || "Project not found."}
+        </div>
         <Link to="/projects" className="btn btn-secondary">
           Back to Projects
         </Link>
@@ -103,9 +102,12 @@ function ProjectDetailsPage() {
     );
   }
 
-  if (!project) {
-    return <p className="p-3">Project not found.</p>;
-  }
+  const details = [
+    ["Project Manager", project.projectManager?.name || "-"],
+    ["Start Date", formatDate(project.startDate)],
+    ["Original Deadline", formatDate(project.originalDeadline)],
+    ["Current Deadline", formatDate(project.currentDeadline)]
+  ];
 
   return (
     <div className="container-fluid py-3">
@@ -113,17 +115,13 @@ function ProjectDetailsPage() {
         Back to Projects
       </Link>
 
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
       {editing ? (
         <ProjectForm
           initialData={project}
           isEditing
-          onSubmit={handleUpdateProject}
+          onSubmit={handleUpdate}
           onCancel={() => setEditing(false)}
           loading={saving}
         />
@@ -131,7 +129,6 @@ function ProjectDetailsPage() {
         <div className="card p-4 mb-4">
           <div className="d-flex justify-content-between flex-wrap gap-2">
             <h3>{project.projectName}</h3>
-
             <span className="badge bg-secondary align-self-start">
               {project.status}
             </span>
@@ -144,36 +141,15 @@ function ProjectDetailsPage() {
           <hr />
 
           <div className="row">
-            <div className="col-md-6 mb-3">
-              <strong>Project Manager</strong>
-              <p className="text-muted mb-0">
-                {project.projectManager?.name || "-"}
-              </p>
-            </div>
-
-            <div className="col-md-6 mb-3">
-              <strong>Start Date</strong>
-              <p className="text-muted mb-0">
-                {formatDate(project.startDate)}
-              </p>
-            </div>
-
-            <div className="col-md-6 mb-3">
-              <strong>Original Deadline</strong>
-              <p className="text-muted mb-0">
-                {formatDate(project.originalDeadline)}
-              </p>
-            </div>
-
-            <div className="col-md-6 mb-3">
-              <strong>Current Deadline</strong>
-              <p className="text-muted mb-0">
-                {formatDate(project.currentDeadline)}
-              </p>
-            </div>
+            {details.map(([label, value]) => (
+              <div className="col-md-6 mb-3" key={label}>
+                <strong>{label}</strong>
+                <p className="text-muted mb-0">{value}</p>
+              </div>
+            ))}
           </div>
 
-          {user?.role === "Project Manager" && (
+          {isManager && (
             <div className="d-flex gap-2 mt-3">
               <button
                 className="btn btn-primary"
@@ -185,7 +161,7 @@ function ProjectDetailsPage() {
 
               <button
                 className="btn btn-danger"
-                onClick={handleDeleteProject}
+                onClick={handleDelete}
                 disabled={saving}
               >
                 {saving ? "Please wait..." : "Delete Project"}
@@ -195,7 +171,7 @@ function ProjectDetailsPage() {
         </div>
       )}
 
-      {user?.role !== "Team Member" && !editing && (
+      {!isTeamMember && !editing && (
         <div className="card p-4">
           <h5 className="mb-3">Project Team</h5>
           <ProjectMembers members={members} />

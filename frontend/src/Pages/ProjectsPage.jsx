@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getProjects, createProject } from "../services/projectService";
@@ -6,7 +7,6 @@ import ProjectForm from "../components/Projects/ProjectForm";
 
 function ProjectsPage() {
   const { token, user } = useAuth();
-
   const [projects, setProjects] = useState([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -15,7 +15,6 @@ function ProjectsPage() {
   const [error, setError] = useState("");
 
   const loadProjects = useCallback(async () => {
-    setLoading(true);
     setError("");
 
     try {
@@ -29,16 +28,18 @@ function ProjectsPage() {
   }, [token, search]);
 
   useEffect(() => {
+    setLoading(true);
     loadProjects();
   }, [loadProjects]);
 
-  const handleCreateProject = async (data) => {
+  const handleCreate = async (data) => {
     setSaving(true);
     setError("");
 
     try {
       await createProject(data, token);
       setShowForm(false);
+      setLoading(true);
       await loadProjects();
     } catch (error) {
       setError(error.message);
@@ -52,9 +53,7 @@ function ProjectsPage() {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3>Projects</h3>
-          <p className="text-muted mb-0">
-            View and manage your projects.
-          </p>
+          <p className="text-muted mb-0">View and manage your projects.</p>
         </div>
 
         {user?.role === "Project Manager" && (
@@ -67,51 +66,38 @@ function ProjectsPage() {
         )}
       </div>
 
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
       {showForm && (
         <ProjectForm
-          onSubmit={handleCreateProject}
+          onSubmit={handleCreate}
           onCancel={() => setShowForm(false)}
           loading={saving}
         />
       )}
 
-      <div className="mb-4">
-        <div className="input-group">
-          <input
-            type="search"
-            className="form-control"
-            placeholder="Search projects..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+      <div className="input-group mb-4">
+        <input
+          type="search"
+          className="form-control"
+          placeholder="Search projects..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
 
-          {search && (
-            <button
-              className="btn btn-outline-secondary"
-              type="button"
-              onClick={() => setSearch("")}
-            >
-              Clear
-            </button>
-          )}
-        </div>
+        {search && (
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => setSearch("")}
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       {loading ? (
         <p>Loading projects...</p>
-      ) : projects.length === 0 ? (
-        <p className="text-muted">
-          {search
-            ? "No projects match your search."
-            : "No projects found."}
-        </p>
-      ) : (
+      ) : projects.length ? (
         <div className="row g-3">
           {projects.map((project) => (
             <div className="col-md-6 col-xl-4" key={project._id}>
@@ -119,6 +105,10 @@ function ProjectsPage() {
             </div>
           ))}
         </div>
+      ) : (
+        <p className="text-muted">
+          {search ? "No projects match your search." : "No projects found."}
+        </p>
       )}
     </div>
   );

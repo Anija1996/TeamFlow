@@ -1,6 +1,12 @@
+
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
-import { getTasks, createTask, updateTask, deleteTask } from "../services/taskService";
+import {
+  getTasks,
+  createTask,
+  updateTask,
+  deleteTask
+} from "../services/taskService";
 import { getProjects } from "../services/projectService";
 import { getProjectMembers } from "../services/memberService";
 import TaskForm from "../components/tasks/TaskForm";
@@ -9,18 +15,15 @@ import TaskTable from "../components/tasks/TaskTable";
 
 function TasksPage() {
   const { token, user } = useAuth();
+  const isManager = user?.role === "Project Manager";
 
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [members, setMembers] = useState([]);
-
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
-  const [selectedProjectId, setSelectedProjectId] = useState("");
-
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,17 +37,6 @@ function TasksPage() {
     }
   }, [token]);
 
-  const loadProjects = useCallback(async () => {
-    if (user?.role !== "Project Manager") return;
-
-    try {
-      const result = await getProjects(token);
-      setProjects(result.data || []);
-    } catch (error) {
-      setError(error.message);
-    }
-  }, [token, user?.role]);
-
   useEffect(() => {
     const loadPage = async () => {
       setLoading(true);
@@ -52,19 +44,21 @@ function TasksPage() {
 
       await Promise.all([
         loadTasks(),
-        loadProjects()
+        isManager
+          ? getProjects(token)
+              .then((result) => setProjects(result.data || []))
+              .catch((error) => setError(error.message))
+          : Promise.resolve()
       ]);
 
       setLoading(false);
     };
 
     loadPage();
-  }, [loadTasks, loadProjects]);
+  }, [loadTasks, token, isManager]);
 
   const loadMembers = async (projectId) => {
-    setSelectedProjectId(projectId);
     setMembers([]);
-
     if (!projectId) return;
 
     try {
@@ -75,30 +69,24 @@ function TasksPage() {
     }
   };
 
-  const openCreateForm = () => {
-    setEditingTask(null);
-    setMembers([]);
-    setSelectedProjectId("");
-    setShowForm(true);
+  const openForm = async (task = null) => {
     setError("");
-  };
-
-  const openEditForm = async (task) => {
     setEditingTask(task);
+    setMembers([]);
     setShowForm(true);
-    setError("");
 
-    await loadMembers(task.projectId?._id || task.projectId);
+    if (task) {
+      await loadMembers(task.projectId?._id || task.projectId);
+    }
   };
 
   const closeForm = () => {
     setShowForm(false);
     setEditingTask(null);
     setMembers([]);
-    setSelectedProjectId("");
   };
 
-  const handleSaveTask = async (data) => {
+  const handleSave = async (data) => {
     setSaving(true);
     setError("");
 
@@ -118,12 +106,8 @@ function TasksPage() {
     }
   };
 
-  const handleDeleteTask = async (taskId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this task?"
-    );
-
-    if (!confirmed) return;
+  const handleDelete = async (taskId) => {
+    if (!window.confirm("Are you sure you want to delete this task?")) return;
 
     setError("");
 
@@ -146,50 +130,37 @@ function TasksPage() {
     }
   };
 
-  const filteredTasks = tasks.filter((task) => {
-    const matchesStatus = !status || task.status === status;
-    const matchesPriority = !priority || task.priority === priority;
+  const filteredTasks = tasks.filter((task) =>
+    (!status || task.status === status) &&
+    (!priority || task.priority === priority)
+  );
 
-    return matchesStatus && matchesPriority;
-  });
-
-  if (loading) {
-    return <p className="p-3">Loading tasks...</p>;
-  }
+  if (loading) return <p className="p-3">Loading tasks...</p>;
 
   return (
     <div className="container-fluid py-3">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h3>Tasks</h3>
-          <p className="text-muted mb-0">
-            View and manage project tasks.
-          </p>
+          <p className="text-muted mb-0">View and manage project tasks.</p>
         </div>
 
-        {user?.role === "Project Manager" && (
-          <button
-            className="btn btn-primary"
-            onClick={openCreateForm}
-          >
+        {isManager && (
+          <button className="btn btn-primary" onClick={() => openForm()}>
             Create Task
           </button>
         )}
       </div>
 
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      {showForm && user?.role === "Project Manager" && (
+      {showForm && isManager && (
         <TaskForm
           projects={projects}
           members={members}
           initialData={editingTask}
           onProjectChange={loadMembers}
-          onSubmit={handleSaveTask}
+          onSubmit={handleSave}
           onCancel={closeForm}
           loading={saving}
         />
@@ -205,8 +176,8 @@ function TasksPage() {
       <TaskTable
         tasks={filteredTasks}
         role={user?.role}
-        onEdit={openEditForm}
-        onDelete={handleDeleteTask}
+        onEdit={openForm}
+        onDelete={handleDelete}
         onStatusChange={handleStatusChange}
       />
     </div>

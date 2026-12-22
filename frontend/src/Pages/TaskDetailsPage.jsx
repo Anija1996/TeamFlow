@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -13,12 +14,8 @@ function TaskDetailsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const loadTask = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const result = await getTasks(token);
+    getTasks(token)
+      .then((result) => {
         const foundTask = (result.data || []).find(
           (item) => item._id === id
         );
@@ -28,39 +25,36 @@ function TaskDetailsPage() {
         } else {
           setTask(foundTask);
         }
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadTask();
+      })
+      .catch((error) => setError(error.message))
+      .finally(() => setLoading(false));
   }, [id, token]);
 
-  const formatDate = (date) => {
-    if (!date) return "-";
+  const formatDate = (date) =>
+    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
-    return new Date(date).toLocaleDateString("en-IN");
-  };
+  if (loading) return <p className="p-3">Loading task details...</p>;
 
-  if (loading) {
-    return <p className="p-3">Loading task details...</p>;
-  }
-
-  if (error || !task) {
+  if (!task) {
     return (
       <div className="container-fluid py-3">
         <div className="alert alert-danger">
           {error || "Task not found."}
         </div>
-
         <Link to="/tasks" className="btn btn-secondary">
           Back to Tasks
         </Link>
       </div>
     );
   }
+
+  const details = [
+    ["Project", task.projectId?.projectName || "-"],
+    ["Assigned To", task.assignedTo?.name || "Unassigned"],
+    ["Priority", task.priority || "-"],
+    ["Original Deadline", formatDate(task.originalDeadline)],
+    ["Current Deadline", formatDate(task.currentDeadline)]
+  ];
 
   return (
     <div className="container-fluid py-3">
@@ -71,7 +65,6 @@ function TaskDetailsPage() {
       <div className="card p-4">
         <div className="d-flex justify-content-between flex-wrap gap-2">
           <h3>{task.title}</h3>
-
           <span className="badge bg-secondary align-self-start">
             {task.status}
           </span>
@@ -84,38 +77,12 @@ function TaskDetailsPage() {
         <hr />
 
         <div className="row">
-          <div className="col-md-6 mb-3">
-            <strong>Project</strong>
-            <p className="text-muted mb-0">
-              {task.projectId?.projectName || "-"}
-            </p>
-          </div>
-
-          <div className="col-md-6 mb-3">
-            <strong>Assigned To</strong>
-            <p className="text-muted mb-0">
-              {task.assignedTo?.name || "Unassigned"}
-            </p>
-          </div>
-
-          <div className="col-md-6 mb-3">
-            <strong>Priority</strong>
-            <p className="text-muted mb-0">{task.priority}</p>
-          </div>
-
-          <div className="col-md-6 mb-3">
-            <strong>Original Deadline</strong>
-            <p className="text-muted mb-0">
-              {formatDate(task.originalDeadline)}
-            </p>
-          </div>
-
-          <div className="col-md-6 mb-3">
-            <strong>Current Deadline</strong>
-            <p className="text-muted mb-0">
-              {formatDate(task.currentDeadline)}
-            </p>
-          </div>
+          {details.map(([label, value]) => (
+            <div className="col-md-6 mb-3" key={label}>
+              <strong>{label}</strong>
+              <p className="text-muted mb-0">{value}</p>
+            </div>
+          ))}
         </div>
       </div>
 

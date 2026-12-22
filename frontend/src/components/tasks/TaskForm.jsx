@@ -59,16 +59,23 @@ function TaskForm({
   };
 
   const handleSubmit = (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    const data = {
-      ...formData,
-      assignedTo: formData.assignedTo || null,
-      currentDeadline: formData.currentDeadline || formData.originalDeadline
-    };
-
-    onSubmit(data);
+  const data = {
+    title: formData.title,
+    description: formData.description,
+    assignedTo: formData.assignedTo || null,
+    priority: formData.priority,
+    originalDeadline: formData.originalDeadline,
+    currentDeadline: formData.currentDeadline || formData.originalDeadline
   };
+
+  if (!initialData) {
+    data.projectId = formData.projectId;
+  }
+
+  onSubmit(data);
+};
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">

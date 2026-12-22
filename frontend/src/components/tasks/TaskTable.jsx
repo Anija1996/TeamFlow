@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function TaskTable({
   tasks,
   role,
@@ -38,7 +40,13 @@ function TaskTable({
           {tasks.map((task) => (
             <tr key={task._id}>
               <td>
-                <strong>{task.title}</strong>
+                <Link
+                  to={`/tasks/${task._id}`}
+                  className="text-info text-decoration-none fw-semibold"
+                >
+                  {task.title}
+                </Link>
+
                 {task.description && (
                   <p className="text-muted small mb-0">
                     {task.description}

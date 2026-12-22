@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { getTaskById } from "../services/taskService";
@@ -14,20 +14,23 @@ function TaskDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadTask() {
-      try {
-        const result = await getTaskById(id, token);
-        setTask(result.data);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    }
+  const loadTask = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-    loadTask();
+    try {
+      const result = await getTaskById(id, token);
+      setTask(result.data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }, [id, token]);
+
+  useEffect(() => {
+    loadTask();
+  }, [loadTask]);
 
   const commentData = useTaskComments(task?._id, token, user);
 

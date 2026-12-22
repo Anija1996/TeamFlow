@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import {
@@ -32,46 +33,46 @@ function ProjectDetailsPage() {
   const isTeamMember = user?.role === "Team Member";
   const isManager = user?.role === "Project Manager";
 
-  useEffect(() => {
-    const loadProject = async () => {
-      setLoading(true);
-      setError("");
+  const loadProject = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-      try {
-        const result = await getProjectById(id, token);
-        setProject(result.data);
+    try {
+      const result = await getProjectById(id, token);
+      setProject(result.data);
 
-        if (!isTeamMember) {
-          const memberResult = await getProjectMembers(id, token);
-          setMembers(memberResult.data || []);
-        }
-
-        if (isManager) {
-          const availableResult = await getAvailableProjectMembers(id, token);
-          setAvailableMembers(availableResult.data || []);
-        }
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
+      if (!isTeamMember) {
+        const memberResult = await getProjectMembers(id, token);
+        setMembers(memberResult.data || []);
       }
-    };
 
-    loadProject();
+      if (isManager) {
+        const availableResult = await getAvailableProjectMembers(id, token);
+        setAvailableMembers(availableResult.data || []);
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }, [id, token, isTeamMember, isManager]);
+
+  useEffect(() => {
+    loadProject();
+  }, [loadProject]);
 
   const formatDate = (date) =>
     date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
-  const refreshTeam = async () => {
+  const refreshTeam = useCallback(async () => {
     const memberResult = await getProjectMembers(id, token);
     const availableResult = await getAvailableProjectMembers(id, token);
 
     setMembers(memberResult.data || []);
     setAvailableMembers(availableResult.data || []);
-  };
+  }, [id, token]);
 
-  const handleAddMember = async (userId) => {
+  const handleAddMember = useCallback(async (userId) => {
     setTeamLoading(true);
     setError("");
 
@@ -83,9 +84,9 @@ function ProjectDetailsPage() {
     } finally {
       setTeamLoading(false);
     }
-  };
+  }, [id, token, refreshTeam]);
 
-  const handleRemoveMember = async (userId) => {
+  const handleRemoveMember = useCallback(async (userId) => {
     if (!userId) return;
 
     const confirmed = window.confirm(
@@ -105,7 +106,7 @@ function ProjectDetailsPage() {
     } finally {
       setTeamLoading(false);
     }
-  };
+  }, [id, token, refreshTeam]);
 
   const handleUpdate = async (data) => {
     setSaving(true);

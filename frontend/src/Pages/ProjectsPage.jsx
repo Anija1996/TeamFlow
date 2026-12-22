@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getProjects, createProject } from "../services/projectService";
 import ProjectCard from "../components/Projects/ProjectCard";
@@ -15,23 +15,23 @@ function ProjectsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const loadProjects = async () => {
-      setLoading(true);
-      setError("");
+  const loadProjects = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-      try {
-        const result = await getProjects(token, search);
-        setProjects(result.data || []);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProjects();
+    try {
+      const result = await getProjects(token, search);
+      setProjects(result.data || []);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
   }, [token, search]);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   const handleCreate = async (data) => {
     setSaving(true);
@@ -40,9 +40,7 @@ function ProjectsPage() {
     try {
       await createProject(data, token);
       setShowForm(false);
-
-      const result = await getProjects(token, search);
-      setProjects(result.data || []);
+      await loadProjects();
     } catch (error) {
       setError(error.message);
     } finally {

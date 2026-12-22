@@ -135,3 +135,247 @@
   background-color: #25231f;
   border-top: 1px solid #48443d;
 }
+
+/*Login*/
+
+/* Login Page */
+
+.tf-login-page {
+  background: #f8f5ef;
+  color: #25231f;
+}
+
+.tf-login-dark {
+  background: #25231f;
+}
+
+.tf-login-light {
+  background: #f8f5ef;
+}
+
+.tf-login-content {
+  max-width: 520px;
+}
+
+.tf-login-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #e9853c;
+  border-radius: 8px;
+}
+
+.tf-orange {
+  color: #e9853c;
+}
+
+.tf-login-card {
+  max-width: 440px;
+  border-radius: 14px;
+}
+
+.tf-login-input:focus {
+  border-color: #e9853c;
+  box-shadow: 0 0 0 0.2rem rgba(233, 133, 60, 0.15);
+}
+
+.tf-login-button {
+  background: #e9853c;
+  border-color: #e9853c;
+  color: white;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.tf-login-button:hover {
+  background: #cf7130;
+  border-color: #cf7130;
+  color: white;
+}
+
+.tf-login-link {
+  color: #bd713a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tf-login-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 991px) {
+  .tf-login-content {
+    max-width: 650px;
+  }
+}
+
+
+/* Forgot Password Page */
+
+
+.tf-forgot-page {
+  background: #25231f;
+  color: #25231f;
+}
+
+.tf-forgot-card {
+  background: #f8f5ef;
+  max-width: 460px;
+  border-radius: 14px;
+}
+
+.tf-forgot-brand {
+  color: #25231f;
+}
+
+.tf-forgot-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: #e9853c;
+  color: white;
+  border-radius: 8px;
+}
+
+.tf-forgot-orange {
+  color: #e9853c;
+}
+
+.tf-forgot-input:focus {
+  border-color: #e9853c;
+  box-shadow: 0 0 0 0.2rem rgba(233, 133, 60, 0.15);
+}
+
+.tf-forgot-button {
+  background: #e9853c;
+  border-color: #e9853c;
+  color: white;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.tf-forgot-button:hover {
+  background: #cf7130;
+  border-color: #cf7130;
+  color: white;
+}
+
+.tf-forgot-link {
+  color: #bd713a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tf-forgot-link:hover {
+  text-decoration: underline;
+}
+
+
+/* Reset Password Page */
+
+
+.tf-reset-page {
+  min-height: 100vh;
+  background: #25231f;
+  padding: 20px;
+}
+
+.tf-reset-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  background: #f8f5ef;
+  border-radius: 14px;
+}
+
+.tf-reset-orange {
+  color: #e9853c;
+}
+
+.tf-password-input {
+  position: relative;
+}
+
+.tf-password-input input {
+  padding-right: 65px;
+}
+
+.tf-password-input button {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #777;
+  font-size: 12px;
+}
+
+.tf-password-strength {
+  font-size: 12px;
+}
+
+.tf-strength-weak {
+  color: #dc3545;
+}
+
+.tf-strength-medium {
+  color: #e9a23b;
+}
+
+.tf-strength-strong {
+  color: #198754;
+}
+
+.tf-bar-weak {
+  background: #dc3545;
+}
+
+.tf-bar-medium {
+  background: #e9a23b;
+}
+
+.tf-bar-strong {
+  background: #198754;
+}
+
+.tf-reset-button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 10px;
+  background: #e9853c;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+}
+
+.tf-reset-button:hover {
+  background: #d8752e;
+  color: white;
+}
+
+.tf-reset-button:disabled {
+  background: #c99a76;
+  color: white;
+}
+
+.tf-reset-link {
+  color: #e9853c;
+  text-decoration: none;
+}
+
+.tf-reset-link:hover {
+  color: #d8752e;
+  text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+  .tf-reset-card {
+    padding: 25px 18px;
+  }
+}

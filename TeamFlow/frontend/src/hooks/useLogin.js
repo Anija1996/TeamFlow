@@ -11,7 +11,7 @@ function useLogin() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = useCallback(async (email, password, selectedRole, rememberMe) => {
+  const handleLogin = useCallback(async (email, password) => {
     setError("");
     setLoading(true);
 
@@ -19,11 +19,7 @@ function useLogin() {
       const result = await loginUser({ email, password });
       const { token, ...user } = result.data;
 
-      if (user.role !== selectedRole) {
-        throw new Error("The selected role does not match your account.");
-      }
-
-      login({ token, user }, rememberMe);
+      login({ token, user });
       navigate("/dashboard", { replace: true });
     } catch (error) {
       setError(error.message);

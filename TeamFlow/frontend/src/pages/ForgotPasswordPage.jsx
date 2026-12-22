@@ -34,38 +34,73 @@ function ForgotPasswordPage() {
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: "450px" }}>
-      <div className="card p-4">
-        <h3>Forgot Password?</h3>
-        <p className="text-muted">
-          Enter your registered email address to request a reset link.
-        </p>
+    <div className="container-fluid min-vh-100 d-flex align-items-center justify-content-center tf-forgot-page p-3">
+      <div className="card border-0 shadow-sm tf-forgot-card w-100">
+        <div className="card-body p-4 p-md-5">
 
-        {message && <div className="alert alert-success">{message}</div>}
-        {error && <div className="alert alert-danger">{error}</div>}
+          <Link to="/" className="text-decoration-none fw-bold fs-4 tf-forgot-brand">
+            <span className="tf-forgot-icon me-2">T</span>
+            TeamFlow
+          </Link>
 
-        <form onSubmit={handleSubmit}>
-          <input
-            type="email"
-            className="form-control mb-3"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+          <div className="mt-5 mb-4">
+            <small className="tf-forgot-orange fw-bold">
+              ACCOUNT RECOVERY
+            </small>
 
-          <button
-            type="submit"
-            className="btn btn-primary w-100"
-            disabled={loading}
-          >
-            {loading ? "Sending..." : "Send Reset Link"}
-          </button>
-        </form>
+            <h2 className="fw-bold mt-3">Forgot Password?</h2>
 
-        <Link to="/login" className="mt-3 text-center">
-          Back to Login
-        </Link>
+            <p className="text-secondary">
+              Don't worry. Enter your registered email address
+              and we'll help you reset your password.
+            </p>
+          </div>
+
+          {message && (
+            <div className="alert alert-success py-2">
+              {message}
+            </div>
+          )}
+
+          {error && (
+            <div className="alert alert-danger py-2">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="mb-4">
+              <label htmlFor="email" className="form-label fw-semibold">
+                Email Address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                className="form-control tf-forgot-input"
+                placeholder="Enter your registered email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn tf-forgot-button w-100"
+              disabled={loading}
+            >
+              {loading ? "Sending..." : "Send Reset Link"}
+            </button>
+          </form>
+
+          <div className="text-center mt-4">
+            <Link to="/login" className="tf-forgot-link">
+              ← Back to Login
+            </Link>
+          </div>
+
+        </div>
       </div>
     </div>
   );

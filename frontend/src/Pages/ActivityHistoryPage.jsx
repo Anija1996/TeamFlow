@@ -1,7 +1,7 @@
+
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
-import { getProjects } from "../services/projectService";
-import { getProjectActivities } from "../services/activityLogService";
+import { getMyActivities } from "../services/activityLogService";
 
 function ActivityHistoryPage() {
   const { token } = useAuth();
@@ -15,25 +15,13 @@ function ActivityHistoryPage() {
     setError("");
 
     try {
-      const projectResult = await getProjects(token);
-      const projects = projectResult.data || [];
+      const result = await getMyActivities(token);
 
-      const activityResults = await Promise.all(
-        projects.map(async (project) => {
-          const result = await getProjectActivities(project._id, token);
-
-          return (result.data || []).map((activity) => ({
-            ...activity,
-            projectName: project.projectName
-          }));
-        })
-      );
-
-      const allActivities = activityResults.flat();
-
-      allActivities.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
+      const allActivities = (result.data || []).map((activity) => ({
+        ...activity,
+        projectName:
+          activity.projectId?.projectName || "Deleted project"
+      }));
 
       setActivities(allActivities);
     } catch (error) {
@@ -72,7 +60,9 @@ function ActivityHistoryPage() {
               className="border-bottom py-3"
             >
               <div className="d-flex justify-content-between flex-wrap gap-2">
-                <strong>{activity.activityType.replaceAll("_", " ")}</strong>
+                <strong>
+                  {activity.activityType.replaceAll("_", " ")}
+                </strong>
 
                 <small className="text-muted">
                   {formatDate(activity.createdAt)}

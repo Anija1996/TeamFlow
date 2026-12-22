@@ -4,6 +4,66 @@ const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 
+const getMyActivities = async (req, res, next) => {
+    try {
+        const user = req.user;
+        const filter = {};
+
+        if (user.role === "Project Manager") {
+            const activeProjectIds = await Project.find({
+                projectManager: user._id
+            }).distinct("_id");
+
+            const deletedProjectIds = await ActivityLog.find({
+                activityType: "PROJECT_DELETED",
+                performedBy: user._id
+            }).distinct("projectId");
+
+            const projectIds = [
+                ...new Map(
+                    [...activeProjectIds, ...deletedProjectIds].map(id => [
+                        id.toString(),
+                        id
+                    ])
+                ).values()
+            ];
+
+            filter.projectId = { $in: projectIds };
+        } else if (user.role === "Team Member") {
+            const projectIds = await ProjectMember.find({
+                userId: user._id,
+                removedAt: null
+            }).distinct("projectId");
+
+            const assignedTaskIds = await Task.find({
+                projectId: { $in: projectIds },
+                assignedTo: user._id
+            }).distinct("_id");
+
+            filter.taskId = { $in: assignedTaskIds };
+        } else if (user.role !== "Admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied."
+            });
+        }
+
+        const activities = await ActivityLog.find(filter)
+            .populate("performedBy", "name email role")
+            .populate("taskId", "title")
+            .populate("projectId", "projectName")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            message: "Activity history retrieved successfully.",
+            data: activities
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const getProjectActivities = async (req, res, next) => {
     try {
         const { projectId } = req.params;
@@ -94,5 +154,6 @@ const getProjectActivities = async (req, res, next) => {
 };
 
 module.exports = {
+    getMyActivities,
     getProjectActivities
 };

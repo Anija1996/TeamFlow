@@ -3,25 +3,37 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { getTaskById } from "../services/taskService";
+import useTaskComments from "../hooks/useTaskComments";
 import TaskComments from "../components/tasks/TaskComments";
 
 function TaskDetailsPage() {
   const { id } = useParams();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getTaskById(id, token)
-      .then((result) => setTask(result.data))
-      .catch((error) => setError(error.message))
-      .finally(() => setLoading(false));
+    async function loadTask() {
+      try {
+        const result = await getTaskById(id, token);
+        setTask(result.data);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadTask();
   }, [id, token]);
 
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
+  const commentData = useTaskComments(task?._id, token, user);
+
+  function formatDate(date) {
+    return date ? new Date(date).toLocaleDateString("en-IN") : "-";
+  }
 
   if (loading) return <p className="p-3">Loading task details...</p>;
 
@@ -31,6 +43,7 @@ function TaskDetailsPage() {
         <div className="alert alert-danger">
           {error || "Task not found."}
         </div>
+
         <Link to="/tasks" className="btn btn-secondary">
           Back to Tasks
         </Link>
@@ -74,7 +87,12 @@ function TaskDetailsPage() {
         </div>
       </div>
 
-      <TaskComments taskId={task._id} />
+      <TaskComments
+        {...commentData}
+        onAdd={commentData.handleAddComment}
+        onEdit={commentData.handleEditComment}
+        onDelete={commentData.handleDeleteComment}
+      />
     </div>
   );
 }

@@ -44,12 +44,17 @@ function TasksPage() {
     setError("");
 
     try {
-      const taskResult = await getTasks(token);
-      setTasks(taskResult.data || []);
-
       if (isManager) {
-        const projectResult = await getProjects(token);
+        const [taskResult, projectResult] = await Promise.all([
+          getTasks(token),
+          getProjects(token)
+        ]);
+
+        setTasks(taskResult.data || []);
         setProjects(projectResult.data || []);
+      } else {
+        const taskResult = await getTasks(token);
+        setTasks(taskResult.data || []);
       }
     } catch (error) {
       setError(error.message);

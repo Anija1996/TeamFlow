@@ -1,9 +1,22 @@
+
 import { useEffect, useState } from "react";
 
-function formatDateForInput(date) {
-  if (!date) return "";
+function formatDate(date) {
+  return date ? new Date(date).toISOString().slice(0, 10) : "";
+}
 
-  return new Date(date).toISOString().slice(0, 10);
+function getFormData(task) {
+  return {
+    projectId: task?.projectId?._id || task?.projectId || "",
+    title: task?.title || "",
+    description: task?.description || "",
+    assignedTo: task?.assignedTo?._id || task?.assignedTo || "",
+    priority: task?.priority || "Medium",
+    originalDeadline: formatDate(task?.originalDeadline),
+    currentDeadline: formatDate(
+      task?.currentDeadline || task?.originalDeadline
+    )
+  };
 }
 
 function TaskForm({
@@ -15,43 +28,15 @@ function TaskForm({
   onCancel,
   loading
 }) {
-  const [formData, setFormData] = useState({
-    projectId: initialData?.projectId?._id || initialData?.projectId || "",
-    title: initialData?.title || "",
-    description: initialData?.description || "",
-    assignedTo: initialData?.assignedTo?._id || initialData?.assignedTo || "",
-    priority: initialData?.priority || "Medium",
-    originalDeadline: formatDateForInput(
-      initialData?.originalDeadline
-    ),
-    currentDeadline: formatDateForInput(
-      initialData?.currentDeadline || initialData?.originalDeadline
-    )
-  });
+  const [formData, setFormData] = useState(getFormData(initialData));
 
   useEffect(() => {
-    setFormData({
-      projectId: initialData?.projectId?._id || initialData?.projectId || "",
-      title: initialData?.title || "",
-      description: initialData?.description || "",
-      assignedTo: initialData?.assignedTo?._id || initialData?.assignedTo || "",
-      priority: initialData?.priority || "Medium",
-      originalDeadline: formatDateForInput(
-        initialData?.originalDeadline
-      ),
-      currentDeadline: formatDateForInput(
-        initialData?.currentDeadline || initialData?.originalDeadline
-      )
-    });
+    setFormData(getFormData(initialData));
   }, [initialData]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value
-    }));
+    setFormData({ ...formData, [name]: value });
 
     if (name === "projectId") {
       onProjectChange(value);
@@ -59,29 +44,27 @@ function TaskForm({
   };
 
   const handleSubmit = (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  const data = {
-    title: formData.title,
-    description: formData.description,
-    assignedTo: formData.assignedTo || null,
-    priority: formData.priority,
-    originalDeadline: formData.originalDeadline,
-    currentDeadline: formData.currentDeadline || formData.originalDeadline
+    const data = {
+      title: formData.title,
+      description: formData.description,
+      assignedTo: formData.assignedTo || null,
+      priority: formData.priority,
+      originalDeadline: formData.originalDeadline,
+      currentDeadline: formData.currentDeadline || formData.originalDeadline
+    };
+
+    if (!initialData) {
+      data.projectId = formData.projectId;
+    }
+
+    onSubmit(data);
   };
-
-  if (!initialData) {
-    data.projectId = formData.projectId;
-  }
-
-  onSubmit(data);
-};
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5 className="mb-3">
-        {initialData ? "Edit Task" : "Create New Task"}
-      </h5>
+      <h5>{initialData ? "Edit Task" : "Create New Task"}</h5>
 
       <div className="mb-3">
         <label className="form-label">Project</label>
@@ -90,11 +73,10 @@ function TaskForm({
           className="form-select"
           value={formData.projectId}
           onChange={handleChange}
-          required
           disabled={Boolean(initialData)}
+          required
         >
           <option value="">Select Project</option>
-
           {projects.map((project) => (
             <option key={project._id} value={project._id}>
               {project.projectName}
@@ -106,7 +88,6 @@ function TaskForm({
       <div className="mb-3">
         <label className="form-label">Task Title</label>
         <input
-          type="text"
           name="title"
           className="form-control"
           value={formData.title}
@@ -136,14 +117,10 @@ function TaskForm({
             onChange={handleChange}
           >
             <option value="">Unassigned</option>
-
             {members
               .filter((member) => member.userId?.role === "Team Member")
               .map((member) => (
-                <option
-                  key={member.userId._id}
-                  value={member.userId._id}
-                >
+                <option key={member.userId._id} value={member.userId._id}>
                   {member.userId.name}
                 </option>
               ))}
@@ -184,23 +161,15 @@ function TaskForm({
             className="form-control"
             value={formData.currentDeadline}
             onChange={handleChange}
-            min={formData.originalDeadline || undefined}
+            min={formData.originalDeadline}
             required
           />
         </div>
       </div>
 
       <div className="d-flex gap-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={loading}
-        >
-          {loading
-            ? "Saving..."
-            : initialData
-              ? "Save Changes"
-              : "Create Task"}
+        <button className="btn btn-primary" disabled={loading}>
+          {loading ? "Saving..." : initialData ? "Save Changes" : "Create Task"}
         </button>
 
         <button

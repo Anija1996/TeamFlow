@@ -1,24 +1,12 @@
+
 import { Link } from "react-router-dom";
 
-function TaskTable({
-  tasks,
-  role,
-  onEdit,
-  onDelete,
-  onStatusChange
-}) {
-  const formatDate = (date) => {
-    if (!date) return "-";
-
-    return new Date(date).toLocaleDateString("en-IN");
-  };
+function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
+  const formatDate = (date) =>
+    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
   if (!tasks.length) {
-    return (
-      <p className="text-muted">
-        No tasks found.
-      </p>
-    );
+    return <p className="text-muted">No tasks found.</p>;
   }
 
   return (
@@ -46,16 +34,12 @@ function TaskTable({
                 >
                   {task.title}
                 </Link>
-
                 {task.description && (
-                  <p className="text-muted small mb-0">
-                    {task.description}
-                  </p>
+                  <p className="text-muted small mb-0">{task.description}</p>
                 )}
               </td>
 
               <td>{task.projectId?.projectName || "-"}</td>
-
               <td>{task.assignedTo?.name || "Unassigned"}</td>
 
               <td>
@@ -88,9 +72,7 @@ function TaskTable({
                     <option value="Completed">Completed</option>
                   </select>
                 ) : (
-                  <span className="badge bg-secondary">
-                    {task.status}
-                  </span>
+                  <span className="badge bg-secondary">{task.status}</span>
                 )}
               </td>
 
@@ -103,7 +85,6 @@ function TaskTable({
                     >
                       Edit
                     </button>
-
                     <button
                       className="btn btn-sm btn-outline-danger"
                       onClick={() => onDelete(task._id)}

@@ -1,35 +1,24 @@
+
 import { useState } from "react";
 
-function formatDateForInput(date) {
-  if (!date) return "";
-
-  return new Date(date).toISOString().slice(0, 10);
+function formatDate(date) {
+  return date ? new Date(date).toISOString().slice(0, 10) : "";
 }
 
-function ProjectForm({
-  onSubmit,
-  onCancel,
-  loading,
-  initialData,
-  isEditing = false
-}) {
+function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
   const [formData, setFormData] = useState({
     projectName: initialData?.projectName || "",
     description: initialData?.description || "",
-    startDate: formatDateForInput(initialData?.startDate),
-    originalDeadline: formatDateForInput(
-      initialData?.originalDeadline
-    ),
-    currentDeadline: formatDateForInput(
+    startDate: formatDate(initialData?.startDate),
+    originalDeadline: formatDate(initialData?.originalDeadline),
+    currentDeadline: formatDate(
       initialData?.currentDeadline || initialData?.originalDeadline
     )
   });
 
   const handleChange = (event) => {
-    setFormData({
-      ...formData,
-      [event.target.name]: event.target.value
-    });
+    const { name, value } = event.target;
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = (event) => {
@@ -45,14 +34,11 @@ function ProjectForm({
 
   return (
     <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5 className="mb-3">
-        {isEditing ? "Edit Project" : "Create New Project"}
-      </h5>
+      <h5>{isEditing ? "Edit Project" : "Create New Project"}</h5>
 
       <div className="mb-3">
         <label className="form-label">Project Name</label>
         <input
-          type="text"
           name="projectName"
           className="form-control"
           value={formData.projectName}
@@ -93,7 +79,7 @@ function ProjectForm({
             className="form-control"
             value={formData.originalDeadline}
             onChange={handleChange}
-            min={formData.startDate || undefined}
+            min={formData.startDate}
             required
           />
         </div>
@@ -115,16 +101,8 @@ function ProjectForm({
       </div>
 
       <div className="d-flex gap-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={loading}
-        >
-          {loading
-            ? "Saving..."
-            : isEditing
-              ? "Save Changes"
-              : "Create Project"}
+        <button className="btn btn-primary" disabled={loading}>
+          {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Project"}
         </button>
 
         <button

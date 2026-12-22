@@ -1,11 +1,7 @@
 
 function ProjectMembers({ members }) {
   if (!members.length) {
-    return (
-      <p className="text-muted">
-        No team members are assigned to this project yet.
-      </p>
-    );
+    return <p className="text-muted">No team members assigned yet.</p>;
   }
 
   return (

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -7,7 +6,12 @@ import {
   updateProject,
   deleteProject
 } from "../services/projectService";
-import { getProjectMembers } from "../services/memberService";
+import {
+  getProjectMembers,
+  getAvailableProjectMembers,
+  addProjectMember,
+  removeProjectMember
+} from "../services/memberService";
 import ProjectMembers from "../components/Projects/ProjectMembers";
 import ProjectForm from "../components/Projects/ProjectForm";
 
@@ -18,8 +22,10 @@ function ProjectDetailsPage() {
 
   const [project, setProject] = useState(null);
   const [members, setMembers] = useState([]);
+  const [availableMembers, setAvailableMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [teamLoading, setTeamLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,6 +45,11 @@ function ProjectDetailsPage() {
           const memberResult = await getProjectMembers(id, token);
           setMembers(memberResult.data || []);
         }
+
+        if (isManager) {
+          const availableResult = await getAvailableProjectMembers(id, token);
+          setAvailableMembers(availableResult.data || []);
+        }
       } catch (error) {
         setError(error.message);
       } finally {
@@ -47,10 +58,54 @@ function ProjectDetailsPage() {
     };
 
     loadProject();
-  }, [id, token, isTeamMember]);
+  }, [id, token, isTeamMember, isManager]);
 
   const formatDate = (date) =>
     date ? new Date(date).toLocaleDateString("en-IN") : "-";
+
+  const refreshTeam = async () => {
+    const memberResult = await getProjectMembers(id, token);
+    const availableResult = await getAvailableProjectMembers(id, token);
+
+    setMembers(memberResult.data || []);
+    setAvailableMembers(availableResult.data || []);
+  };
+
+  const handleAddMember = async (userId) => {
+    setTeamLoading(true);
+    setError("");
+
+    try {
+      await addProjectMember(id, userId, token);
+      await refreshTeam();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setTeamLoading(false);
+    }
+  };
+
+  const handleRemoveMember = async (userId) => {
+    if (!userId) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this team member?"
+    );
+
+    if (!confirmed) return;
+
+    setTeamLoading(true);
+    setError("");
+
+    try {
+      await removeProjectMember(id, userId, token);
+      await refreshTeam();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setTeamLoading(false);
+    }
+  };
 
   const handleUpdate = async (data) => {
     setSaving(true);
@@ -174,7 +229,15 @@ function ProjectDetailsPage() {
       {!isTeamMember && !editing && (
         <div className="card p-4">
           <h5 className="mb-3">Project Team</h5>
-          <ProjectMembers members={members} />
+
+          <ProjectMembers
+            members={members}
+            availableMembers={availableMembers}
+            isManager={isManager}
+            onAdd={handleAddMember}
+            onRemove={handleRemoveMember}
+            loading={teamLoading}
+          />
         </div>
       )}
     </div>

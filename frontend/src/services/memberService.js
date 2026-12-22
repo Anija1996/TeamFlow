@@ -1,8 +1,13 @@
-
 import { apiRequest } from "./api";
 
 export function getProjectMembers(projectId, token) {
   return apiRequest(`/api/projects/${projectId}/members`, {
+    token
+  });
+}
+
+export function getAvailableProjectMembers(projectId, token) {
+  return apiRequest(`/api/projects/${projectId}/members/available`, {
     token
   });
 }

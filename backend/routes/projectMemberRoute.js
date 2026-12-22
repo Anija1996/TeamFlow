@@ -3,6 +3,7 @@ const express = require("express");
 const {
     addProjectMember,
     getProjectMembers,
+    getAvailableProjectMembers,
     removeProjectMember
 } = require("../controllers/projectMemberController");
 
@@ -17,6 +18,12 @@ router.post(
     "/:projectId/members",
     authorizeRoles("Project Manager"),
     addProjectMember
+);
+
+router.get(
+    "/:projectId/members/available",
+    authorizeRoles("Project Manager"),
+    getAvailableProjectMembers
 );
 
 router.get(

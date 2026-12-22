@@ -1,4 +1,3 @@
-
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const User = require("../models/userModel");
@@ -134,6 +133,42 @@ const getProjectMembers = async (req, res, next) => {
     }
 };
 
+const getAvailableProjectMembers = async (req, res, next) => {
+    try {
+        const { projectId } = req.params;
+
+        const access = await getManagedProject(projectId, req.user._id);
+
+        if (access.error) {
+            return res.status(access.status).json({
+                success: false,
+                message: access.error
+            });
+        }
+
+        const memberships = await ProjectMember.find({
+            projectId,
+            removedAt: null
+        });
+
+        const memberIds = memberships.map((member) => member.userId);
+
+        const users = await User.find({
+            role: "Team Member",
+            isActive: true,
+            _id: { $nin: memberIds }
+        }).select("name email designation");
+
+        res.status(200).json({
+            success: true,
+            message: "Available team members retrieved successfully.",
+            data: users
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const removeProjectMember = async (req, res, next) => {
     try {
         const { projectId, userId } = req.params;
@@ -182,5 +217,6 @@ const removeProjectMember = async (req, res, next) => {
 module.exports = {
     addProjectMember,
     getProjectMembers,
+    getAvailableProjectMembers,
     removeProjectMember
 };

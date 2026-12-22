@@ -1,34 +1,19 @@
 
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 function Sidebar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const links = [
     { label: "Dashboard", path: "/dashboard" },
-    { label: "Projects", path: "/projects" }
+    { label: "Projects", path: "/projects" },
+    { label: "Tasks", path: "/tasks" }
   ];
-
-  if (
-    user?.role === "Admin" ||
-    user?.role === "Project Manager" ||
-    user?.role === "Team Member"
-  ) {
-    links.push({ label: "Tasks", path: "/tasks" });
-  }
 
   if (user?.role === "Admin") {
     links.push({ label: "User Management", path: "/users" });
   }
-
-  links.push({ label: "Profile / Settings", path: "/profile" });
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
 
   return (
     <aside className="teamflow-sidebar">
@@ -49,14 +34,6 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
-
-      <button
-        type="button"
-        className="sidebar-logout"
-        onClick={handleLogout}
-      >
-        Logout
-      </button>
     </aside>
   );
 }

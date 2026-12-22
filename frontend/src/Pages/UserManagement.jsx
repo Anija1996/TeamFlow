@@ -1,88 +1,34 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import useAuth from "../hooks/useAuth";
-import {
-  getUsers,
-  createUser,
-  deactivateUser
-} from "../services/userService";
+import useUserManagement from "../hooks/useUserManagement";
 import UserForm from "../components/team/UserForm";
 import UserTable from "../components/team/UserTable";
 
 function UserManagement() {
   const { token, user } = useAuth();
-
-  const [users, setUsers] = useState([]);
-  const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const {
+    users,
+    filteredUsers,
+    search,
+    setSearch,
+    loading,
+    saving,
+    error,
+    message,
+    handleCreateUser,
+    handleDeactivate
+  } = useUserManagement(token, user?._id);
 
-  const loadUsers = async () => {
-    try {
-      const result = await getUsers(token);
-      setUsers(result.data || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  async function handleSubmit(data) {
+    const created = await handleCreateUser(data);
 
-  useEffect(() => {
-    loadUsers();
-  }, [token]);
-
-  const handleCreateUser = async (data) => {
-    setSaving(true);
-    setError("");
-    setMessage("");
-
-    try {
-      const result = await createUser(data, token);
-
-      setMessage(result.message || "User created successfully.");
+    if (created) {
       setShowForm(false);
-      await loadUsers();
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setSaving(false);
     }
-  };
-
-  const handleDeactivate = async (userId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to deactivate this user?"
-    );
-
-    if (!confirmed) return;
-
-    setError("");
-    setMessage("");
-
-    try {
-      const result = await deactivateUser(userId, token);
-
-      setMessage(result.message || "User deactivated successfully.");
-      await loadUsers();
-    } catch (error) {
-      setError(error.message);
-    }
-  };
-
-  const filteredUsers = users.filter((item) => {
-    const searchText = search.toLowerCase();
-
-    return (
-      item.name?.toLowerCase().includes(searchText) ||
-      item.email?.toLowerCase().includes(searchText) ||
-      item.role?.toLowerCase().includes(searchText) ||
-      item.designation?.toLowerCase().includes(searchText)
-    );
-  });
+  }
 
   if (loading) {
     return <p className="p-3">Loading users...</p>;
@@ -100,31 +46,18 @@ function UserManagement() {
 
         <button
           className="btn btn-primary"
-          onClick={() => {
-            setShowForm(!showForm);
-            setError("");
-            setMessage("");
-          }}
+          onClick={() => setShowForm(!showForm)}
         >
           {showForm ? "Close Form" : "Add User"}
         </button>
       </div>
 
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
-
-      {message && (
-        <div className="alert alert-success">
-          {message}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
+      {message && <div className="alert alert-success">{message}</div>}
 
       {showForm && (
         <UserForm
-          onSubmit={handleCreateUser}
+          onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)}
           loading={saving}
         />

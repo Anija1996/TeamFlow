@@ -1,23 +1,16 @@
 
-import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
-import { getDashboardData } from "../services/dashboardService";
+import useDashboardData from "../hooks/useDashboardData";
 
 function DashboardPage() {
   const { user, token } = useAuth();
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getDashboardData(token)
-      .then((result) => setDashboard(result.data))
-      .catch((error) => setError(error.message))
-      .finally(() => setLoading(false));
-  }, [token]);
+  const { dashboard, loading, error } = useDashboardData(token);
 
   if (loading) return <p className="p-4">Loading dashboard...</p>;
-  if (error) return <div className="alert alert-danger m-3">{error}</div>;
+
+  if (error) {
+    return <div className="alert alert-danger m-3">{error}</div>;
+  }
 
   const cardSets = {
     Admin: [
@@ -45,7 +38,9 @@ function DashboardPage() {
   return (
     <div className="container-fluid p-4">
       <h2>Welcome, {user.name}</h2>
-      <p className="text-muted mb-4">Here's an overview of your workspace.</p>
+      <p className="text-muted mb-4">
+        Here's an overview of your workspace.
+      </p>
 
       <div className="row g-3">
         {cards.map(([title, value]) => (
@@ -64,6 +59,7 @@ function DashboardPage() {
         <div className="card mt-4">
           <div className="card-body">
             <h5>Task Overview</h5>
+
             <div className="row g-3">
               {[
                 ["To Do", dashboard.taskStatus.todo],

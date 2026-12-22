@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -5,7 +6,8 @@ const {
     getAllUsers,
     getUserById,
     deactivateUser,
-    activateUser
+    activateUser,
+    resetUserPassword
 } = require("../controllers/userController");
 
 const protect = require("../middleware/authMiddleware");
@@ -21,5 +23,6 @@ router.get("/", getAllUsers);
 router.get("/:id", getUserById);
 router.patch("/:id/deactivate", deactivateUser);
 router.patch("/:id/activate", activateUser);
+router.patch("/:id/reset-password", resetUserPassword);
 
 module.exports = router;

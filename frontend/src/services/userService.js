@@ -1,3 +1,4 @@
+
 import { apiRequest } from "./api";
 
 export function getUsers(token) {
@@ -31,5 +32,13 @@ export function activateUser(userId, token) {
   return apiRequest(`/api/users/${userId}/activate`, {
     method: "PATCH",
     token
+  });
+}
+
+export function resetUserPassword(userId, password, token) {
+  return apiRequest(`/api/users/${userId}/reset-password`, {
+    method: "PATCH",
+    token,
+    body: JSON.stringify({ password })
   });
 }

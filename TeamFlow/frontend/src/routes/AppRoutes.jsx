@@ -1,21 +1,21 @@
 
 import { Navigate, Route, Routes } from "react-router-dom";
-import LoginPage from "../Pages/LoginPage";
-import ForgotPasswordPage from "../Pages/ForgotPasswordPage";
-import ResetPasswordPage from "../Pages/ResetPasswordPage";
-import DashboardPage from "../Pages/DashboardPage";
-import ProjectsPage from "../Pages/ProjectsPage";
-import ProjectDetailsPage from "../Pages/ProjectDetailsPage";
-import TasksPage from "../Pages/TasksPage";
-import TaskDetailsPage from "../Pages/TaskDetailsPage";
-import UserManagement from "../Pages/UserManagement";
-import ProfilePage from "../Pages/ProfilePage";
-import EditProfilePage from "../Pages/EditProfilePage";
-import ChangePasswordPage from "../Pages/ChangePasswordPage";
-import ActivityHistoryPage from "../Pages/ActivityHistoryPage";
+import LoginPage from "../pages/LoginPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage";
+import DashboardPage from "../pages/DashboardPage";
+import ProjectsPage from "../pages/ProjectsPage";
+import ProjectDetailsPage from "../pages/ProjectDetailsPage";
+import TasksPage from "../pages/TasksPage";
+import TaskDetailsPage from "../pages/TaskDetailsPage";
+import UserManagement from "../pages/UserManagement";
+import ProfilePage from "../pages/ProfilePage";
+import EditProfilePage from "../pages/EditProfilePage";
+import ChangePasswordPage from "../pages/ChangePasswordPage";
+import ActivityHistoryPage from "../pages/ActivityHistoryPage";
+import NotFound from "../pages/NotFound";
 import MainLayout from "../components/Layout/MainLayout";
 import ProtectedRoute from "../components/common/ProtectedRoute";
-import NotFound from "../Pages/NotFound";
 
 function AppRoutes() {
   return (
@@ -40,10 +40,7 @@ function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/edit-profile" element={<EditProfilePage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
-        <Route
-          path="/activity-history"
-          element={<ActivityHistoryPage />}
-        />
+        <Route path="/activity-history" element={<ActivityHistoryPage />} />
 
         <Route
           path="/users"

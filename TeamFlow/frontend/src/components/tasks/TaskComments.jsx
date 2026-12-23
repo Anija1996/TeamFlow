@@ -1,4 +1,6 @@
 
+import { formatDisplayDateTime } from "../../utils/dateUtils";
+
 function TaskComments({
   comments,
   commentText,
@@ -66,7 +68,7 @@ function TaskComments({
               <strong>{comment.userId?.name || "User"}</strong>
 
               <small className="text-muted">
-                {new Date(comment.createdAt).toLocaleString("en-IN")}
+                {formatDisplayDateTime(comment.createdAt)}
               </small>
             </div>
 

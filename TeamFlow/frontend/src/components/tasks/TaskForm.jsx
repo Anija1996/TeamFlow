@@ -1,9 +1,6 @@
 
 import { useEffect, useState } from "react";
-
-function formatDate(date) {
-  return date ? new Date(date).toISOString().slice(0, 10) : "";
-}
+import { formatDateInput } from "../../utils/dateUtils";
 
 function getFormData(task) {
   return {
@@ -12,8 +9,8 @@ function getFormData(task) {
     description: task?.description || "",
     assignedTo: task?.assignedTo?._id || task?.assignedTo || "",
     priority: task?.priority || "Medium",
-    originalDeadline: formatDate(task?.originalDeadline),
-    currentDeadline: formatDate(
+    originalDeadline: formatDateInput(task?.originalDeadline),
+    currentDeadline: formatDateInput(
       task?.currentDeadline || task?.originalDeadline
     )
   };
@@ -89,7 +86,10 @@ function TaskForm({
   };
 
   return (
-      <form onSubmit={handleSubmit} className="dashboard-panel shadow-lg p-4 mb-4">      
+    <form
+      onSubmit={handleSubmit}
+      className="dashboard-panel shadow-lg p-4 mb-4"
+    >
       <h5 className="fw-semibold mb-3">
         {initialData ? "Edit Task" : "Create New Task"}
       </h5>

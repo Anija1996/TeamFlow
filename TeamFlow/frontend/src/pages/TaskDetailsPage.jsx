@@ -12,6 +12,7 @@ import useTaskComments from "../hooks/useTaskComments";
 import TaskComments from "../components/tasks/TaskComments";
 import TaskForm from "../components/tasks/TaskForm";
 import DetailsPanel from "../components/common/DetailsPanel";
+import { formatDisplayDate } from "../utils/dateUtils";
 
 function TaskDetailsPage() {
   const { id } = useParams();
@@ -46,9 +47,6 @@ function TaskDetailsPage() {
   }, [loadTask]);
 
   const commentData = useTaskComments(task?._id, token, user);
-
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
   const handleEdit = async () => {
     setError("");
@@ -104,8 +102,8 @@ function TaskDetailsPage() {
     ["Project", task.projectId?.projectName || "-"],
     ["Assigned To", task.assignedTo?.name || "Unassigned"],
     ["Priority", task.priority || "-"],
-    ["Original Deadline", formatDate(task.originalDeadline)],
-    ["Current Deadline", formatDate(task.currentDeadline)]
+    ["Original Deadline", formatDisplayDate(task.originalDeadline)],
+    ["Current Deadline", formatDisplayDate(task.currentDeadline)]
   ];
 
   return (

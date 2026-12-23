@@ -5,6 +5,7 @@ import { getMyActivities } from "../services/activityLogService";
 import { getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
 import SearchBar from "../components/common/SearchBar";
+import { formatDisplayDateTime } from "../utils/dateUtils";
 
 function ActivityHistoryPage() {
   const { token, user } = useAuth();
@@ -48,10 +49,6 @@ function ActivityHistoryPage() {
   useEffect(() => {
     loadActivities();
   }, [loadActivities]);
-
-  function formatDate(date) {
-    return new Date(date).toLocaleString("en-IN");
-  }
 
   const searchText = search.trim().toLowerCase();
 
@@ -128,7 +125,7 @@ function ActivityHistoryPage() {
                 </strong>
 
                 <small className="text-muted">
-                  {formatDate(activity.createdAt)}
+                  {formatDisplayDateTime(activity.createdAt)}
                 </small>
               </div>
 

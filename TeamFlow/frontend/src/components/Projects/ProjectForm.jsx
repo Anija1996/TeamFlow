@@ -1,9 +1,6 @@
 
 import { useState } from "react";
-
-function formatDate(date) {
-  return date ? new Date(date).toISOString().slice(0, 10) : "";
-}
+import { formatDateInput } from "../../utils/dateUtils";
 
 function getTodayDate() {
   const today = new Date();
@@ -21,9 +18,9 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
   const [formData, setFormData] = useState({
     projectName: initialData?.projectName || "",
     description: initialData?.description || "",
-    startDate: formatDate(initialData?.startDate),
-    originalDeadline: formatDate(initialData?.originalDeadline),
-    currentDeadline: formatDate(
+    startDate: formatDateInput(initialData?.startDate),
+    originalDeadline: formatDateInput(initialData?.originalDeadline),
+    currentDeadline: formatDateInput(
       initialData?.currentDeadline || initialData?.originalDeadline
     )
   });

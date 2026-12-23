@@ -81,14 +81,13 @@ function EditProfilePage() {
       <div className="row justify-content-center">
         <div className="col-12 col-sm-10 col-md-8 col-lg-7 col-xl-6">
           <div className="dashboard-panel shadow-lg p-4">
-
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
               <div className="mb-4">
-        <h3 className="fw-bold mb-1">Edit Profile</h3>
-        <p className="text-muted mb-0">
-          Update Your Contact Information
-        </p>
-      </div>
+                <h3 className="fw-bold mb-1">Edit Profile</h3>
+                <p className="text-muted mb-0">
+                  Update Your Contact Information
+                </p>
+              </div>
 
               <button
                 type="button"
@@ -206,7 +205,6 @@ function EditProfilePage() {
                 </button>
               </div>
             </form>
-
           </div>
         </div>
       </div>

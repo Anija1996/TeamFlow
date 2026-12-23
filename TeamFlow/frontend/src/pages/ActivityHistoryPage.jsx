@@ -4,6 +4,7 @@ import useAuth from "../hooks/useAuth";
 import { getMyActivities } from "../services/activityLogService";
 import { getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
+import SearchBar from "../components/common/SearchBar";
 
 function ActivityHistoryPage() {
   const { token, user } = useAuth();
@@ -94,12 +95,12 @@ function ActivityHistoryPage() {
 
       <div className="row mb-4">
         <div className="col-12 col-md-6 col-lg-4">
-          <input
-            type="text"
-            className="form-control"
+          <SearchBar
+            id="activitySearch"
+            label="Search Activities"
             placeholder={searchPlaceholder}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
           />
         </div>
       </div>

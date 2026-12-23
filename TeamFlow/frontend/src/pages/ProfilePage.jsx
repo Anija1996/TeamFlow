@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -48,12 +49,13 @@ function ProfilePage() {
             ) : (
               <>
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-<div className="mb-4">
-        <h3 className="fw-bold mb-1">My Profile</h3>
-        <p className="text-muted mb-0">
-          View Your Profile Information.
-        </p>
-      </div>
+                  <div className="mb-4">
+                    <h3 className="fw-bold mb-1">My Profile</h3>
+                    <p className="text-muted mb-0">
+                      View Your Profile Information.
+                    </p>
+                  </div>
+
                   <div className="d-flex gap-2">
                     <button
                       type="button"

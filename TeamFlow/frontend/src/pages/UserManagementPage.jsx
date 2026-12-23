@@ -4,6 +4,7 @@ import useAuth from "../hooks/useAuth";
 import useUserManagement from "../hooks/useUserManagement";
 import UserForm from "../components/team/UserForm";
 import UserTable from "../components/team/UserTable";
+import SearchBar from "../components/common/SearchBar";
 
 function UserManagementPage() {
   const { token, user } = useAuth();
@@ -101,33 +102,13 @@ function UserManagementPage() {
         )}
 
         <div className="mb-4">
-          <label
-            htmlFor="userSearch"
-            className="form-label fw-semibold"
-          >
-            Search Users
-          </label>
-
-          <div className="input-group">
-            <input
-              id="userSearch"
-              type="search"
-              className="form-control"
-              placeholder="Search users..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-
-            {search && (
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={() => setSearch("")}
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          <SearchBar
+            id="userSearch"
+            label="Search Users"
+            placeholder="Search users..."
+            value={search}
+            onChange={setSearch}
+          />
         </div>
 
         <div className="d-flex justify-content-between align-items-center mb-3">

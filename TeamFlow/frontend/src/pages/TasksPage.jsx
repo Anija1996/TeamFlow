@@ -12,7 +12,7 @@ import { getProjectMembers } from "../services/memberService";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
 import KanbanBoard from "../components/tasks/KanbanBoard";
-import DeleteConfirmationModal from "../components/common/DeleteConfirmationModal";
+import ConfirmationModal from "../components/common/ConfirmationModal";
 
 function TasksPage() {
   const { token, user } = useAuth();
@@ -177,7 +177,6 @@ function TasksPage() {
   return (
     <div className="container-fluid py-4 px-3">
       <div className="dashboard-panel shadow-lg p-4">
-
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div className="mb-4">
             <h3 className="fw-bold mb-1">Tasks</h3>
@@ -234,10 +233,9 @@ function TasksPage() {
           updatingTaskId={updatingTaskId}
           onDelete={handleDelete}
         />
-
       </div>
 
-      <DeleteConfirmationModal
+      <ConfirmationModal
         show={Boolean(taskToDelete)}
         title="Delete Task?"
         message="Are you sure you want to delete this task? This action cannot be undone."
@@ -245,6 +243,7 @@ function TasksPage() {
         onConfirm={confirmDelete}
         loading={deleting}
         confirmText="Delete Task"
+        loadingText="Deleting..."
       />
     </div>
   );

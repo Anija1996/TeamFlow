@@ -8,7 +8,8 @@ import {
 } from "../services/projectService";
 import ProjectCard from "../components/Projects/ProjectCard";
 import ProjectForm from "../components/Projects/ProjectForm";
-import DeleteConfirmationModal from "../components/common/DeleteConfirmationModal";
+import ConfirmationModal from "../components/common/ConfirmationModal";
+import SearchBar from "../components/common/SearchBar";
 
 function ProjectsPage() {
   const { token, user } = useAuth();
@@ -83,11 +84,11 @@ function ProjectsPage() {
       <div className="dashboard-panel shadow-lg p-4">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div className="mb-4">
-        <h3 className="fw-bold mb-1">Projects</h3>
-        <p className="text-muted mb-0">
-          View and Manage Your Projects.
-        </p>
-      </div>
+            <h3 className="fw-bold mb-1">Projects</h3>
+            <p className="text-muted mb-0">
+              View and Manage Your Projects.
+            </p>
+          </div>
 
           {isManager && (
             <button
@@ -118,33 +119,13 @@ function ProjectsPage() {
         )}
 
         <div className="mb-4">
-          <label
-            htmlFor="projectSearch"
-            className="form-label fw-semibold"
-          >
-            Search Projects
-          </label>
-
-          <div className="input-group">
-            <input
-              id="projectSearch"
-              type="search"
-              className="form-control"
-              placeholder="Search projects..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-
-            {search && (
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={() => setSearch("")}
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          <SearchBar
+            id="projectSearch"
+            label="Search Projects"
+            placeholder="Search projects..."
+            value={search}
+            onChange={setSearch}
+          />
         </div>
 
         <div className="d-flex justify-content-between align-items-center mb-3">
@@ -152,7 +133,8 @@ function ProjectsPage() {
 
           {!loading && (
             <span className="text-muted small">
-              {projects.length} {projects.length === 1 ? "Project" : "Projects"}
+              {projects.length}{" "}
+              {projects.length === 1 ? "Project" : "Projects"}
             </span>
           )}
         </div>
@@ -165,6 +147,7 @@ function ProjectsPage() {
             >
               <span className="visually-hidden">Loading...</span>
             </div>
+
             <p className="dashboard-muted mt-2 mb-0">
               Loading projects...
             </p>
@@ -201,7 +184,7 @@ function ProjectsPage() {
         )}
       </div>
 
-      <DeleteConfirmationModal
+      <ConfirmationModal
         show={Boolean(projectToDelete)}
         title="Delete Project?"
         message={
@@ -215,6 +198,7 @@ function ProjectsPage() {
         onConfirm={confirmDelete}
         loading={deleting}
         confirmText="Delete Project"
+        loadingText="Deleting..."
       />
     </div>
   );

@@ -1,147 +1,102 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getMyActivities } from "../services/activityLogService";
-import { getProjects } from "../services/projectService";
-import { getTasks } from "../services/taskService";
-import SearchBar from "../components/common/SearchBar";
 import { formatDisplayDateTime } from "../utils/dateUtils";
 
 function ActivityHistoryPage() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
 
   const [activities, setActivities] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [tasks, setTasks] = useState([]);
-  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadActivities = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const [activityResult, projectResult, taskResult] =
-        await Promise.all([
-          getMyActivities(token),
-          getProjects(token),
-          getTasks(token)
-        ]);
-
-      const allActivities = (activityResult.data || []).map((activity) => ({
-        ...activity,
-        projectName:
-          activity.projectId?.projectName || "Deleted project",
-        taskTitle: activity.taskId?.title || ""
-      }));
-
-      setActivities(allActivities);
-      setProjects(projectResult.data || []);
-      setTasks(taskResult.data || []);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
-
   useEffect(() => {
+    const loadActivities = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await getMyActivities(token);
+        setActivities(result.data || []);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadActivities();
-  }, [loadActivities]);
-
-  const searchText = search.trim().toLowerCase();
-
-  const filteredActivities = activities.filter((activity) => {
-    if (!searchText) {
-      return true;
-    }
-
-    const taskTitle = activity.taskTitle.toLowerCase();
-    const projectName = activity.projectName.toLowerCase();
-
-    if (user?.role === "Team Member") {
-      return taskTitle.includes(searchText);
-    }
-
-    return (
-      projectName.includes(searchText) ||
-      taskTitle.includes(searchText)
-    );
-  });
-
-  const searchPlaceholder =
-    user?.role === "Team Member"
-      ? "Search tasks..."
-      : "Search projects or tasks...";
+  }, [token]);
 
   return (
     <div className="container-fluid py-4 px-3">
       <div className="mb-4">
-        <h3 className="fw-bold mb-1">Activity History</h3>
-        <p className="text-muted mb-0">
-          View project and task activities.
+        <h3 className="fw-bold text-white mb-1">
+          Activity History
+        </h3>
+
+        <p className="text-secondary mb-0">
+          View important project and task activities.
         </p>
       </div>
 
       {error && (
-        <div className="alert alert-danger">
+        <div className="alert alert-danger" role="alert">
           {error}
         </div>
       )}
 
-      <div className="row mb-4">
-        <div className="col-12 col-md-6 col-lg-4">
-          <SearchBar
-            id="activitySearch"
-            label="Search Activities"
-            placeholder={searchPlaceholder}
-            value={search}
-            onChange={setSearch}
-          />
-        </div>
-      </div>
-
       {loading ? (
-        <div className="dashboard-panel shadow-lg p-4 text-center">
-          <p className="text-muted mb-0">
+        <div className="card bg-dark text-light border-secondary shadow-lg p-4 text-center">
+          <p className="text-secondary mb-0">
             Loading activity history...
           </p>
         </div>
-      ) : filteredActivities.length > 0 ? (
-        <div className="dashboard-panel shadow-lg p-4">
-          <h5 className="fw-semibold mb-3">
-            Recent Activities
-          </h5>
+      ) : activities.length > 0 ? (
+        <div className="card bg-dark text-light border-secondary shadow-lg p-4">
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 className="fw-semibold mb-0">
+              Recent Activities
+            </h5>
 
-          {filteredActivities.map((activity) => (
+            <small className="text-secondary">
+              {activities.length} activities
+            </small>
+          </div>
+
+          {activities.map((activity) => (
             <div
               key={activity._id}
-              className="border-bottom py-3"
+              className="border-bottom border-secondary py-3"
             >
               <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                <strong className="text-capitalize">
+                <span className="badge bg-secondary text-uppercase">
                   {activity.activityType.replaceAll("_", " ")}
-                </strong>
+                </span>
 
-                <small className="text-muted">
+                <small className="text-secondary">
                   {formatDisplayDateTime(activity.createdAt)}
                 </small>
               </div>
 
-              <p className="mb-2 mt-2">
+              <p className="mb-2 mt-3">
                 {activity.description}
               </p>
 
-              <div className="d-flex justify-content-between flex-wrap gap-2">
-                <small className="text-muted">
-                  <strong>Project:</strong> {activity.projectName}
+              <div className="d-flex flex-wrap gap-3">
+                <small className="text-secondary">
+                  <strong>Project:</strong>{" "}
+                  {activity.projectId?.projectName || "Deleted project"}
                 </small>
 
-                <small className="text-muted">
-                  <strong>Task:</strong> {activity.taskTitle || "—"}
-                </small>
+                {activity.taskId?.title && (
+                  <small className="text-secondary">
+                    <strong>Task:</strong>{" "}
+                    {activity.taskId.title}
+                  </small>
+                )}
 
-                <small className="text-muted">
+                <small className="text-secondary">
                   <strong>By:</strong>{" "}
                   {activity.performedBy?.name || "Unknown"}
                 </small>
@@ -150,15 +105,13 @@ function ActivityHistoryPage() {
           ))}
         </div>
       ) : (
-        <div className="dashboard-panel shadow-lg p-4 text-center">
+        <div className="card bg-dark text-light border-secondary shadow-lg p-4 text-center">
           <h5 className="fw-semibold mb-2">
             No Activity Found
           </h5>
 
-          <p className="text-muted mb-0">
-            {searchText
-              ? "No activities found matching your search."
-              : "No activity history available."}
+          <p className="text-secondary mb-0">
+            No activity history is available.
           </p>
         </div>
       )}

@@ -3,10 +3,27 @@ const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 
+const ACTIVITY_TYPES = [
+    "PROJECT_CREATED",
+    "PROJECT_DELETED",
+    "TASK_CREATED",
+    "TASK_ASSIGNED",
+    "TASK_REASSIGNED",
+    "TASK_UNASSIGNED",
+    "TASK_STATUS_CHANGED",
+    "TASK_DEADLINE_CHANGED",
+    "PROJECT_DEADLINE_CHANGED"
+];
+
 const getMyActivities = async (req, res, next) => {
     try {
         const user = req.user;
-        const filter = {};
+
+        const filter = {
+            activityType: {
+                $in: ACTIVITY_TYPES
+            }
+        };
 
         if (user.role === "Project Manager") {
             const activeProjectIds = await Project.find({
@@ -27,7 +44,9 @@ const getMyActivities = async (req, res, next) => {
                 ).values()
             ];
 
-            filter.projectId = { $in: projectIds };
+            filter.projectId = {
+                $in: projectIds
+            };
         } else if (user.role === "Team Member") {
             const projectIds = await ProjectMember.find({
                 userId: user._id,
@@ -35,11 +54,15 @@ const getMyActivities = async (req, res, next) => {
             }).distinct("projectId");
 
             const assignedTaskIds = await Task.find({
-                projectId: { $in: projectIds },
+                projectId: {
+                    $in: projectIds
+                },
                 assignedTo: user._id
             }).distinct("_id");
 
-            filter.taskId = { $in: assignedTaskIds };
+            filter.taskId = {
+                $in: assignedTaskIds
+            };
         } else if (user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -69,7 +92,13 @@ const getProjectActivities = async (req, res, next) => {
         const user = req.user;
 
         const project = await Project.findById(projectId);
-        const filter = { projectId };
+
+        const filter = {
+            projectId,
+            activityType: {
+                $in: ACTIVITY_TYPES
+            }
+        };
 
         if (user.role === "Project Manager") {
             if (project) {
@@ -129,7 +158,9 @@ const getProjectActivities = async (req, res, next) => {
                 });
             }
 
-            filter.taskId = { $in: assignedTasks };
+            filter.taskId = {
+                $in: assignedTasks
+            };
         } else if (user.role !== "Admin") {
             return res.status(403).json({
                 success: false,
@@ -140,6 +171,7 @@ const getProjectActivities = async (req, res, next) => {
         const activities = await ActivityLog.find(filter)
             .populate("performedBy", "name email role")
             .populate("taskId", "title")
+            .populate("projectId", "projectName")
             .sort({ createdAt: -1 });
 
         res.status(200).json({

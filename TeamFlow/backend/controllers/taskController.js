@@ -110,6 +110,18 @@ const createTask = async (req, res, next) => {
             description: `Task "${task.title}" was created.`
         });
 
+        if (assignedTo) {
+            await ActivityLog.create({
+                projectId,
+                taskId: task._id,
+                performedBy: req.user._id,
+                activityType: "TASK_ASSIGNED",
+                description: `Task "${task.title}" was assigned.`,
+                oldValue: null,
+                newValue: assignedTo
+            });
+        }
+
         res.status(201).json({
             success: true,
             message: "Task created successfully.",
@@ -341,9 +353,6 @@ const updateTask = async (req, res, next) => {
             });
         }
 
-        const oldTitle = task.title;
-        const oldDescription = task.description;
-        const oldPriority = task.priority;
         const oldStatus = task.status;
         const oldAssignee = task.assignedTo
             ? task.assignedTo.toString()
@@ -430,20 +439,6 @@ const updateTask = async (req, res, next) => {
             : null;
 
         await task.save();
-
-        if (
-            oldTitle !== task.title ||
-            oldDescription !== task.description ||
-            oldPriority !== task.priority
-        ) {
-            await ActivityLog.create({
-                projectId: task.projectId,
-                taskId: task._id,
-                performedBy: req.user._id,
-                activityType: "TASK_UPDATED",
-                description: `Task "${task.title}" details were updated.`
-            });
-        }
 
         if (oldStatus !== task.status) {
             await ActivityLog.create({
@@ -535,19 +530,11 @@ const deleteTask = async (req, res, next) => {
             taskId: task._id
         });
 
-        await ActivityLog.create({
-            projectId: task.projectId,
-            taskId: task._id,
-            performedBy: req.user._id,
-            activityType: "TASK_DELETED",
-            description: `Task "${task.title}" was deleted.`
-        });
-
         await task.deleteOne();
 
         res.status(200).json({
             success: true,
-            message: "Task and its comments deleted successfully. Activity history has been preserved."
+            message: "Task and its comments deleted successfully."
         });
     } catch (error) {
         next(error);

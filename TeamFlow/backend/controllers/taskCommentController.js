@@ -2,7 +2,6 @@ const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const TaskComment = require("../models/taskCommentModel");
-const ActivityLog = require("../models/activityLogModel");
 
 const checkTaskAccess = async (task, user) => {
     const project = await Project.findById(task.projectId);
@@ -89,14 +88,6 @@ const addComment = async (req, res, next) => {
             comment: comment.trim()
         });
 
-        await ActivityLog.create({
-            projectId: task.projectId,
-            taskId: task._id,
-            performedBy: req.user._id,
-            activityType: "COMMENT_ADDED",
-            description: `A comment was added to task "${task.title}".`
-        });
-
         const populatedComment = await TaskComment.findById(newComment._id)
             .populate("userId", "name email role");
 
@@ -180,20 +171,8 @@ const updateComment = async (req, res, next) => {
             });
         }
 
-        const oldComment = existingComment.comment;
-
         existingComment.comment = comment.trim();
         await existingComment.save();
-
-        await ActivityLog.create({
-            projectId: access.task.projectId,
-            taskId: access.task._id,
-            performedBy: req.user._id,
-            activityType: "COMMENT_UPDATED",
-            description: `A comment was edited on task "${access.task.title}".`,
-            oldValue: oldComment,
-            newValue: existingComment.comment
-        });
 
         const updatedComment = await TaskComment.findById(existingComment._id)
             .populate("userId", "name email role");
@@ -241,15 +220,6 @@ const deleteComment = async (req, res, next) => {
                 message: access.error
             });
         }
-
-        await ActivityLog.create({
-            projectId: access.task.projectId,
-            taskId: access.task._id,
-            performedBy: req.user._id,
-            activityType: "COMMENT_DELETED",
-            description: `A comment was deleted from task "${access.task.title}".`,
-            oldValue: existingComment.comment
-        });
 
         await existingComment.deleteOne();
 

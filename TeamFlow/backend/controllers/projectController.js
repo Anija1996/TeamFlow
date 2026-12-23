@@ -281,8 +281,6 @@ const updateProject = async (req, res, next) => {
         const oldStatus = project.status;
         const oldDeadline = project.currentDeadline;
         const oldOriginalDeadline = project.originalDeadline;
-        const oldName = project.projectName;
-        const oldDescription = project.description;
 
         Object.assign(project, updates);
 
@@ -293,18 +291,6 @@ const updateProject = async (req, res, next) => {
         }
 
         await project.save();
-
-        if (
-            oldName !== project.projectName ||
-            oldDescription !== project.description
-        ) {
-            await ActivityLog.create({
-                projectId: project._id,
-                performedBy: req.user._id,
-                activityType: "PROJECT_UPDATED",
-                description: `Project "${project.projectName}" details were updated.`
-            });
-        }
 
         if (
             oldDeadline.getTime() !== project.currentDeadline.getTime() ||
@@ -323,17 +309,6 @@ const updateProject = async (req, res, next) => {
                     originalDeadline: project.originalDeadline,
                     currentDeadline: project.currentDeadline
                 }
-            });
-        }
-
-        if (updates.status && updates.status !== oldStatus) {
-            await ActivityLog.create({
-                projectId: project._id,
-                performedBy: req.user._id,
-                activityType: "PROJECT_STATUS_CHANGED",
-                description: `Project status changed from ${oldStatus} to ${project.status}.`,
-                oldValue: oldStatus,
-                newValue: project.status
             });
         }
 

@@ -33,6 +33,16 @@ const createUser = async (req, res, next) => {
             });
         }
 
+        if (
+            typeof designation !== "string" ||
+            !designation.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Designation is required."
+            });
+        }
+
         if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
@@ -110,9 +120,7 @@ const createUser = async (req, res, next) => {
             password: hashedPassword,
             phone: normalizedPhone,
             role,
-            designation: typeof designation === "string"
-                ? designation.trim()
-                : ""
+            designation: designation.trim()
         });
 
         res.status(201).json({

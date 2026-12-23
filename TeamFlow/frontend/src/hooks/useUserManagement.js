@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getUsers,
@@ -20,7 +21,12 @@ export default function useUserManagement(token, currentUserId) {
 
     try {
       const result = await getUsers(token);
-      setUsers(result.data || []);
+
+      setUsers(
+        (result.data || []).filter(
+          (item) => item.role !== "Admin"
+        )
+      );
     } catch (error) {
       setError(error.message);
     } finally {
@@ -40,7 +46,9 @@ export default function useUserManagement(token, currentUserId) {
     try {
       const result = await createUser(data, token);
       setMessage(result.message || "User created successfully.");
+
       await loadUsers();
+
       return true;
     } catch (error) {
       setError(error.message);
@@ -51,16 +59,16 @@ export default function useUserManagement(token, currentUserId) {
   }
 
   async function handleDeactivate(userId) {
-    if (!window.confirm("Are you sure you want to deactivate this user?")) {
-      return;
-    }
-
     setError("");
     setMessage("");
 
     try {
       const result = await deactivateUser(userId, token);
-      setMessage(result.message || "User deactivated successfully.");
+
+      setMessage(
+        result.message || "User deactivated successfully."
+      );
+
       await loadUsers();
     } catch (error) {
       setError(error.message);
@@ -68,16 +76,16 @@ export default function useUserManagement(token, currentUserId) {
   }
 
   async function handleActivate(userId) {
-    if (!window.confirm("Are you sure you want to activate this user?")) {
-      return;
-    }
-
     setError("");
     setMessage("");
 
     try {
       const result = await activateUser(userId, token);
-      setMessage(result.message || "User activated successfully.");
+
+      setMessage(
+        result.message || "User activated successfully."
+      );
+
       await loadUsers();
     } catch (error) {
       setError(error.message);

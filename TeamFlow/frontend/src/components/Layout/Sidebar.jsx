@@ -6,7 +6,7 @@ function Sidebar() {
 
   const links = [
     { label: "Dashboard", path: "/dashboard", icon: "▦" },
-    { label: "Projects", path: "/projects", icon: "□" },
+    { label: "Projects", path: "/projects", icon: "▣" },
     { label: "Tasks", path: "/tasks", icon: "✓" },
     { label: "Activity History", path: "/activity-history", icon: "◷" }
   ];

@@ -1,17 +1,21 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ConfirmationModal from "../components/common/ConfirmationModal";
 import useAuth from "../hooks/useAuth";
+
 import {
   getProjectById,
   updateProject
 } from "../services/projectService";
+
 import {
   getProjectMembers,
   getAvailableProjectMembers,
   addProjectMember,
   removeProjectMember
 } from "../services/memberService";
+
 import ProjectMembers from "../components/Projects/ProjectMembers";
 import ProjectForm from "../components/Projects/ProjectForm";
 
@@ -27,6 +31,9 @@ function ProjectDetailsPage() {
   const [teamLoading, setTeamLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
+
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [showRemoveModal, setShowRemoveModal] = useState(false);
 
   const isTeamMember = user?.role === "Team Member";
   const isManager = user?.role === "Project Manager";
@@ -84,27 +91,42 @@ function ProjectDetailsPage() {
     }
   }, [id, token, refreshTeam]);
 
-  const handleRemoveMember = useCallback(async (userId) => {
+  const handleRemoveMember = (userId) => {
     if (!userId) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to remove this team member?"
+    const member = members.find(
+      (item) => item.userId?._id === userId
     );
 
-    if (!confirmed) return;
+    if (!member) return;
+
+    setSelectedMember(member);
+    setShowRemoveModal(true);
+  };
+
+  const confirmRemoveMember = async () => {
+    if (!selectedMember) return;
 
     setTeamLoading(true);
     setError("");
 
     try {
-      await removeProjectMember(id, userId, token);
+      await removeProjectMember(
+        id,
+        selectedMember.userId._id,
+        token
+      );
+
       await refreshTeam();
+
+      setShowRemoveModal(false);
+      setSelectedMember(null);
     } catch (error) {
       setError(error.message);
     } finally {
       setTeamLoading(false);
     }
-  }, [id, token, refreshTeam]);
+  };
 
   const handleUpdate = async (data) => {
     setSaving(true);
@@ -130,6 +152,7 @@ function ProjectDetailsPage() {
         <div className="alert alert-danger">
           {error || "Project not found."}
         </div>
+
         <Link to="/projects" className="btn btn-secondary">
           Back to Projects
         </Link>
@@ -223,6 +246,18 @@ function ProjectDetailsPage() {
           />
         </div>
       )}
+
+      <ConfirmationModal
+        show={showRemoveModal}
+        title="Remove Team Member"
+        message={`Are you sure you want to remove ${selectedMember?.userId?.name} from this project?`}
+        onConfirm={confirmRemoveMember}
+        onCancel={() => {
+          setShowRemoveModal(false);
+          setSelectedMember(null);
+        }}
+        loading={teamLoading}
+      />
     </div>
   );
 }

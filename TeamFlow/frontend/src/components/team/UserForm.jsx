@@ -61,10 +61,15 @@ function UserForm({ onSubmit, onCancel, loading }) {
       return;
     }
 
-    if (formData.phone && formData.phone.length !== 10) {
-      setError("Phone number must contain exactly 10 digits.");
-      return;
-    }
+    if (!/^\d{10}$/.test(formData.phone)) {
+  setError("Please enter a valid 10-digit phone number.");
+  return;
+}
+
+if (!formData.designation.trim()) {
+  setError("Please enter the user's designation.");
+  return;
+}
 
     const { confirmPassword, ...userData } = formData;
 
@@ -77,125 +82,152 @@ function UserForm({ onSubmit, onCancel, loading }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5 className="mb-3">Create New User</h5>
+    <div className="dashboard-panel shadow-lg p-4 mb-4">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+          <h5 className="fw-semibold mb-1">Create New User</h5>
+          <p className="text-muted small mb-0">
+            Enter the details to create a company account.
+          </p>
+        </div>
+      </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
 
-      <div className="row">
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Full Name</label>
-          <input
-            type="text"
-            name="name"
-            className="form-control"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+      <form onSubmit={handleSubmit}>
+        <div className="row g-3">
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Full Name
+            </label>
+            <input
+              type="text"
+              name="name"
+              className="form-control"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Email
+            </label>
+            <input
+              type="email"
+              name="email"
+              className="form-control"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Initial Password
+            </label>
+            <input
+              type="password"
+              name="password"
+              className="form-control"
+              value={formData.password}
+              onChange={handleChange}
+              autoComplete="new-password"
+              required
+            />
+            <small className="text-muted">
+              At least 8 characters, including uppercase, lowercase, number and special character.
+            </small>
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              name="confirmPassword"
+              className="form-control"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              name="phone"
+              className="form-control"
+              value={formData.phone}
+              onChange={handleChange}
+              maxLength={10}
+              inputMode="numeric"
+              placeholder="10-digit phone number"
+            />
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Role
+            </label>
+            <select
+              name="role"
+              className="form-select"
+              value={formData.role}
+              onChange={handleChange}
+            >
+              <option value="Team Member">Team Member</option>
+              <option value="Project Manager">Project Manager</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+
+          <div className="col-12 col-md-6">
+            <label className="form-label fw-semibold">
+              Designation
+            </label>
+            <input
+              type="text"
+              name="designation"
+              className="form-control"
+              value={formData.designation}
+              onChange={handleChange}
+              placeholder="e.g. Frontend Developer"
+            />
+          </div>
         </div>
 
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Email</label>
-          <input
-            type="email"
-            name="email"
-            className="form-control"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Initial Password</label>
-          <input
-            type="password"
-            name="password"
-            className="form-control"
-            value={formData.password}
-            onChange={handleChange}
-            autoComplete="new-password"
-            required
-          />
-          <small className="text-muted">
-            At least 8 characters, including uppercase, lowercase, number and special character.
-          </small>
-        </div>
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Confirm Password</label>
-          <input
-            type="password"
-            name="confirmPassword"
-            className="form-control"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            autoComplete="new-password"
-            required
-          />
-        </div>
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Phone Number</label>
-          <input
-            type="tel"
-            name="phone"
-            className="form-control"
-            value={formData.phone}
-            onChange={handleChange}
-            maxLength={10}
-            inputMode="numeric"
-            placeholder="10-digit phone number"
-          />
-        </div>
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Role</label>
-          <select
-            name="role"
-            className="form-select"
-            value={formData.role}
-            onChange={handleChange}
+        <div className="d-flex flex-wrap gap-2 mt-4">
+          <button
+            type="submit"
+            className="btn btn-primary px-4"
+            disabled={loading}
           >
-            <option value="Team Member">Team Member</option>
-            <option value="Project Manager">Project Manager</option>
-            <option value="Admin">Admin</option>
-          </select>
+            {loading ? "Creating..." : "Create User"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-outline-secondary px-4"
+            onClick={onCancel}
+            disabled={loading}
+          >
+            Cancel
+          </button>
         </div>
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Designation</label>
-          <input
-            type="text"
-            name="designation"
-            className="form-control"
-            value={formData.designation}
-            onChange={handleChange}
-            placeholder="e.g. Frontend Developer"
-          />
-        </div>
-      </div>
-
-      <div className="d-flex gap-2">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={loading}
-        >
-          {loading ? "Creating..." : "Create User"}
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={onCancel}
-          disabled={loading}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
 

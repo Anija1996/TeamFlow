@@ -11,7 +11,7 @@ import ProjectDetailsPage from "../pages/ProjectDetailsPage";
 import TasksPage from "../pages/TasksPage";
 import TaskDetailsPage from "../pages/TaskDetailsPage";
 
-import UserManagement from "../pages/UserManagement";
+import UserManagementPage from "../pages/UserManagementPage";
 import ProfilePage from "../pages/ProfilePage";
 import EditProfilePage from "../pages/EditProfilePage";
 import ChangePasswordPage from "../pages/ChangePasswordPage";
@@ -52,10 +52,10 @@ function AppRoutes() {
 
         {/* Admin Only Route */}
         <Route
-          path="/users"
+          path="/users" 
           element={
             <ProtectedRoute allowedRoles={["Admin"]}>
-              <UserManagement />
+              <UserManagementPage />
             </ProtectedRoute>
           }
         />

@@ -4,7 +4,7 @@ import useAuth from "../hooks/useAuth";
 import { getMyActivities } from "../services/activityLogService";
 
 function ActivityHistoryPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const [activities, setActivities] = useState([]);
   const [search, setSearch] = useState("");
@@ -21,7 +21,8 @@ function ActivityHistoryPage() {
       const allActivities = (result.data || []).map((activity) => ({
         ...activity,
         projectName:
-          activity.projectId?.projectName || "Deleted project"
+          activity.projectId?.projectName || "Deleted project",
+        taskTitle: activity.taskId?.title || ""
       }));
 
       setActivities(allActivities);
@@ -40,9 +41,27 @@ function ActivityHistoryPage() {
     return new Date(date).toLocaleString("en-IN");
   }
 
-  const filteredActivities = activities.filter((activity) =>
-    activity.projectName.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const searchText = search.trim().toLowerCase();
+
+  const filteredActivities = activities.filter((activity) => {
+    if (!searchText) {
+      return true;
+    }
+
+    if (user?.role === "Team Member") {
+      return activity.taskTitle.toLowerCase().includes(searchText);
+    }
+
+    return (
+      activity.projectName.toLowerCase().includes(searchText) ||
+      activity.taskTitle.toLowerCase().includes(searchText)
+    );
+  });
+
+  const searchPlaceholder =
+    user?.role === "Team Member"
+      ? "Search tasks..."
+      : "Search projects or tasks...";
 
   return (
     <div className="container-fluid py-4 px-3">
@@ -60,16 +79,17 @@ function ActivityHistoryPage() {
       )}
 
       <div className="row mb-4">
-  <div className="col-12 col-md-6 col-lg-4">
-    <input
-      type="text"
-      className="form-control"
-      placeholder="Search projects..."
-      value={search}
-      onChange={(e) => setSearch(e.target.value)}
-    />
-  </div>
-</div>
+        <div className="col-12 col-md-6 col-lg-4">
+          <input
+            type="text"
+            className="form-control"
+            placeholder={searchPlaceholder}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
       {loading ? (
         <div className="dashboard-panel shadow-lg p-4 text-center">
           <p className="text-muted mb-0">
@@ -107,7 +127,8 @@ function ActivityHistoryPage() {
                 </small>
 
                 <small className="text-muted">
-                  <strong>By:</strong> {activity.performedBy?.name || "Unknown"}
+                  <strong>By:</strong>{" "}
+                  {activity.performedBy?.name || "Unknown"}
                 </small>
               </div>
             </div>
@@ -118,9 +139,10 @@ function ActivityHistoryPage() {
           <h5 className="fw-semibold mb-2">
             No Activity Found
           </h5>
+
           <p className="text-muted mb-0">
-            {search.trim()
-              ? "No activities found for this project."
+            {searchText
+              ? "No activities found matching your search."
               : "No activity history available."}
           </p>
         </div>

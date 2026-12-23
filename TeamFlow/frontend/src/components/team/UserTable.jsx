@@ -6,40 +6,42 @@ function UserTable({
   onActivate
 }) {
   if (!users.length) {
-    return <p className="text-muted">No users found.</p>;
+    return (
+      <div className="text-center py-5">
+        <h6 className="fw-semibold mb-2">No Users Found</h6>
+        <p className="text-muted mb-0">
+          No users match your search.
+        </p>
+      </div>
+    );
   }
 
   return (
     <div className="table-responsive">
-      <table className="table table-dark table-hover align-middle">
-        <thead>
+      <table className="table table-hover align-middle mb-0">
+        <thead className="table-light">
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Designation</th>
-            <th>Phone</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th className="py-3">Name</th>
+            <th className="py-3">Email</th>
+            <th className="py-3">Role</th>
+            <th className="py-3">Designation</th>
+            <th className="py-3">Phone</th>
+            <th className="py-3">Status</th>
+            <th className="py-3">Actions</th>
           </tr>
         </thead>
 
         <tbody>
           {users.map((user) => (
             <tr key={user._id}>
-              <td>
+              <td className="py-3">
                 <div className="d-flex align-items-center gap-2">
-                  <div
-                    className="rounded-circle bg-secondary d-flex justify-content-center align-items-center fw-semibold"
-                    style={{
-                      width: "36px",
-                      height: "36px",
-                      minWidth: "36px"
-                    }}
-                  >
+                  <span className="badge rounded-circle text-bg-secondary p-2 flex-shrink-0">
                     {user.name?.charAt(0).toUpperCase()}
-                  </div>
-                  <span>{user.name}</span>
+                  </span>
+                  <span className="fw-semibold">
+                    {user.name}
+                  </span>
                 </div>
               </td>
 
@@ -51,7 +53,9 @@ function UserTable({
               <td>
                 <span
                   className={`badge ${
-                    user.isActive ? "bg-success" : "bg-secondary"
+                    user.isActive
+                      ? "bg-success-subtle text-success"
+                      : "bg-secondary-subtle text-secondary"
                   }`}
                 >
                   {user.isActive ? "Active" : "Inactive"}

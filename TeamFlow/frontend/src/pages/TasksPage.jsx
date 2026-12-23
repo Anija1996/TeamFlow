@@ -188,12 +188,12 @@ function TasksPage() {
       <div className="dashboard-panel shadow-lg p-4">
 
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div>
-            <h5 className="fw-semibold mb-1">Tasks</h5>
-            <p className="dashboard-muted mb-0">
-              View and manage project tasks.
-            </p>
-          </div>
+          <div className="mb-4">
+        <h3 className="fw-bold mb-1">Tasks</h3>
+        <p className="text-muted mb-0">
+          View and Manage Your Project Tasks.
+        </p>
+      </div>
 
           {isManager && (
             <button

@@ -36,9 +36,7 @@ function DashboardPage() {
       }
     }
 
-    if (token) {
-      loadDashboardLists();
-    }
+    if (token) loadDashboardLists();
 
     return () => {
       active = false;
@@ -57,53 +55,32 @@ function DashboardPage() {
     );
   }
 
+  const commonCards = [
+    {
+      label: "Total Projects",
+      value: dashboard.totalProjects ?? 0,
+      icon: "▦"
+    },
+    {
+      label: "Total Tasks",
+      value: dashboard.totalTasks ?? 0,
+      icon: "✓"
+    },
+    {
+      label: "Pending Tasks",
+      value: dashboard.taskStatus?.todo ?? 0,
+      icon: "◷"
+    },
+    {
+      label: "Completed Tasks",
+      value: dashboard.taskStatus?.completed ?? 0,
+      icon: "✓"
+    }
+  ];
+
   const cards = {
-    Admin: [
-      {
-        label: "Total Projects",
-        value: dashboard.totalProjects ?? 0,
-        icon: "▦"
-      },
-      {
-        label: "Total Tasks",
-        value: dashboard.totalTasks ?? 0,
-        icon: "✓"
-      },
-      {
-        label: "Pending Tasks",
-        value: dashboard.taskStatus?.todo ?? 0,
-        icon: "◷"
-      },
-      {
-        label: "Completed Tasks",
-        value: dashboard.taskStatus?.completed ?? 0,
-        icon: "✓"
-      }
-    ],
-
-    "Project Manager": [
-      {
-        label: "Total Projects",
-        value: dashboard.totalProjects ?? 0,
-        icon: "▦"
-      },
-      {
-        label: "Total Tasks",
-        value: dashboard.totalTasks ?? 0,
-        icon: "✓"
-      },
-      {
-        label: "Pending Tasks",
-        value: dashboard.taskStatus?.todo ?? 0,
-        icon: "◷"
-      },
-      {
-        label: "Completed Tasks",
-        value: dashboard.taskStatus?.completed ?? 0,
-        icon: "✓"
-      }
-    ],
-
+    Admin: commonCards,
+    "Project Manager": commonCards,
     "Team Member": [
       {
         label: "Total Projects",
@@ -129,46 +106,74 @@ function DashboardPage() {
   };
 
   const stats = cards[user?.role] || [];
+  const isTeamMember = user?.role === "Team Member";
+
+  const taskCounts = tasks.reduce(
+    (counts, task) => {
+      if (task.status === "To Do") counts.todo++;
+      if (task.status === "In Progress") counts.inProgress++;
+      if (task.status === "Completed") counts.completed++;
+
+      if (task.priority === "High") counts.high++;
+      if (task.priority === "Medium") counts.medium++;
+      if (task.priority === "Low") counts.low++;
+
+      if (
+        task.status !== "Completed" &&
+        task.currentDeadline &&
+        new Date(task.currentDeadline) < new Date()
+      ) {
+        counts.overdue++;
+      }
+
+      return counts;
+    },
+    {
+      todo: 0,
+      inProgress: 0,
+      completed: 0,
+      high: 0,
+      medium: 0,
+      low: 0,
+      overdue: 0
+    }
+  );
 
   const workload = projects.map((project) => {
-    const projectTasks = tasks.filter((task) => {
-      const projectId = task.projectId?._id || task.projectId;
+    const projectTasks = tasks.filter(
+      (task) =>
+        String(task.projectId?._id || task.projectId) === String(project._id)
+    );
 
-      return String(projectId) === String(project._id);
-    });
+    const counts = projectTasks.reduce(
+      (result, task) => {
+        result.total++;
 
-    const completedTasks = projectTasks.filter(
-      (task) => task.status === "Completed"
-    ).length;
+        if (task.status === "Completed") result.completed++;
+        if (task.status === "In Progress") result.inProgress++;
+        if (task.status === "To Do") result.pending++;
 
-    const inProgressTasks = projectTasks.filter(
-      (task) => task.status === "In Progress"
-    ).length;
-
-    const pendingTasks = projectTasks.filter(
-      (task) => task.status === "To Do"
-    ).length;
-
-    const totalTasks = projectTasks.length;
+        return result;
+      },
+      { total: 0, completed: 0, inProgress: 0, pending: 0 }
+    );
 
     return {
-      id: project._id,
-      name: project.projectName,
-      status: project.status,
-      totalTasks,
-      completedTasks,
-      inProgressTasks,
-      pendingTasks,
-      progress: totalTasks
-        ? Math.round((completedTasks / totalTasks) * 100)
+      ...project,
+      ...counts,
+      progress: counts.total
+        ? Math.round((counts.completed / counts.total) * 100)
         : 0
     };
   });
 
   return (
-    <div className="dashboard-page">
-      <div className="dashboard-heading">
-        <h2>Overview</h2>
+    <div className="container-fluid py-4 px-3">
+      <div className="mb-4">
+        <h3 className="fw-bold mb-1">Overview</h3>
+        <p className="text-muted mb-0">
+          View the Overall Projects and Tasks Summary.
+        </p>
       </div>
 
       <div className="row g-3 dashboard-stats">
@@ -185,105 +190,182 @@ function DashboardPage() {
         ))}
       </div>
 
-      <div className="row g-4 dashboard-section">
-        <div className="col-12 col-lg-7">
-          <section className="dashboard-panel h-100">
-            <div className="dashboard-panel-heading">
-              <h5>Project Summary</h5>
-              <Link to="/projects">View all</Link>
-            </div>
-
-            {projects.length === 0 ? (
-              <div className="dashboard-empty dashboard-project-empty">
-                <div className="dashboard-empty-icon">▤</div>
-                <h6>No projects yet</h6>
-                <p>Projects assigned to you will appear here.</p>
+      {isTeamMember ? (
+        <div className="row g-4 dashboard-section">
+          <div className="col-12 col-lg-7">
+            <section className="dashboard-panel h-100">
+              <div className="dashboard-panel-heading">
+                <h5>Task Summary</h5>
+                <Link to="/tasks">View all</Link>
               </div>
-            ) : (
-              <div className="dashboard-project-list">
-                {projects.slice(0, 4).map((project) => (
-                  <Link
-                    to={`/projects/${project._id}`}
-                    className="dashboard-project-item"
-                    key={project._id}
-                  >
-                    <div>
-                      <strong>{project.projectName}</strong>
-                      <span>{project.status}</span>
+
+              {tasks.length === 0 ? (
+                <div className="dashboard-empty dashboard-project-empty">
+                  <div className="dashboard-empty-icon">✓</div>
+                  <h6>No tasks assigned yet</h6>
+                  <p>Your assigned tasks will appear here.</p>
+                </div>
+              ) : (
+                <div className="dashboard-workload-list">
+                  {[
+                    { label: "To Do", value: taskCounts.todo },
+                    { label: "In Progress", value: taskCounts.inProgress },
+                    { label: "Completed", value: taskCounts.completed }
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="d-flex justify-content-between align-items-center border-bottom py-3"
+                    >
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
                     </div>
-                    <span className="dashboard-project-arrow">›</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="col-12 col-lg-5">
+            <section className="dashboard-panel dashboard-bottom-panel h-100">
+              <h5>Task Workload</h5>
+
+              {tasks.length === 0 ? (
+                <div className="dashboard-empty">
+                  <div className="dashboard-workload-icon">✓</div>
+                  <p>
+                    Your task workload will appear here when tasks are assigned.
+                  </p>
+                </div>
+              ) : (
+                <div className="dashboard-workload-list">
+                  {[
+                    { label: "High Priority", value: taskCounts.high },
+                    { label: "Medium Priority", value: taskCounts.medium },
+                    { label: "Low Priority", value: taskCounts.low },
+                    {
+                      label: "Overdue Tasks",
+                      value: taskCounts.overdue,
+                      danger: true
+                    }
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="d-flex justify-content-between align-items-center border-bottom py-3"
+                    >
+                      <span className={item.danger ? "text-danger" : ""}>
+                        {item.label}
+                      </span>
+                      <strong className={item.danger ? "text-danger" : ""}>
+                        {item.value}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
         </div>
-
-        <div className="col-12 col-lg-5">
-          <section className="dashboard-panel dashboard-bottom-panel h-100">
-            <h5>Project Workload</h5>
-
-            {workload.length === 0 ? (
-              <div className="dashboard-empty">
-                <div className="dashboard-workload-icon">▤</div>
-                <p>
-                  Project workload will appear here when projects are created.
-                </p>
+      ) : (
+        <div className="row g-4 dashboard-section">
+          <div className="col-12 col-lg-7">
+            <section className="dashboard-panel h-100">
+              <div className="dashboard-panel-heading">
+                <h5>Project Summary</h5>
+                <Link to="/projects">View all</Link>
               </div>
-            ) : (
-              <div className="dashboard-workload-list">
-                {workload.slice(0, 5).map((item) => (
-                  <div className="dashboard-workload-item" key={item.id}>
-                    <div className="d-flex justify-content-between align-items-start mb-2">
+
+              {projects.length === 0 ? (
+                <div className="dashboard-empty dashboard-project-empty">
+                  <div className="dashboard-empty-icon">▤</div>
+                  <h6>No projects yet</h6>
+                  <p>Projects assigned to you will appear here.</p>
+                </div>
+              ) : (
+                <div className="dashboard-project-list">
+                  {projects.slice(0, 4).map((project) => (
+                    <Link
+                      to={`/projects/${project._id}`}
+                      className="dashboard-project-item"
+                      key={project._id}
+                    >
                       <div>
-                        <strong>{item.name}</strong>
-                        <div className="dashboard-muted">
-                          {item.totalTasks} Tasks
+                        <strong>{project.projectName}</strong>
+                        <span>{project.status}</span>
+                      </div>
+                      <span className="dashboard-project-arrow">›</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="col-12 col-lg-5">
+            <section className="dashboard-panel dashboard-bottom-panel h-100">
+              <h5>Project Workload</h5>
+
+              {workload.length === 0 ? (
+                <div className="dashboard-empty">
+                  <div className="dashboard-workload-icon">▤</div>
+                  <p>
+                    Project workload will appear here when projects are created.
+                  </p>
+                </div>
+              ) : (
+                <div className="dashboard-workload-list">
+                  {workload.slice(0, 5).map((item) => (
+                    <div className="dashboard-workload-item" key={item._id}>
+                      <div className="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                          <strong>{item.projectName}</strong>
+                          <div className="dashboard-muted">
+                            {item.total} Tasks
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="d-flex justify-content-between mb-3">
+                        <small className="dashboard-muted">
+                          {item.progress}% Completed
+                        </small>
+                        <small className="dashboard-muted">
+                          {item.status}
+                        </small>
+                      </div>
+
+                      <div className="row g-2">
+                        <div className="col-4">
+                          <small className="dashboard-muted d-block">
+                            <span className="legend-dot completed-dot" />
+                            Completed
+                          </small>
+                          <strong>{item.completed}</strong>
+                        </div>
+
+                        <div className="col-4">
+                          <small className="dashboard-muted d-block">
+                            <span className="legend-dot progress-dot" />
+                            In Progress
+                          </small>
+                          <strong>{item.inProgress}</strong>
+                        </div>
+
+                        <div className="col-4">
+                          <small className="dashboard-muted d-block">
+                            <span className="legend-dot todo-dot" />
+                            Pending
+                          </small>
+                          <strong>{item.pending}</strong>
                         </div>
                       </div>
                     </div>
-
-                    <div className="d-flex justify-content-between mb-3">
-                      <small className="dashboard-muted">
-                        {item.progress}% Completed
-                      </small>
-                      <small className="dashboard-muted">
-                        {item.status}
-                      </small>
-                    </div>
-
-                    <div className="row g-2">
-                      <div className="col-4">
-                        <small className="dashboard-muted d-block">
-                          <span className="legend-dot completed-dot" />
-                          Completed
-                        </small>
-                        <strong>{item.completedTasks}</strong>
-                      </div>
-
-                      <div className="col-4">
-                        <small className="dashboard-muted d-block">
-                          <span className="legend-dot progress-dot" />
-                          In Progress
-                        </small>
-                        <strong>{item.inProgressTasks}</strong>
-                      </div>
-
-                      <div className="col-4">
-                        <small className="dashboard-muted d-block">
-                          <span className="legend-dot todo-dot" />
-                          Pending
-                        </small>
-                        <strong>{item.pendingTasks}</strong>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

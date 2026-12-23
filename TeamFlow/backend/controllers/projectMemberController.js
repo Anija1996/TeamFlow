@@ -121,7 +121,8 @@ const getProjectMembers = async (req, res, next) => {
 
         const members = await ProjectMember.find({
             projectId,
-            removedAt: null
+            removedAt: null,
+            userId: { $ne: project.projectManager }
         })
             .populate("userId", "name email phone role designation")
             .sort({ assignedAt: -1 });

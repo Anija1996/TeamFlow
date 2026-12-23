@@ -131,6 +131,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
             value={formData.startDate}
             onChange={handleChange}
             min={today}
+            disabled={isEditing}
             required
           />
         </div>
@@ -144,6 +145,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
             value={formData.originalDeadline}
             onChange={handleChange}
             min={formData.startDate > today ? formData.startDate : today}
+            disabled={isEditing}
             required
           />
         </div>

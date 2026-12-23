@@ -22,7 +22,8 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     originalDeadline: formatDateInput(initialData?.originalDeadline),
     currentDeadline: formatDateInput(
       initialData?.currentDeadline || initialData?.originalDeadline
-    )
+    ),
+    status: initialData?.status || "Not Started"
   });
 
   const [error, setError] = useState("");
@@ -125,6 +126,22 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           onChange={handleChange}
         />
       </div>
+
+      {isEditing && (
+        <div className="mb-3">
+          <label className="form-label">Project Status</label>
+          <select
+            name="status"
+            className="form-select"
+            value={formData.status}
+            onChange={handleChange}
+          >
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      )}
 
       <div className="row">
         <div className="col-md-6 mb-3">

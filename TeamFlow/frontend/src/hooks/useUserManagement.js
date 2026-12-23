@@ -70,8 +70,11 @@ export default function useUserManagement(token, currentUserId) {
       );
 
       await loadUsers();
+
+      return true;
     } catch (error) {
       setError(error.message);
+      return false;
     }
   }
 
@@ -87,8 +90,11 @@ export default function useUserManagement(token, currentUserId) {
       );
 
       await loadUsers();
+
+      return true;
     } catch (error) {
       setError(error.message);
+      return false;
     }
   }
 

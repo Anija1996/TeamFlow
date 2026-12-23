@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getTaskComments,
   addTaskComment,
@@ -16,24 +16,49 @@ export default function useTaskComments(taskId, token, user) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const requestIdRef = useRef(0);
+
   const loadComments = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     if (!taskId) {
+      setComments([]);
       setLoading(false);
       return;
     }
 
+    setLoading(true);
+    setError("");
+
     try {
       const result = await getTaskComments(taskId, token);
-      setComments(result.data || []);
+
+      if (requestId === requestIdRef.current) {
+        setComments(result.data || []);
+      }
     } catch (error) {
-      setError(error.message);
+      if (requestId === requestIdRef.current) {
+        setError(error.message);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [taskId, token]);
 
   useEffect(() => {
+    setComments([]);
+    setCommentText("");
+    setEditingId(null);
+    setEditText("");
+    setError("");
+
     loadComments();
+
+    return () => {
+      requestIdRef.current++;
+    };
   }, [loadComments]);
 
   async function handleAddComment(event) {

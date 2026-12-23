@@ -43,13 +43,17 @@ function UserManagementPage() {
     setActionLoading(true);
 
     try {
+      let successful = false;
+
       if (selectedAction.type === "deactivate") {
-        await handleDeactivate(selectedAction.userId);
+        successful = await handleDeactivate(selectedAction.userId);
       } else {
-        await handleActivate(selectedAction.userId);
+        successful = await handleActivate(selectedAction.userId);
       }
 
-      setSelectedAction(null);
+      if (successful) {
+        setSelectedAction(null);
+      }
     } finally {
       setActionLoading(false);
     }

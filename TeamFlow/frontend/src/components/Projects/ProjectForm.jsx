@@ -94,8 +94,13 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5>{isEditing ? "Edit Project" : "Create New Project"}</h5>
+    <form
+      onSubmit={handleSubmit}
+      className="dashboard-panel shadow-lg p-4 mb-4"
+    >
+      <h5 className="fw-semibold mb-3">
+        {isEditing ? "Edit Project" : "Create New Project"}
+      </h5>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
@@ -172,7 +177,11 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
 
       <div className="d-flex gap-2">
         <button className="btn btn-primary" disabled={loading}>
-          {loading ? "Saving..." : isEditing ? "Save Changes" : "Create Project"}
+          {loading
+            ? "Saving..."
+            : isEditing
+              ? "Save Changes"
+              : "Create Project"}
         </button>
 
         <button

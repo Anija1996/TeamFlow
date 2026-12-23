@@ -12,6 +12,7 @@ import { getProjectMembers } from "../services/memberService";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
 import KanbanBoard from "../components/tasks/KanbanBoard";
+import DeleteConfirmationModal from "../components/common/DeleteConfirmationModal";
 
 function TasksPage() {
   const { token, user } = useAuth();
@@ -29,6 +30,8 @@ function TasksPage() {
   const [saving, setSaving] = useState(false);
   const [updatingTaskId, setUpdatingTaskId] = useState(null);
   const [error, setError] = useState("");
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadTasks = useCallback(async () => {
     try {
@@ -117,18 +120,26 @@ function TasksPage() {
     }
   }, [editingTask, token, closeForm, loadTasks]);
 
-  const handleDelete = useCallback(async (taskId) => {
-    if (!window.confirm("Are you sure you want to delete this task?")) return;
+  const handleDelete = useCallback((taskId) => {
+    setTaskToDelete(taskId);
+  }, []);
 
+  const confirmDelete = useCallback(async () => {
+    if (!taskToDelete) return;
+
+    setDeleting(true);
     setError("");
 
     try {
-      await deleteTask(taskId, token);
+      await deleteTask(taskToDelete, token);
+      setTaskToDelete(null);
       await loadTasks();
     } catch (error) {
       setError(error.message);
+    } finally {
+      setDeleting(false);
     }
-  }, [token, loadTasks]);
+  }, [taskToDelete, token, loadTasks]);
 
   const handleStatusChange = useCallback(async (taskId, newStatus) => {
     setError("");
@@ -173,52 +184,76 @@ function TasksPage() {
   if (loading) return <p className="p-3">Loading tasks...</p>;
 
   return (
-    <div className="container-fluid py-3">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <div>
-          <h3>Tasks</h3>
-          <p className="text-muted mb-0">
-            View and manage project tasks.
-          </p>
+    <div className="container-fluid py-4 px-3">
+      <div className="dashboard-panel shadow-lg p-4">
+
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h5 className="fw-semibold mb-1">Tasks</h5>
+            <p className="dashboard-muted mb-0">
+              View and manage project tasks.
+            </p>
+          </div>
+
+          {isManager && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => openForm()}
+            >
+              <i className="bi bi-plus-circle me-1"></i>
+              Create Task
+            </button>
+          )}
         </div>
 
-        {isManager && (
-          <button className="btn btn-primary" onClick={() => openForm()}>
-            Create Task
-          </button>
+        <hr className="my-3" />
+
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
         )}
+
+        {showForm && isManager && (
+          <TaskForm
+            projects={projects}
+            members={members}
+            initialData={editingTask}
+            onProjectChange={loadMembers}
+            onSubmit={handleSave}
+            onCancel={closeForm}
+            loading={saving}
+          />
+        )}
+
+        <TaskFilters
+          search={search}
+          status={status}
+          priority={priority}
+          onSearchChange={setSearch}
+          onStatusChange={setStatus}
+          onPriorityChange={setPriority}
+        />
+
+        <KanbanBoard
+          tasks={filteredTasks}
+          role={user?.role}
+          onStatusChange={handleStatusChange}
+          updatingTaskId={updatingTaskId}
+          onDelete={handleDelete}
+        />
+
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
-
-      {showForm && isManager && (
-        <TaskForm
-          projects={projects}
-          members={members}
-          initialData={editingTask}
-          onProjectChange={loadMembers}
-          onSubmit={handleSave}
-          onCancel={closeForm}
-          loading={saving}
-        />
-      )}
-
-      <TaskFilters
-        search={search}
-        status={status}
-        priority={priority}
-        onSearchChange={setSearch}
-        onStatusChange={setStatus}
-        onPriorityChange={setPriority}
-      />
-
-      <KanbanBoard
-        tasks={filteredTasks}
-        role={user?.role}
-        onStatusChange={handleStatusChange}
-        updatingTaskId={updatingTaskId}
-        onEdit={openForm}
-        onDelete={handleDelete}
+      <DeleteConfirmationModal
+        show={Boolean(taskToDelete)}
+        title="Delete Task?"
+        message="Are you sure you want to delete this task? This action cannot be undone."
+        onCancel={() => setTaskToDelete(null)}
+        onConfirm={confirmDelete}
+        loading={deleting}
+        confirmText="Delete Task"
       />
     </div>
   );

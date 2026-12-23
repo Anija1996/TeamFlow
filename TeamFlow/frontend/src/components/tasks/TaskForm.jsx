@@ -89,8 +89,10 @@ function TaskForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card p-3 mb-4">
-      <h5>{initialData ? "Edit Task" : "Create New Task"}</h5>
+      <form onSubmit={handleSubmit} className="dashboard-panel shadow-lg p-4 mb-4">      
+      <h5 className="fw-semibold mb-3">
+        {initialData ? "Edit Task" : "Create New Task"}
+      </h5>
 
       {error && <div className="alert alert-danger">{error}</div>}
 

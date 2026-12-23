@@ -8,8 +8,9 @@ function TaskFilters({
   onPriorityChange
 }) {
   return (
-    <div className="row g-2 mb-4">
-      <div className="col-md-4">
+    <div className="row g-3 mb-4 align-items-end">
+      <div className="col-12 col-md-4">
+        <label className="form-label fw-semibold">Search Tasks</label>
         <input
           type="text"
           className="form-control"
@@ -19,7 +20,8 @@ function TaskFilters({
         />
       </div>
 
-      <div className="col-md-4">
+      <div className="col-12 col-md-4">
+        <label className="form-label fw-semibold">Status</label>
         <select
           className="form-select"
           value={status}
@@ -32,7 +34,8 @@ function TaskFilters({
         </select>
       </div>
 
-      <div className="col-md-4">
+      <div className="col-12 col-md-4">
+        <label className="form-label fw-semibold">Priority</label>
         <select
           className="form-select"
           value={priority}

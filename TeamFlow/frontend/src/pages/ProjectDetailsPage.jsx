@@ -1,11 +1,10 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import {
   getProjectById,
-  updateProject,
-  deleteProject
+  updateProject
 } from "../services/projectService";
 import {
   getProjectMembers,
@@ -18,7 +17,6 @@ import ProjectForm from "../components/Projects/ProjectForm";
 
 function ProjectDetailsPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { token, user } = useAuth();
 
   const [project, setProject] = useState(null);
@@ -124,25 +122,6 @@ function ProjectDetailsPage() {
     }
   };
 
-  const handleDelete = async () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this project? Its tasks and team assignments will also be deleted."
-    );
-
-    if (!confirmed) return;
-
-    setSaving(true);
-    setError("");
-
-    try {
-      await deleteProject(id, token);
-      navigate("/projects", { replace: true });
-    } catch (error) {
-      setError(error.message);
-      setSaving(false);
-    }
-  };
-
   if (loading) return <p className="p-4">Loading project details...</p>;
 
   if (!project) {
@@ -190,10 +169,9 @@ function ProjectDetailsPage() {
 
             {project.status !== "Not Started" && (
               <span className="badge bg-secondary align-self-start">
-              {project.status}
+                {project.status}
               </span>
             )}
-            
           </div>
 
           <hr className="my-3" />
@@ -224,14 +202,6 @@ function ProjectDetailsPage() {
                   disabled={saving}
                 >
                   Edit Project
-                </button>
-
-                <button
-                  className="btn btn-danger"
-                  onClick={handleDelete}
-                  disabled={saving}
-                >
-                  {saving ? "Please wait..." : "Delete Project"}
                 </button>
               </div>
             </>

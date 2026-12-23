@@ -1,9 +1,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
-import { getProjects, createProject } from "../services/projectService";
+import {
+  getProjects,
+  createProject,
+  deleteProject
+} from "../services/projectService";
 import ProjectCard from "../components/Projects/ProjectCard";
 import ProjectForm from "../components/Projects/ProjectForm";
+import DeleteConfirmationModal from "../components/common/DeleteConfirmationModal";
 
 function ProjectsPage() {
   const { token, user } = useAuth();
@@ -14,6 +19,10 @@ function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [projectToDelete, setProjectToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const isManager = user?.role === "Project Manager";
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -48,10 +57,30 @@ function ProjectsPage() {
     }
   };
 
+  const handleDelete = (project) => {
+    setProjectToDelete(project);
+  };
+
+  const confirmDelete = async () => {
+    if (!projectToDelete) return;
+
+    setDeleting(true);
+    setError("");
+
+    try {
+      await deleteProject(projectToDelete._id, token);
+      setProjectToDelete(null);
+      await loadProjects();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="container-fluid py-4 px-3">
       <div className="dashboard-panel shadow-lg p-4">
-
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div>
             <h5 className="fw-semibold mb-1">Projects</h5>
@@ -60,7 +89,7 @@ function ProjectsPage() {
             </p>
           </div>
 
-          {user?.role === "Project Manager" && (
+          {isManager && (
             <button
               type="button"
               className="btn btn-sm btn-outline-secondary"
@@ -147,7 +176,11 @@ function ProjectsPage() {
                 className="col-12 col-md-6 col-xl-4"
                 key={project._id}
               >
-                <ProjectCard project={project} />
+                <ProjectCard
+                  project={project}
+                  isManager={isManager}
+                  onDelete={handleDelete}
+                />
               </div>
             ))}
           </div>
@@ -167,6 +200,22 @@ function ProjectsPage() {
           </div>
         )}
       </div>
+
+      <DeleteConfirmationModal
+        show={Boolean(projectToDelete)}
+        title="Delete Project?"
+        message={
+          <>
+            Are you sure you want to delete{" "}
+            <strong>{projectToDelete?.projectName}</strong>?
+            Its tasks and team assignments will also be deleted.
+          </>
+        }
+        onCancel={() => setProjectToDelete(null)}
+        onConfirm={confirmDelete}
+        loading={deleting}
+        confirmText="Delete Project"
+      />
     </div>
   );
 }

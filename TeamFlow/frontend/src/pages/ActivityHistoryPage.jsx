@@ -7,6 +7,7 @@ function ActivityHistoryPage() {
   const { token } = useAuth();
 
   const [activities, setActivities] = useState([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -39,28 +40,55 @@ function ActivityHistoryPage() {
     return new Date(date).toLocaleString("en-IN");
   }
 
+  const filteredActivities = activities.filter((activity) =>
+    activity.projectName.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
   return (
-    <div className="container-fluid py-3">
+    <div className="container-fluid py-4 px-3">
       <div className="mb-4">
-        <h3>Activity History</h3>
+        <h3 className="fw-bold mb-1">Activity History</h3>
         <p className="text-muted mb-0">
           View project and task activities.
         </p>
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && (
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      )}
 
+      <div className="row mb-4">
+  <div className="col-12 col-md-6 col-lg-4">
+    <input
+      type="text"
+      className="form-control"
+      placeholder="Search projects..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+  </div>
+</div>
       {loading ? (
-        <p>Loading activity history...</p>
-      ) : activities.length > 0 ? (
-        <div className="card p-3">
-          {activities.map((activity) => (
+        <div className="dashboard-panel shadow-lg p-4 text-center">
+          <p className="text-muted mb-0">
+            Loading activity history...
+          </p>
+        </div>
+      ) : filteredActivities.length > 0 ? (
+        <div className="dashboard-panel shadow-lg p-4">
+          <h5 className="fw-semibold mb-3">
+            Recent Activities
+          </h5>
+
+          {filteredActivities.map((activity) => (
             <div
               key={activity._id}
               className="border-bottom py-3"
             >
-              <div className="d-flex justify-content-between flex-wrap gap-2">
-                <strong>
+              <div className="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <strong className="text-capitalize">
                   {activity.activityType.replaceAll("_", " ")}
                 </strong>
 
@@ -69,26 +97,33 @@ function ActivityHistoryPage() {
                 </small>
               </div>
 
-              <p className="mb-1 mt-2">
+              <p className="mb-2 mt-2">
                 {activity.description}
               </p>
 
               <div className="d-flex justify-content-between flex-wrap gap-2">
                 <small className="text-muted">
-                  Project: {activity.projectName}
+                  <strong>Project:</strong> {activity.projectName}
                 </small>
 
                 <small className="text-muted">
-                  By: {activity.performedBy?.name || "Unknown"}
+                  <strong>By:</strong> {activity.performedBy?.name || "Unknown"}
                 </small>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-muted">
-          No activity history available.
-        </p>
+        <div className="dashboard-panel shadow-lg p-4 text-center">
+          <h5 className="fw-semibold mb-2">
+            No Activity Found
+          </h5>
+          <p className="text-muted mb-0">
+            {search.trim()
+              ? "No activities found for this project."
+              : "No activity history available."}
+          </p>
+        </div>
       )}
     </div>
   );

@@ -79,8 +79,27 @@ function DashboardPage() {
   ];
 
   const cards = {
-    Admin: commonCards,
+    Admin: [
+      ...commonCards,
+      {
+        label: "Total Users",
+        value: dashboard.totalUsers ?? 0,
+        icon: "👥"
+      },
+      {
+        label: "Active Users",
+        value: dashboard.activeUsers ?? 0,
+        icon: "✓"
+      },
+      {
+        label: "Inactive Users",
+        value: dashboard.inactiveUsers ?? 0,
+        icon: "◷"
+      }
+    ],
+
     "Project Manager": commonCards,
+
     "Team Member": [
       {
         label: "Total Projects",

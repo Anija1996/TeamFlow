@@ -69,6 +69,18 @@ function ProjectDetailsPage() {
   const formatDate = (date) =>
     date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const deadline = project?.currentDeadline
+    ? new Date(project.currentDeadline)
+    : null;
+
+  const isOverdue =
+    project?.status !== "Completed" &&
+    deadline &&
+    deadline < today;
+
   const refreshTeam = useCallback(async () => {
     const memberResult = await getProjectMembers(id, token);
     const availableResult = await getAvailableProjectMembers(id, token);
@@ -190,11 +202,19 @@ function ProjectDetailsPage() {
               {project.projectName}
             </h5>
 
-            {project.status !== "Not Started" && (
-              <span className="badge bg-secondary align-self-start">
-                {project.status}
-              </span>
-            )}
+            <div className="d-flex flex-wrap gap-1">
+              {project.status !== "Not Started" && (
+                <span className="badge bg-secondary">
+                  {project.status}
+                </span>
+              )}
+
+              {isOverdue && (
+                <span className="badge bg-danger">
+                  Overdue
+                </span>
+              )}
+            </div>
           </div>
 
           <hr className="my-3" />

@@ -254,22 +254,29 @@ const updateProject = async (req, res, next) => {
             });
         }
 
-        const tasks = await Task.find({
-            projectId: project._id
-        }).select("originalDeadline currentDeadline");
+        const projectDatesChanged =
+            startDate.getTime() !== project.startDate.getTime() ||
+            originalDeadline.getTime() !== project.originalDeadline.getTime() ||
+            currentDeadline.getTime() !== project.currentDeadline.getTime();
 
-        const invalidTask = tasks.some(task =>
-            task.originalDeadline < startDate ||
-            task.currentDeadline < startDate ||
-            task.currentDeadline < task.originalDeadline ||
-            task.currentDeadline > currentDeadline
-        );
+        if (projectDatesChanged) {
+            const tasks = await Task.find({
+                projectId: project._id
+            }).select("originalDeadline currentDeadline");
 
-        if (invalidTask) {
-            return res.status(400).json({
-                success: false,
-                message: "Project dates cannot be changed because one or more task deadlines would fall outside the project dates. Update those task deadlines first."
-            });
+            const invalidTask = tasks.some(task =>
+                task.originalDeadline < startDate ||
+                task.currentDeadline < startDate ||
+                task.currentDeadline < task.originalDeadline ||
+                task.currentDeadline > currentDeadline
+            );
+
+            if (invalidTask) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Project dates cannot be changed because one or more task deadlines would fall outside the project dates. Update those task deadlines first."
+                });
+            }
         }
 
         const oldStatus = project.status;

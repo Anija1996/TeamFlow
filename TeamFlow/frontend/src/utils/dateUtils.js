@@ -1,4 +1,3 @@
-
 export function formatDisplayDate(date) {
   return date
     ? new Date(date).toLocaleDateString("en-IN")

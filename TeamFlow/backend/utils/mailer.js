@@ -1,4 +1,3 @@
-
 const nodemailer = require("nodemailer");
 
 const sendPasswordResetEmail = async (email, resetUrl) => {

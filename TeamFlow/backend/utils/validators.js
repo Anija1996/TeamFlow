@@ -1,4 +1,3 @@
-
 const isValidEmail = (email) => {
     return (
         typeof email === "string" &&

@@ -1,4 +1,3 @@
-
 function SearchBar({
   value,
   onChange,

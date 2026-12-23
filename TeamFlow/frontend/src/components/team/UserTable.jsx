@@ -1,4 +1,3 @@
-
 function UserTable({
   users,
   currentUserId,

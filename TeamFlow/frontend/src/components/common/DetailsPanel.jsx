@@ -1,4 +1,3 @@
-
 function DetailsPanel({
   title,
   titleClassName = "fw-semibold mb-0 text-break",

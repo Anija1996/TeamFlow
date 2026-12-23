@@ -1,4 +1,3 @@
-
 import SearchBar from "../common/SearchBar";
 
 function TaskFilters({

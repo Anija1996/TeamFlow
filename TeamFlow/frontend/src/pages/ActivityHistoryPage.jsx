@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getMyActivities } from "../services/activityLogService";

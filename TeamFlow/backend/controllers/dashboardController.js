@@ -4,6 +4,27 @@ const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
 
+const getTodayStart = () => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const dateParts = {};
+
+    parts.forEach(({ type, value }) => {
+        if (type !== "literal") {
+            dateParts[type] = value;
+        }
+    });
+
+    const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+
+    return new Date(`${today}T00:00:00.000Z`);
+};
+
 const getAdminDashboard = async (req, res, next) => {
     try {
         const [
@@ -57,6 +78,8 @@ const getProjectManagerDashboard = async (req, res, next) => {
             projectId: { $in: projectIds }
         };
 
+        const todayStart = getTodayStart();
+
         const [
             totalTasks,
             todoTasks,
@@ -85,7 +108,7 @@ const getProjectManagerDashboard = async (req, res, next) => {
             }),
             Task.countDocuments({
                 ...taskFilter,
-                currentDeadline: { $lt: new Date() },
+                currentDeadline: { $lt: todayStart },
                 status: { $ne: "Completed" }
             })
         ]);
@@ -141,6 +164,8 @@ const getTeamMemberDashboard = async (req, res, next) => {
             projectId: { $in: projectIds }
         };
 
+        const todayStart = getTodayStart();
+
         const [
             totalTasks,
             todoTasks,
@@ -163,7 +188,7 @@ const getTeamMemberDashboard = async (req, res, next) => {
             }),
             Task.countDocuments({
                 ...taskFilter,
-                currentDeadline: { $lt: new Date() },
+                currentDeadline: { $lt: todayStart },
                 status: { $ne: "Completed" }
             })
         ]);

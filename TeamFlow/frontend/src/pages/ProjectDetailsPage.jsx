@@ -4,7 +4,10 @@ import { Link, useParams } from "react-router-dom";
 import ConfirmationModal from "../components/common/ConfirmationModal";
 import DetailsPanel from "../components/common/DetailsPanel";
 import useAuth from "../hooks/useAuth";
-import { formatDisplayDate } from "../utils/dateUtils";
+import {
+  formatDisplayDate,
+  isDateOverdue
+} from "../utils/dateUtils";
 
 import {
   getProjectById,
@@ -68,17 +71,9 @@ function ProjectDetailsPage() {
     loadProject();
   }, [loadProject]);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const deadline = project?.currentDeadline
-    ? new Date(project.currentDeadline)
-    : null;
-
   const isOverdue =
     project?.status !== "Completed" &&
-    deadline &&
-    deadline < today;
+    isDateOverdue(project?.currentDeadline);
 
   const refreshTeam = useCallback(async () => {
     const memberResult = await getProjectMembers(id, token);

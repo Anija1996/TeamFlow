@@ -5,6 +5,7 @@ import useAuth from "../hooks/useAuth";
 import useDashboardData from "../hooks/useDashboardData";
 import { getProjects } from "../services/projectService";
 import { getTasks } from "../services/taskService";
+import { isDateOverdue } from "../utils/dateUtils";
 
 function DashboardPage() {
   const { user, token } = useAuth();
@@ -139,8 +140,7 @@ function DashboardPage() {
 
       if (
         task.status !== "Completed" &&
-        task.currentDeadline &&
-        new Date(task.currentDeadline) < new Date()
+        isDateOverdue(task.currentDeadline)
       ) {
         counts.overdue++;
       }

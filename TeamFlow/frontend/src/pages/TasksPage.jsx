@@ -159,20 +159,11 @@ function TasksPage() {
     const searchText = search.trim().toLowerCase();
 
     return tasks.filter((task) => {
-      const projectName = task.projectId?.projectName || "";
-      const assigneeName = task.assignedTo?.name || "";
+      const taskTitle = task.title || "";
 
       const matchesSearch =
         !searchText ||
-        [
-          task.title,
-          projectName,
-          assigneeName,
-          task.status,
-          task.priority
-        ].some((value) =>
-          String(value || "").toLowerCase().includes(searchText)
-        );
+        taskTitle.toLowerCase().includes(searchText);
 
       const matchesStatus = !status || task.status === status;
       const matchesPriority = !priority || task.priority === priority;
@@ -189,11 +180,11 @@ function TasksPage() {
 
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div className="mb-4">
-        <h3 className="fw-bold mb-1">Tasks</h3>
-        <p className="text-muted mb-0">
-          View and Manage Your Project Tasks.
-        </p>
-      </div>
+            <h3 className="fw-bold mb-1">Tasks</h3>
+            <p className="text-muted mb-0">
+              View and Manage Your Project Tasks.
+            </p>
+          </div>
 
           {isManager && (
             <button

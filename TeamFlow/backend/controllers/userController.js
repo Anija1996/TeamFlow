@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcrypt");
 const User = require("../models/userModel");
 const {
@@ -74,6 +75,8 @@ const createUser = async (req, res, next) => {
         }
 
         const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPhone =
+            typeof phone === "string" ? phone.trim() : "";
 
         const existingUser = await User.findOne({
             email: normalizedEmail
@@ -86,13 +89,26 @@ const createUser = async (req, res, next) => {
             });
         }
 
+        if (normalizedPhone) {
+            const existingPhone = await User.findOne({
+                phone: normalizedPhone
+            });
+
+            if (existingPhone) {
+                return res.status(409).json({
+                    success: false,
+                    message: "A user with this phone number already exists."
+                });
+            }
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
             name: name.trim(),
             email: normalizedEmail,
             password: hashedPassword,
-            phone: typeof phone === "string" ? phone.trim() : "",
+            phone: normalizedPhone,
             role,
             designation: typeof designation === "string"
                 ? designation.trim()

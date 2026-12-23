@@ -10,18 +10,24 @@ function TaskFilters({
   return (
     <div className="row g-3 mb-4 align-items-end">
       <div className="col-12 col-md-4">
-        <label className="form-label fw-semibold">Search Tasks</label>
+        <label className="form-label fw-semibold">
+          Search Tasks
+        </label>
+
         <input
           type="text"
           className="form-control"
-          placeholder="Search tasks, projects or assignees..."
+          placeholder="Search by task title..."
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </div>
 
       <div className="col-12 col-md-4">
-        <label className="form-label fw-semibold">Status</label>
+        <label className="form-label fw-semibold">
+          Status
+        </label>
+
         <select
           className="form-select"
           value={status}
@@ -35,7 +41,10 @@ function TaskFilters({
       </div>
 
       <div className="col-12 col-md-4">
-        <label className="form-label fw-semibold">Priority</label>
+        <label className="form-label fw-semibold">
+          Priority
+        </label>
+
         <select
           className="form-select"
           value={priority}

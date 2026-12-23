@@ -2,11 +2,15 @@
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { getMyActivities } from "../services/activityLogService";
+import { getProjects } from "../services/projectService";
+import { getTasks } from "../services/taskService";
 
 function ActivityHistoryPage() {
   const { token, user } = useAuth();
 
   const [activities, setActivities] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [tasks, setTasks] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -16,9 +20,14 @@ function ActivityHistoryPage() {
     setError("");
 
     try {
-      const result = await getMyActivities(token);
+      const [activityResult, projectResult, taskResult] =
+        await Promise.all([
+          getMyActivities(token),
+          getProjects(token),
+          getTasks(token)
+        ]);
 
-      const allActivities = (result.data || []).map((activity) => ({
+      const allActivities = (activityResult.data || []).map((activity) => ({
         ...activity,
         projectName:
           activity.projectId?.projectName || "Deleted project",
@@ -26,6 +35,8 @@ function ActivityHistoryPage() {
       }));
 
       setActivities(allActivities);
+      setProjects(projectResult.data || []);
+      setTasks(taskResult.data || []);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -48,13 +59,35 @@ function ActivityHistoryPage() {
       return true;
     }
 
+    const matchingTasks = tasks.filter((task) =>
+      (task.title || "").toLowerCase().includes(searchText)
+    );
+
+    const matchingTaskIds = new Set(
+      matchingTasks.map((task) => task._id)
+    );
+
+    const activityTaskId =
+      activity.taskId?._id || activity.taskId;
+
     if (user?.role === "Team Member") {
-      return activity.taskTitle.toLowerCase().includes(searchText);
+      return matchingTaskIds.has(activityTaskId);
     }
 
+    const matchingProjects = projects.filter((project) =>
+      (project.projectName || "").toLowerCase().includes(searchText)
+    );
+
+    const matchingProjectIds = new Set(
+      matchingProjects.map((project) => project._id)
+    );
+
+    const activityProjectId =
+      activity.projectId?._id || activity.projectId;
+
     return (
-      activity.projectName.toLowerCase().includes(searchText) ||
-      activity.taskTitle.toLowerCase().includes(searchText)
+      matchingProjectIds.has(activityProjectId) ||
+      matchingTaskIds.has(activityTaskId)
     );
   });
 
@@ -124,6 +157,10 @@ function ActivityHistoryPage() {
               <div className="d-flex justify-content-between flex-wrap gap-2">
                 <small className="text-muted">
                   <strong>Project:</strong> {activity.projectName}
+                </small>
+
+                <small className="text-muted">
+                  <strong>Task:</strong> {activity.taskTitle || "—"}
                 </small>
 
                 <small className="text-muted">

@@ -61,15 +61,15 @@ function UserForm({ onSubmit, onCancel, loading }) {
       return;
     }
 
-    if (!/^\d{10}$/.test(formData.phone)) {
-  setError("Please enter a valid 10-digit phone number.");
-  return;
-}
+    if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
+      setError("Please enter a valid 10-digit phone number.");
+      return;
+    }
 
-if (!formData.designation.trim()) {
-  setError("Please enter the user's designation.");
-  return;
-}
+    if (!formData.designation.trim()) {
+      setError("Please enter the user's designation.");
+      return;
+    }
 
     const { confirmPassword, ...userData } = formData;
 

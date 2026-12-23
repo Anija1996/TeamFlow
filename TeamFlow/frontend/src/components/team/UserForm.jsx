@@ -29,7 +29,9 @@ function UserForm({ onSubmit, onCancel, loading }) {
 
     setFormData((previous) => ({
       ...previous,
-      [name]: name === "phone" ? value.replace(/\D/g, "").slice(0, 10) : value
+      [name]: name === "phone"
+        ? value.replace(/\D/g, "").slice(0, 10)
+        : value
     }));
 
     setError("");
@@ -189,7 +191,6 @@ function UserForm({ onSubmit, onCancel, loading }) {
             >
               <option value="Team Member">Team Member</option>
               <option value="Project Manager">Project Manager</option>
-              <option value="Admin">Admin</option>
             </select>
           </div>
 

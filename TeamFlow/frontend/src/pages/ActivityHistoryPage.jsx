@@ -59,35 +59,16 @@ function ActivityHistoryPage() {
       return true;
     }
 
-    const matchingTasks = tasks.filter((task) =>
-      (task.title || "").toLowerCase().includes(searchText)
-    );
-
-    const matchingTaskIds = new Set(
-      matchingTasks.map((task) => task._id)
-    );
-
-    const activityTaskId =
-      activity.taskId?._id || activity.taskId;
+    const taskTitle = activity.taskTitle.toLowerCase();
+    const projectName = activity.projectName.toLowerCase();
 
     if (user?.role === "Team Member") {
-      return matchingTaskIds.has(activityTaskId);
+      return taskTitle.includes(searchText);
     }
 
-    const matchingProjects = projects.filter((project) =>
-      (project.projectName || "").toLowerCase().includes(searchText)
-    );
-
-    const matchingProjectIds = new Set(
-      matchingProjects.map((project) => project._id)
-    );
-
-    const activityProjectId =
-      activity.projectId?._id || activity.projectId;
-
     return (
-      matchingProjectIds.has(activityProjectId) ||
-      matchingTaskIds.has(activityTaskId)
+      projectName.includes(searchText) ||
+      taskTitle.includes(searchText)
     );
   });
 

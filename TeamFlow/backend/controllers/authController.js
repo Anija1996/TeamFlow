@@ -137,7 +137,24 @@ const updateProfile = async (req, res, next) => {
         }
 
         if (phone !== undefined) {
-            user.phone = typeof phone === "string" ? phone.trim() : "";
+            const normalizedPhone =
+                typeof phone === "string" ? phone.trim() : "";
+
+            if (normalizedPhone) {
+                const existingUser = await User.findOne({
+                    phone: normalizedPhone,
+                    _id: { $ne: user._id }
+                });
+
+                if (existingUser) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "This phone number is already in use."
+                    });
+                }
+            }
+
+            user.phone = normalizedPhone;
         }
 
         try {

@@ -1,5 +1,6 @@
 
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/userModel");
 
 const protect = async (req, res, next) => {
@@ -21,6 +22,17 @@ const protect = async (req, res, next) => {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (
+            !decoded ||
+            typeof decoded.id !== "string" ||
+            !mongoose.isValidObjectId(decoded.id)
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Not authorized. Invalid or expired token."
+            });
+        }
 
         const user = await User.findById(decoded.id).select("-password");
 

@@ -71,8 +71,8 @@ const createUser = async (req, res, next) => {
             });
         }
 
+        // Admin can create only Project Managers and Team Members.
         const allowedRoles = [
-            "Admin",
             "Project Manager",
             "Team Member"
         ];

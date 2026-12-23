@@ -1,4 +1,6 @@
 
+import SearchBar from "../common/SearchBar";
+
 function TaskFilters({
   search,
   status,
@@ -10,16 +12,12 @@ function TaskFilters({
   return (
     <div className="row g-3 mb-4 align-items-end">
       <div className="col-12 col-md-4">
-        <label className="form-label fw-semibold">
-          Search Tasks
-        </label>
-
-        <input
-          type="text"
-          className="form-control"
+        <SearchBar
+          id="taskSearch"
+          label="Search Tasks"
           placeholder="Search by task title..."
           value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
+          onChange={onSearchChange}
         />
       </div>
 

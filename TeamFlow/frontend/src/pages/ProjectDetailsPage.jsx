@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ConfirmationModal from "../components/common/ConfirmationModal";
+import DetailsPanel from "../components/common/DetailsPanel";
 import useAuth from "../hooks/useAuth";
 
 import {
@@ -196,60 +197,18 @@ function ProjectDetailsPage() {
           loading={saving}
         />
       ) : (
-        <div className="dashboard-panel shadow-lg p-4 mb-4">
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 className="fw-semibold mb-0 text-break">
-              {project.projectName}
-            </h5>
-
-            <div className="d-flex flex-wrap gap-1">
-              {project.status !== "Not Started" && (
-                <span className="badge bg-secondary">
-                  {project.status}
-                </span>
-              )}
-
-              {isOverdue && (
-                <span className="badge bg-danger">
-                  Overdue
-                </span>
-              )}
-            </div>
-          </div>
-
-          <hr className="my-3" />
-
-          <p className="dashboard-muted mb-3">
-            {project.description || "No description provided."}
-          </p>
-
-          <h6 className="fw-semibold mb-3">Project Details</h6>
-
-          <div className="row g-3">
-            {details.map(([label, value]) => (
-              <div className="col-12 col-md-6" key={label}>
-                <p className="dashboard-muted small mb-1">{label}</p>
-                <p className="fw-semibold mb-0 text-break">{value}</p>
-              </div>
-            ))}
-          </div>
-
-          {isManager && (
-            <>
-              <hr className="my-3" />
-
-              <div className="d-flex flex-wrap gap-2">
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setEditing(true)}
-                  disabled={saving}
-                >
-                  Edit Project
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        <DetailsPanel
+          title={project.projectName}
+          status={project.status}
+          showStatus={project.status !== "Not Started"}
+          overdue={Boolean(isOverdue)}
+          description={project.description}
+          details={details}
+          canEdit={isManager}
+          onEdit={() => setEditing(true)}
+          editButtonText="Edit Project"
+          editDisabled={saving}
+        />
       )}
 
       {!isTeamMember && !editing && (

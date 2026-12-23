@@ -11,6 +11,7 @@ import { getProjectMembers } from "../services/memberService";
 import useTaskComments from "../hooks/useTaskComments";
 import TaskComments from "../components/tasks/TaskComments";
 import TaskForm from "../components/tasks/TaskForm";
+import DetailsPanel from "../components/common/DetailsPanel";
 
 function TaskDetailsPage() {
   const { id } = useParams();
@@ -125,55 +126,17 @@ function TaskDetailsPage() {
           loading={saving}
         />
       ) : (
-        <div className="dashboard-panel shadow-lg p-4 mb-4">
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5 className="fw-semibold text-primary mb-0 text-break">
-              {task.title}
-            </h5>
-
-            <span className="badge bg-secondary align-self-start">
-              {task.status}
-            </span>
-          </div>
-
-          <hr className="my-3" />
-
-          <p className="dashboard-muted mb-3">
-            {task.description || "No description provided."}
-          </p>
-
-          <h6 className="fw-semibold mb-3">Task Details</h6>
-
-          <div className="row g-3">
-            {details.map(([label, value]) => (
-              <div className="col-12 col-md-6" key={label}>
-                <p className="dashboard-muted small mb-1">
-                  {label}
-                </p>
-
-                <p className="fw-semibold mb-0 text-break">
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {isManager && (
-            <>
-              <hr className="my-3" />
-
-              <div className="d-flex flex-wrap gap-2">
-                <button
-                  className="btn btn-primary"
-                  onClick={handleEdit}
-                  disabled={saving}
-                >
-                  Edit Task
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        <DetailsPanel
+          title={task.title}
+          titleClassName="fw-semibold text-primary mb-0 text-break"
+          status={task.status}
+          description={task.description}
+          details={details}
+          canEdit={isManager}
+          onEdit={handleEdit}
+          editButtonText="Edit Task"
+          editDisabled={saving}
+        />
       )}
 
       {!editing && (

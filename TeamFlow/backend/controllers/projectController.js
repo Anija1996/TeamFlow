@@ -11,12 +11,11 @@ const getTeamMemberProjectIds = async (userId) => {
         removedAt: null
     }).select("projectId");
 
-    return Task.distinct("projectId", {
-        assignedTo: userId,
-        projectId: {
-            $in: memberships.map(member => member.projectId)
-        }
-    });
+    return [
+        ...new Set(
+            memberships.map(member => member.projectId.toString())
+        )
+    ];
 };
 
 const validateProjectDates = (startDate, originalDeadline, currentDeadline) => {
@@ -66,7 +65,7 @@ const createProject = async (req, res, next) => {
             currentDeadline: currentEnd
         });
 
-            await ActivityLog.create({
+        await ActivityLog.create({
             projectId: project._id,
             performedBy: req.user._id,
             activityType: "PROJECT_CREATED",

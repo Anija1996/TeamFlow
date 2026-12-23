@@ -65,10 +65,12 @@ function KanbanBoard({
                             {task.projectId?.projectName || "-"}
                           </p>
 
-                          <p className="small mb-2">
-                            <strong>Assigned to:</strong>{" "}
-                            {task.assignedTo?.name || "Unassigned"}
-                          </p>
+                          {!canUpdateStatus && (
+                              <p className="small mb-2">
+                              <strong>Assigned to:</strong>{" "}
+                              {task.assignedTo?.name || "Unassigned"}
+                            </p>
+                          )}
 
                           <div className="d-flex justify-content-between align-items-center mb-3">
                             <span

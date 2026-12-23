@@ -130,7 +130,11 @@ const getTeamMemberDashboard = async (req, res, next) => {
             removedAt: null
         }).select("projectId");
 
-        const projectIds = memberships.map(member => member.projectId);
+        const projectIds = [
+            ...new Set(
+                memberships.map(member => member.projectId.toString())
+            )
+        ];
 
         const taskFilter = {
             assignedTo: req.user._id,
@@ -142,8 +146,7 @@ const getTeamMemberDashboard = async (req, res, next) => {
             todoTasks,
             inProgressTasks,
             completedTasks,
-            overdueTasks,
-            assignedProjectIds
+            overdueTasks
         ] = await Promise.all([
             Task.countDocuments(taskFilter),
             Task.countDocuments({
@@ -162,8 +165,7 @@ const getTeamMemberDashboard = async (req, res, next) => {
                 ...taskFilter,
                 currentDeadline: { $lt: new Date() },
                 status: { $ne: "Completed" }
-            }),
-            Task.distinct("projectId", taskFilter)
+            })
         ]);
 
         res.status(200).json({
@@ -177,7 +179,7 @@ const getTeamMemberDashboard = async (req, res, next) => {
                     completed: completedTasks
                 },
                 overdueTasks,
-                totalProjects: assignedProjectIds.length
+                totalProjects: projectIds.length
             }
         });
     } catch (error) {

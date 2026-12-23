@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import ConfirmationModal from "../components/common/ConfirmationModal";
 import DetailsPanel from "../components/common/DetailsPanel";
 import useAuth from "../hooks/useAuth";
+import { formatDisplayDate } from "../utils/dateUtils";
 
 import {
   getProjectById,
@@ -66,9 +67,6 @@ function ProjectDetailsPage() {
   useEffect(() => {
     loadProject();
   }, [loadProject]);
-
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -157,7 +155,9 @@ function ProjectDetailsPage() {
     }
   };
 
-  if (loading) return <p className="p-4">Loading project details...</p>;
+  if (loading) {
+    return <p className="p-4">Loading project details...</p>;
+  }
 
   if (!project) {
     return (
@@ -175,9 +175,9 @@ function ProjectDetailsPage() {
 
   const details = [
     ["Project Manager", project.projectManager?.name || "-"],
-    ["Start Date", formatDate(project.startDate)],
-    ["Original Deadline", formatDate(project.originalDeadline)],
-    ["Current Deadline", formatDate(project.currentDeadline)]
+    ["Start Date", formatDisplayDate(project.startDate)],
+    ["Original Deadline", formatDisplayDate(project.originalDeadline)],
+    ["Current Deadline", formatDisplayDate(project.currentDeadline)]
   ];
 
   return (

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { formatDisplayDate } from "../../utils/dateUtils";
 
 function ProjectMembers({
   members,
@@ -74,11 +75,7 @@ function ProjectMembers({
                   <td>{member.userId?.name || "-"}</td>
                   <td>{member.userId?.email || "-"}</td>
                   <td>{member.userId?.designation || "-"}</td>
-                  <td>
-                    {member.assignedAt
-                      ? new Date(member.assignedAt).toLocaleDateString("en-IN")
-                      : "-"}
-                  </td>
+                  <td>{formatDisplayDate(member.assignedAt)}</td>
 
                   {isManager && (
                     <td>

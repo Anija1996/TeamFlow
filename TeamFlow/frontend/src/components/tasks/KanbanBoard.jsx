@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import { formatDisplayDate } from "../../utils/dateUtils";
 
 const statuses = ["To Do", "In Progress", "Completed"];
 
@@ -12,9 +13,6 @@ function KanbanBoard({
 }) {
   const canUpdateStatus = role === "Team Member";
   const canManage = role === "Project Manager";
-
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
 
   const getPriorityClass = (priority) => {
     if (priority === "High") return "bg-danger";
@@ -66,7 +64,7 @@ function KanbanBoard({
                           </p>
 
                           {!canUpdateStatus && (
-                              <p className="small mb-2">
+                            <p className="small mb-2">
                               <strong>Assigned to:</strong>{" "}
                               {task.assignedTo?.name || "Unassigned"}
                             </p>
@@ -80,7 +78,7 @@ function KanbanBoard({
                             </span>
 
                             <span className="small text-muted">
-                              Due: {formatDate(task.currentDeadline)}
+                              Due: {formatDisplayDate(task.currentDeadline)}
                             </span>
                           </div>
 

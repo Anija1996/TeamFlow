@@ -1,10 +1,8 @@
 
 import { Link } from "react-router-dom";
+import { formatDisplayDate } from "../../utils/dateUtils";
 
 function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
-
   if (!tasks.length) {
     return <p className="text-muted">No tasks found.</p>;
   }
@@ -34,8 +32,11 @@ function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
                 >
                   {task.title}
                 </Link>
+
                 {task.description && (
-                  <p className="text-muted small mb-0">{task.description}</p>
+                  <p className="text-muted small mb-0">
+                    {task.description}
+                  </p>
                 )}
               </td>
 
@@ -56,7 +57,7 @@ function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
                 </span>
               </td>
 
-              <td>{formatDate(task.currentDeadline)}</td>
+              <td>{formatDisplayDate(task.currentDeadline)}</td>
 
               <td>
                 {role === "Team Member" ? (
@@ -72,7 +73,9 @@ function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
                     <option value="Completed">Completed</option>
                   </select>
                 ) : (
-                  <span className="badge bg-secondary">{task.status}</span>
+                  <span className="badge bg-secondary">
+                    {task.status}
+                  </span>
                 )}
               </td>
 
@@ -85,6 +88,7 @@ function TaskTable({ tasks, role, onEdit, onDelete, onStatusChange }) {
                     >
                       Edit
                     </button>
+
                     <button
                       className="btn btn-sm btn-outline-danger"
                       onClick={() => onDelete(task._id)}

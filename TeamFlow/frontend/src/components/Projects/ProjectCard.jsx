@@ -1,10 +1,8 @@
 
 import { Link } from "react-router-dom";
+import { formatDisplayDate } from "../../utils/dateUtils";
 
 function ProjectCard({ project, isManager, onDelete }) {
-  const formatDate = (date) =>
-    date ? new Date(date).toLocaleDateString("en-IN") : "-";
-
   return (
     <div className="card h-100 shadow-sm p-3">
       <div className="d-flex justify-content-between align-items-start gap-2">
@@ -33,12 +31,12 @@ function ProjectCard({ project, isManager, onDelete }) {
 
         <p className="small mb-2">
           <strong>Start Date:</strong>{" "}
-          {formatDate(project.startDate)}
+          {formatDisplayDate(project.startDate)}
         </p>
 
         <p className="small mb-0">
           <strong>Deadline:</strong>{" "}
-          {formatDate(project.currentDeadline)}
+          {formatDisplayDate(project.currentDeadline)}
         </p>
       </div>
 

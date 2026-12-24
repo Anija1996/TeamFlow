@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -128,6 +127,20 @@ function DashboardPage() {
   const stats = cards[user?.role] || [];
   const isTeamMember = user?.role === "Team Member";
 
+  const recentProjects = [...projects]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    )
+    .slice(0, 3);
+
+  const recentTasks = [...tasks]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    )
+    .slice(0, 3);
+
   const taskCounts = tasks.reduce(
     (counts, task) => {
       if (task.status === "To Do") counts.todo++;
@@ -186,6 +199,13 @@ function DashboardPage() {
     };
   });
 
+  const recentWorkload = [...workload]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    )
+    .slice(0, 3);
+
   return (
     <div className="container-fluid py-4 px-3">
       <div className="mb-4">
@@ -215,7 +235,7 @@ function DashboardPage() {
             <section className="dashboard-panel h-100">
               <div className="dashboard-panel-heading">
                 <h5>Task Summary</h5>
-                <Link to="/tasks">View all</Link>
+                <Link to="/tasks">View All</Link>
               </div>
 
               {tasks.length === 0 ? (
@@ -225,28 +245,34 @@ function DashboardPage() {
                   <p>Your assigned tasks will appear here.</p>
                 </div>
               ) : (
-                <div className="dashboard-project-list">
-                  {tasks.slice(0, 4).map((task) => (
-                    <Link
-                      to={`/tasks/${task._id}`}
-                      className="dashboard-project-item"
-                      key={task._id}
-                    >
-                      <div>
-                        <strong>{task.title}</strong>
-                        <span>{task.status}</span>
-                      </div>
-                      <span className="dashboard-project-arrow">›</span>
-                    </Link>
-                  ))}
-                </div>
+                <>
+                  <div className="dashboard-project-list">
+                    {recentTasks.map((task) => (
+                      <Link
+                        to={`/tasks/${task._id}`}
+                        className="dashboard-project-item"
+                        key={task._id}
+                      >
+                        <div>
+                          <strong>{task.title}</strong>
+                          <span>{task.status}</span>
+                        </div>
+                        <span className="dashboard-project-arrow">›</span>
+                      </Link>
+                    ))}
+                  </div>
+
+                </>
               )}
             </section>
           </div>
 
           <div className="col-12 col-lg-5">
             <section className="dashboard-panel dashboard-bottom-panel h-100">
-              <h5>Task Workload</h5>
+              <div className="dashboard-panel-heading">
+                <h5>Task Workload</h5>
+                <Link to="/tasks">View All</Link>
+              </div>
 
               {tasks.length === 0 ? (
                 <div className="dashboard-empty">
@@ -256,30 +282,26 @@ function DashboardPage() {
                   </p>
                 </div>
               ) : (
-                <div className="dashboard-workload-list">
-                  {[
-                    { label: "High Priority", value: taskCounts.high },
-                    { label: "Medium Priority", value: taskCounts.medium },
-                    { label: "Low Priority", value: taskCounts.low },
-                    {
-                      label: "Overdue Tasks",
-                      value: taskCounts.overdue,
-                      danger: true
-                    }
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="d-flex justify-content-between align-items-center border-bottom py-3"
-                    >
-                      <span className={item.danger ? "text-danger" : ""}>
-                        {item.label}
-                      </span>
-                      <strong className={item.danger ? "text-danger" : ""}>
-                        {item.value}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="dashboard-workload-list">
+                    {recentTasks.map((task) => (
+                      <Link
+                        to={`/tasks/${task._id}`}
+                        className="dashboard-project-item"
+                        key={task._id}
+                      >
+                        <div>
+                          <strong>{task.title}</strong>
+                          <span>
+                            {task.priority} Priority · {task.status}
+                          </span>
+                        </div>
+                        <span className="dashboard-project-arrow">›</span>
+                      </Link>
+                    ))}
+                  </div>
+
+                </>
               )}
             </section>
           </div>
@@ -290,7 +312,7 @@ function DashboardPage() {
             <section className="dashboard-panel h-100">
               <div className="dashboard-panel-heading">
                 <h5>Project Summary</h5>
-                <Link to="/projects">View all</Link>
+                <Link to="/projects">View All</Link>
               </div>
 
               {projects.length === 0 ? (
@@ -300,28 +322,34 @@ function DashboardPage() {
                   <p>Projects assigned to you will appear here.</p>
                 </div>
               ) : (
-                <div className="dashboard-project-list">
-                  {projects.slice(0, 4).map((project) => (
-                    <Link
-                      to={`/projects/${project._id}`}
-                      className="dashboard-project-item"
-                      key={project._id}
-                    >
-                      <div>
-                        <strong>{project.projectName}</strong>
-                        <span>{project.status}</span>
-                      </div>
-                      <span className="dashboard-project-arrow">›</span>
-                    </Link>
-                  ))}
-                </div>
+                <>
+                  <div className="dashboard-project-list">
+                    {recentProjects.map((project) => (
+                      <Link
+                        to={`/projects/${project._id}`}
+                        className="dashboard-project-item"
+                        key={project._id}
+                      >
+                        <div>
+                          <strong>{project.projectName}</strong>
+                          <span>{project.status}</span>
+                        </div>
+                        <span className="dashboard-project-arrow">›</span>
+                      </Link>
+                    ))}
+                  </div>
+
+                </>
               )}
             </section>
           </div>
 
           <div className="col-12 col-lg-5">
             <section className="dashboard-panel dashboard-bottom-panel h-100">
-              <h5>Project Workload</h5>
+              <div className="dashboard-panel-heading">
+                <h5>Project Workload</h5>
+                <Link to="/projects">View All</Link>
+              </div>
 
               {workload.length === 0 ? (
                 <div className="dashboard-empty">
@@ -331,55 +359,58 @@ function DashboardPage() {
                   </p>
                 </div>
               ) : (
-                <div className="dashboard-workload-list">
-                  {workload.slice(0, 5).map((item) => (
-                    <div className="dashboard-workload-item" key={item._id}>
-                      <div className="d-flex justify-content-between align-items-start mb-2">
-                        <div>
-                          <strong>{item.projectName}</strong>
-                          <div className="dashboard-muted">
-                            {item.total} Tasks
+                <>
+                  <div className="dashboard-workload-list">
+                    {recentWorkload.map((item) => (
+                      <div className="dashboard-workload-item" key={item._id}>
+                        <div className="d-flex justify-content-between align-items-start mb-2">
+                          <div>
+                            <strong>{item.projectName}</strong>
+                            <div className="dashboard-muted">
+                              {item.total} Tasks
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="d-flex justify-content-between mb-3">
+                          <small className="dashboard-muted">
+                            {item.progress}% Completed
+                          </small>
+                          <small className="dashboard-muted">
+                            {item.status}
+                          </small>
+                        </div>
+
+                        <div className="row g-2">
+                          <div className="col-4">
+                            <small className="dashboard-muted d-block">
+                              <span className="legend-dot completed-dot" />
+                              Completed
+                            </small>
+                            <strong>{item.completed}</strong>
+                          </div>
+
+                          <div className="col-4">
+                            <small className="dashboard-muted d-block">
+                              <span className="legend-dot progress-dot" />
+                              In Progress
+                            </small>
+                            <strong>{item.inProgress}</strong>
+                          </div>
+
+                          <div className="col-4">
+                            <small className="dashboard-muted d-block">
+                              <span className="legend-dot todo-dot" />
+                              Pending
+                            </small>
+                            <strong>{item.pending}</strong>
                           </div>
                         </div>
                       </div>
+                    ))}
+                  </div>
 
-                      <div className="d-flex justify-content-between mb-3">
-                        <small className="dashboard-muted">
-                          {item.progress}% Completed
-                        </small>
-                        <small className="dashboard-muted">
-                          {item.status}
-                        </small>
-                      </div>
-
-                      <div className="row g-2">
-                        <div className="col-4">
-                          <small className="dashboard-muted d-block">
-                            <span className="legend-dot completed-dot" />
-                            Completed
-                          </small>
-                          <strong>{item.completed}</strong>
-                        </div>
-
-                        <div className="col-4">
-                          <small className="dashboard-muted d-block">
-                            <span className="legend-dot progress-dot" />
-                            In Progress
-                          </small>
-                          <strong>{item.inProgress}</strong>
-                        </div>
-
-                        <div className="col-4">
-                          <small className="dashboard-muted d-block">
-                            <span className="legend-dot todo-dot" />
-                            Pending
-                          </small>
-                          <strong>{item.pending}</strong>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                </>
               )}
             </section>
           </div>

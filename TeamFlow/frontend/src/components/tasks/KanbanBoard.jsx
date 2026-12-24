@@ -39,12 +39,7 @@ function KanbanBoard({
   };
 
   const renderTaskCard = (task, isOverdue = false) => (
-    <div
-      className={`card shadow-sm flex-shrink-0 ${
-        isOverdue ? "opacity-50" : ""
-      }`}
-      key={task._id}
-    >
+    <div className="card shadow-sm flex-shrink-0">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h6 className="fw-semibold mb-0">{task.title}</h6>

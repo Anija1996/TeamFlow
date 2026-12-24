@@ -61,10 +61,10 @@ function ProjectMembers({
             <table className="table table-hover align-middle">
               <thead className="table-light">
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone Number</th>
-                  <th>Designation</th>
+                  <th className="w-25 text-center">Name</th>
+                  <th className="w-25 text-center">Email</th>
+                  <th className="w-25 text-center">Phone Number</th>
+                  <th className="w-25 text-center">Designation</th>
                   {isManager && <th>Action</th>}
                 </tr>
               </thead>
@@ -72,11 +72,10 @@ function ProjectMembers({
               <tbody>
                 {members.map((member) => (
                   <tr key={member._id}>
-                    <td>{member.userId?.name || "-"}</td>
-                    <td>{member.userId?.email || "-"}</td>
-                    <td>{member.userId?.phone || "-"}</td>
-                    <td>{member.userId?.designation || "-"}</td>
-
+                    <td className="w-25 text-center">{member.userId?.name || "-"}</td>
+                    <td className="w-25 text-center">{member.userId?.email || "-"}</td>
+                    <td className="w-25 text-center">{member.userId?.phone || "-"}</td>
+                    <td className="w-25 text-center">{member.userId?.designation || "-"}</td>
                     {isManager && (
                       <td>
                         <button

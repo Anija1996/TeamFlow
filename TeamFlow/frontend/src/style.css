@@ -1170,9 +1170,3 @@ body {
   min-height: 500px;
 }
 
-.teamflow-main .kanban-project-list > .project-card {
-  height: 300px !important;
-  min-height: 300px;
-  max-height: 300px;
-  flex: 0 0 300px;
-}

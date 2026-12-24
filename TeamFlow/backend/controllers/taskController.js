@@ -257,7 +257,7 @@ const getTaskById = async (req, res, next) => {
         if (req.user.role === "Project Manager") {
             if (
                 !task.projectId.projectManager ||
-                task.projectId.projectManager.toString() !== req.user._id.toString()
+                task.projectId.projectManager._id.toString() !== req.user._id.toString()
             ) {
                 return res.status(403).json({
                     success: false,

@@ -55,6 +55,11 @@ function TaskForm({
       return;
     }
 
+    if (!formData.description.trim()) {
+      setError("Task description cannot be empty.");
+      return;
+    }
+
     if (!formData.originalDeadline) {
       setError("Please select an original deadline.");
       return;
@@ -99,7 +104,7 @@ function TaskForm({
         <label className="form-label fw-semibold text-dark">Project</label>
         <select
           name="projectId"
-          className="form-select"
+          className="form-control"
           value={formData.projectId}
           onChange={handleChange}
           disabled={Boolean(initialData)}
@@ -133,6 +138,7 @@ function TaskForm({
           rows="3"
           value={formData.description}
           onChange={handleChange}
+          required
         />
       </div>
 

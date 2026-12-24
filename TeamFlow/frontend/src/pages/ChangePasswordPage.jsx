@@ -3,16 +3,6 @@ import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { changePassword } from "../services/authService";
 
-function isStrongPassword(password) {
-  return (
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password) &&
-    /[0-9]/.test(password) &&
-    /[^A-Za-z0-9]/.test(password)
-  );
-}
-
 function ChangePasswordPage() {
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -24,12 +14,28 @@ function ChangePasswordPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  const checks = [
+    newPassword.length >= 8,
+    /[A-Z]/.test(newPassword),
+    /[a-z]/.test(newPassword),
+    /[0-9]/.test(newPassword),
+    /[^A-Za-z0-9]/.test(newPassword)
+  ];
+
+  const score = checks.filter(Boolean).length;
+
+  const strength =
+    score <= 2 ? "Weak" : score <= 4 ? "Medium" : "Strong";
+
+  const match = confirmPassword && newPassword === confirmPassword;
+  const mismatch = confirmPassword && newPassword !== confirmPassword;
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     setMessage("");
 
-    if (!isStrongPassword(newPassword)) {
+    if (score !== 5) {
       setError(
         "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character."
       );
@@ -42,9 +48,7 @@ function ChangePasswordPage() {
     }
 
     if (currentPassword === newPassword) {
-      setError(
-        "New password must be different from your current password."
-      );
+      setError("New password must be different from your current password.");
       return;
     }
 
@@ -72,14 +76,13 @@ function ChangePasswordPage() {
       <div className="row justify-content-center">
         <div className="col-12 col-sm-10 col-md-8 col-lg-7 col-xl-6">
           <div className="dashboard-panel shadow-lg p-4">
-
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-              <div className="mb-4">
-        <h3 className="fw-bold mb-1">Change Password</h3>
-        <p className="text-muted mb-0">
-          Reset Your Password Here.
-        </p>
-      </div>
+              <div>
+                <h3 className="page-heading fw-semibold mb-1">Change Password</h3>
+                <p className="text-muted mb-0">
+                  Reset Your Password Here.
+                </p>
+              </div>
 
               <button
                 type="button"
@@ -107,10 +110,7 @@ function ChangePasswordPage() {
 
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
-                <label
-                  htmlFor="current-password"
-                  className="form-label"
-                >
+                <label htmlFor="current-password" className="form-label">
                   Current Password
                 </label>
 
@@ -128,10 +128,7 @@ function ChangePasswordPage() {
               </div>
 
               <div className="mb-3">
-                <label
-                  htmlFor="new-password"
-                  className="form-label"
-                >
+                <label htmlFor="new-password" className="form-label">
                   New Password
                 </label>
 
@@ -147,17 +144,34 @@ function ChangePasswordPage() {
                   required
                 />
 
+                {newPassword && (
+                  <div className="mt-2">
+                    <small className="text-muted">
+                      Password strength:{" "}
+                    </small>
+
+                    <small
+                      className={`fw-semibold ${
+                        strength === "Weak"
+                          ? "text-danger"
+                          : strength === "Medium"
+                          ? "text-warning"
+                          : "text-success"
+                      }`}
+                    >
+                      {strength}
+                    </small>
+                  </div>
+                )}
+
                 <small className="dashboard-muted">
-                  At least 8 characters, including uppercase,
-                  lowercase, number and special character.
+                  At least 8 characters, including uppercase, lowercase,
+                  number and special character.
                 </small>
               </div>
 
               <div className="mb-4">
-                <label
-                  htmlFor="confirm-password"
-                  className="form-label"
-                >
+                <label htmlFor="confirm-password" className="form-label">
                   Confirm New Password
                 </label>
 
@@ -172,6 +186,18 @@ function ChangePasswordPage() {
                   autoComplete="new-password"
                   required
                 />
+
+                {mismatch && (
+                  <small className="text-danger d-block mt-2">
+                    Passwords do not match.
+                  </small>
+                )}
+
+                {match && (
+                  <small className="text-success d-block mt-2">
+                    Passwords match.
+                  </small>
+                )}
               </div>
 
               <div className="d-flex gap-2 flex-wrap">
@@ -193,7 +219,6 @@ function ChangePasswordPage() {
                 </button>
               </div>
             </form>
-
           </div>
         </div>
       </div>

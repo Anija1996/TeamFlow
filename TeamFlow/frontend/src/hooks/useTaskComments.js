@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getTaskComments,
@@ -12,7 +13,10 @@ export default function useTaskComments(taskId, token, user) {
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState("");
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteCommentId, setDeleteCommentId] = useState(null);
   const [error, setError] = useState("");
 
   const requestIdRef = useRef(0);
@@ -51,6 +55,7 @@ export default function useTaskComments(taskId, token, user) {
     setCommentText("");
     setEditingId(null);
     setEditText("");
+    setDeleteCommentId(null);
     setError("");
 
     loadComments();
@@ -67,7 +72,7 @@ export default function useTaskComments(taskId, token, user) {
 
     if (!cleanComment) return;
 
-    setSaving(true);
+    setAdding(true);
     setError("");
 
     try {
@@ -77,7 +82,7 @@ export default function useTaskComments(taskId, token, user) {
     } catch (error) {
       setError(error.message);
     } finally {
-      setSaving(false);
+      setAdding(false);
     }
   }
 
@@ -86,7 +91,7 @@ export default function useTaskComments(taskId, token, user) {
 
     if (!cleanComment) return;
 
-    setSaving(true);
+    setUpdating(true);
     setError("");
 
     try {
@@ -97,22 +102,24 @@ export default function useTaskComments(taskId, token, user) {
     } catch (error) {
       setError(error.message);
     } finally {
-      setSaving(false);
+      setUpdating(false);
     }
   }
 
-  async function handleDeleteComment(commentId) {
-    if (!window.confirm("Are you sure you want to delete this comment?")) {
-      return;
-    }
+  async function handleDeleteComment() {
+    if (!deleteCommentId) return;
 
+    setDeleting(true);
     setError("");
 
     try {
-      await deleteTaskComment(commentId, token);
+      await deleteTaskComment(deleteCommentId, token);
+      setDeleteCommentId(null);
       await loadComments();
     } catch (error) {
       setError(error.message);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -130,7 +137,11 @@ export default function useTaskComments(taskId, token, user) {
     editText,
     setEditText,
     loading,
-    saving,
+    adding,
+    updating,
+    deleting,
+    deleteCommentId,
+    setDeleteCommentId,
     error,
     handleAddComment,
     handleEditComment,

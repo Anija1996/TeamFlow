@@ -1,3 +1,4 @@
+
 import { formatDisplayDateTime } from "../../utils/dateUtils";
 
 function TaskComments({
@@ -9,7 +10,11 @@ function TaskComments({
   editText,
   setEditText,
   loading,
-  saving,
+  adding,
+  updating,
+  deleting,
+  deleteCommentId,
+  setDeleteCommentId,
   error,
   isAdmin,
   isCommentOwner,
@@ -22,12 +27,10 @@ function TaskComments({
   }
 
   const handleAdd = (event) => {
-    setCommentText(commentText.trim());
     onAdd(event);
   };
 
   const handleEdit = (commentId) => {
-    setEditText(editText.trim());
     onEdit(commentId);
   };
 
@@ -51,9 +54,9 @@ function TaskComments({
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={saving || !commentText.trim()}
+            disabled={adding || !commentText.trim()}
           >
-            {saving ? "Submitting..." : "Add Comment"}
+            {adding ? "Submitting..." : "Add Comment"}
           </button>
         </form>
       )}
@@ -85,9 +88,9 @@ function TaskComments({
                     type="button"
                     className="btn btn-sm btn-primary"
                     onClick={() => handleEdit(comment._id)}
-                    disabled={saving || !editText.trim()}
+                    disabled={updating || !editText.trim()}
                   >
-                    Save
+                    {updating ? "Saving..." : "Save"}
                   </button>
 
                   <button
@@ -97,6 +100,7 @@ function TaskComments({
                       setEditingId(null);
                       setEditText("");
                     }}
+                    disabled={updating}
                   >
                     Cancel
                   </button>
@@ -122,7 +126,7 @@ function TaskComments({
                     <button
                       type="button"
                       className="btn btn-sm btn-outline-danger"
-                      onClick={() => onDelete(comment._id)}
+                      onClick={() => setDeleteCommentId(comment._id)}
                     >
                       Delete
                     </button>
@@ -132,6 +136,62 @@ function TaskComments({
             )}
           </div>
         ))
+      )}
+
+      {deleteCommentId && (
+        <>
+          <div
+            className="modal fade show d-block"
+            tabIndex="-1"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="deleteCommentTitle"
+          >
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title" id="deleteCommentTitle">
+                    Delete Comment?
+                  </h5>
+
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setDeleteCommentId(null)}
+                    disabled={deleting}
+                    aria-label="Close"
+                  />
+                </div>
+
+                <div className="modal-body">
+                  Are you sure you want to delete this comment?
+                </div>
+
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setDeleteCommentId(null)}
+                    disabled={deleting}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={onDelete}
+                    disabled={deleting}
+                  >
+                    {deleting ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="modal-backdrop fade show"></div>
+        </>
       )}
     </div>
   );

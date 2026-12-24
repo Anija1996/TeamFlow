@@ -113,23 +113,18 @@ function ResetPasswordPage() {
             </div>
 
             {password && (
-              <div className="tf-password-strength">
-                <div className="d-flex justify-content-between">
-                  <span>Password strength</span>
-                  <span className={`tf-strength-${strength.toLowerCase()}`}>
-                    {strength}
-                  </span>
-                </div>
-
-                <div className="progress my-1" style={{ height: "5px" }}>
-                  <div
-                    className={`progress-bar tf-bar-${strength.toLowerCase()}`}
-                    style={{ width: `${score * 20}%` }}
-                  />
-                </div>
-
-                <small className="text-muted">
-                  Minimum 8 characters, uppercase, lowercase, number and special character.
+              <div className="mb-2">
+                <small className="text-muted">Password strength: </small>
+                <small
+                  className={`fw-semibold ${
+                    strength === "Weak"
+                      ? "text-danger"
+                      : strength === "Medium"
+                      ? "text-warning"
+                      : "text-success"
+                  }`}
+                >
+                  {strength}
                 </small>
               </div>
             )}

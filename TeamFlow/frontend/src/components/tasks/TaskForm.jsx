@@ -8,7 +8,6 @@ function getFormData(task) {
     description: task?.description || "",
     assignedTo: task?.assignedTo?._id || task?.assignedTo || "",
     priority: task?.priority || "Medium",
-    originalDeadline: formatDateInput(task?.originalDeadline),
     currentDeadline: formatDateInput(
       task?.currentDeadline || task?.originalDeadline
     )
@@ -67,13 +66,7 @@ function TaskForm({
       return;
     }
 
-    if (!initialData && !formData.originalDeadline) {
-      setError("Please select an original deadline.");
-      return;
-    }
-
-    const currentDeadline =
-      formData.currentDeadline || formData.originalDeadline;
+    const currentDeadline = formData.currentDeadline;
 
     if (!currentDeadline) {
       setError("Please select a current deadline.");
@@ -82,15 +75,6 @@ function TaskForm({
 
         if (!projectStartDate || !projectEndDate) {
       setError("Project date range is not available.");
-      return;
-    }
-
-    if (
-      !initialData &&
-      (formData.originalDeadline < projectStartDate ||
-        formData.originalDeadline > projectEndDate)
-    ) {
-      setError("Original deadline must be within the project date range.");
       return;
     }
 
@@ -112,7 +96,6 @@ function TaskForm({
 
     if (!initialData) {
       data.projectId = formData.projectId;
-      data.originalDeadline = formData.originalDeadline;
     }
 
     onSubmit(data);
@@ -204,24 +187,6 @@ function TaskForm({
             <option value="High">High</option>
           </select>
         </div>
-
-        {!initialData && (
-          <div className="col-md-6 mb-3">
-            <label className="form-label fw-semibold text-dark">
-              Original Deadline
-            </label>
-            <input
-              type="date"
-              name="originalDeadline"
-              className="form-control"
-              value={formData.originalDeadline}
-              onChange={handleChange}
-              min={projectStartDate}
-              max={projectEndDate}
-              required
-            />
-          </div>
-        )}
 
         <div className="col-md-6 mb-3">
           <label className="form-label fw-semibold text-dark">Current Deadline</label>

@@ -56,10 +56,10 @@ const createTask = async (req, res, next) => {
             description,
             assignedTo,
             priority,
-            originalDeadline
+            currentDeadline
         } = req.body;
 
-        if (!projectId || !title || !originalDeadline) {
+        if (!projectId || !title || !currentDeadline) {
             return res.status(400).json({
                 success: false,
                 message: "Project, title and deadline are required."
@@ -82,7 +82,7 @@ const createTask = async (req, res, next) => {
             });
         }
 
-        const deadline = new Date(originalDeadline);
+        const deadline = new Date(currentDeadline);
 
         if (
             isNaN(deadline.getTime()) ||
@@ -376,7 +376,6 @@ const updateTask = async (req, res, next) => {
             "description",
             "assignedTo",
             "priority",
-            "originalDeadline",
             "currentDeadline"
         ];
 
@@ -391,7 +390,6 @@ const updateTask = async (req, res, next) => {
             ? task.assignedTo.toString()
             : null;
 
-        const oldOriginalDeadline = task.originalDeadline;
         const oldCurrentDeadline = task.currentDeadline;
 
         if (req.body.assignedTo) {
@@ -422,9 +420,7 @@ const updateTask = async (req, res, next) => {
             }
         }
 
-        const originalDeadline = new Date(
-            req.body.originalDeadline ?? task.originalDeadline
-        );
+        const originalDeadline = task.originalDeadline;
 
         const currentDeadline = new Date(
             req.body.currentDeadline ?? task.currentDeadline
@@ -455,7 +451,6 @@ const updateTask = async (req, res, next) => {
             }
         });
 
-        task.originalDeadline = originalDeadline;
         task.currentDeadline = currentDeadline;
 
         await task.save();
@@ -480,27 +475,17 @@ const updateTask = async (req, res, next) => {
             });
         }
 
-        if (
-            oldOriginalDeadline.getTime() !== task.originalDeadline.getTime() ||
-            oldCurrentDeadline.getTime() !== task.currentDeadline.getTime()
-        ) {
+        if (oldCurrentDeadline.getTime() !== task.currentDeadline.getTime()) {
             await ActivityLog.create({
                 projectId: task.projectId,
                 taskId: task._id,
                 performedBy: req.user._id,
                 activityType: "TASK_DEADLINE_CHANGED",
                 description: `Task "${task.title}" deadline was changed.`,
-                oldValue: {
-                    originalDeadline: oldOriginalDeadline,
-                    currentDeadline: oldCurrentDeadline
-                },
-                newValue: {
-                    originalDeadline: task.originalDeadline,
-                    currentDeadline: task.currentDeadline
-                }
+                oldValue: oldCurrentDeadline,
+                newValue: task.currentDeadline
             });
         }
-
         res.status(200).json({
             success: true,
             message: "Task updated successfully.",

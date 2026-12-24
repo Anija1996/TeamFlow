@@ -20,9 +20,8 @@ function ProjectCard({ project, isManager, onDelete }) {
         {project.description || "No description provided."}
       </p>
 
-      <hr className="my-2" />
-
       <div className="mt-auto">
+        <hr className="my-2" />
 
         <p className="small mb-2">
           <strong>Start Date:</strong>{" "}

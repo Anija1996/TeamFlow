@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { formatDateInput } from "../../utils/dateUtils";
 
@@ -52,13 +51,8 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       return;
     }
 
-    if (!formData.startDate) {
-      setError("Please provide the project start date.");
-      return;
-    }
-
-    if (!isEditing && !formData.originalDeadline) {
-      setError("Please provide the project deadline.");
+    if (!formData.startDate || !formData.originalDeadline) {
+      setError("Please provide the project start date and deadline.");
       return;
     }
 
@@ -71,10 +65,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       return;
     }
 
-    if (
-      !isEditing &&
-      formData.originalDeadline < formData.startDate
-    ) {
+    if (formData.originalDeadline < formData.startDate) {
       setError("Original deadline cannot be before the start date.");
       return;
     }
@@ -123,7 +114,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
         </label>
         <input
           name="projectName"
-          className="form-control border-secondary"
+          className="form-control  border-secondary"
           value={formData.projectName}
           onChange={handleChange}
           required
@@ -161,26 +152,27 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           />
         </div>
 
-        {!isEditing && (
-          <div className="col-md-6 mb-3">
-            <label className="form-label fw-semibold text-dark">
-              Original Deadline
-            </label>
-            <input
-              type="date"
-              name="originalDeadline"
-              className="form-control border-secondary"
-              value={formData.originalDeadline}
-              onChange={handleChange}
-              min={
-                formData.startDate > today
+        <div className="col-md-6 mb-3">
+          <label className="form-label fw-semibold text-dark">
+            Original Deadline
+          </label>
+          <input
+            type="date"
+            name="originalDeadline"
+            className="form-control border-secondary"
+            value={formData.originalDeadline}
+            onChange={handleChange}
+            min={
+              isEditing
+                ? undefined
+                : formData.startDate > today
                   ? formData.startDate
                   : today
-              }
-              required
-            />
-          </div>
-        )}
+            }
+            disabled={isEditing}
+            required
+          />
+        </div>
 
         {isEditing && (
           <div className="col-md-6 mb-3">

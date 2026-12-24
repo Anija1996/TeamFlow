@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
@@ -97,11 +96,11 @@ function ProjectsPage() {
               onClick={() => setShowForm(!showForm)}
             >
               {showForm ? (
-                <i className="bi bi-x-lg me-1"></i>
-              ) : (
-                <i className="bi bi-plus-circle me-1"></i>
-              )}
-              {showForm ? "Close" : "Create Project"}
+                  <i className="bi bi-x-lg me-1"></i>
+                ) : (
+                  <i className="bi bi-plus-circle me-1"></i>
+                )}
+                {showForm ? "Close" : "Create Project"}
             </button>
           )}
         </div>
@@ -157,7 +156,10 @@ function ProjectsPage() {
             </p>
           </div>
         ) : projects.length > 0 ? (
-          <div className="row g-3 overflow-auto vh-100">
+          <div
+            className="row g-3 overflow-auto"
+            style={{ maxHeight: "600px" }}
+          >            
             {projects.map((project) => (
               <div
                 className="col-12 col-md-6 col-xl-4"

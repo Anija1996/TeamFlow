@@ -1169,7 +1169,9 @@ body {
   height: 500px !important;
   min-height: 500px;
 }
-
-.project-card {
-  height: 300px;
+.teamflow-main .card.project-card {
+  height: 300px !important;
+  min-height: 300px;
+  max-height: 300px;
+  flex-shrink: 0;
 }

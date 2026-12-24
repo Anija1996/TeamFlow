@@ -1155,3 +1155,11 @@ body {
 .page-heading {
   color: #C65D00;
 }
+
+/* Kanban Board Scrolling */
+
+.kanban-task-list {
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

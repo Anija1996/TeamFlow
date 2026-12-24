@@ -1164,3 +1164,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+.teamflow-main .card.kanban-column {
+  height: 500px !important;
+  min-height: 500px;
+}

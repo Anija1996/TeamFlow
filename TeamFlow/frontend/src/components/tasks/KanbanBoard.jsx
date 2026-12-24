@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import {
   formatDisplayDate,
@@ -48,7 +47,6 @@ function KanbanBoard({
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h6 className="fw-semibold mb-0">{task.title}</h6>
-
         </div>
 
         <p className="text-muted small mb-3">
@@ -138,8 +136,8 @@ function KanbanBoard({
 
         return (
           <div className="col-12 col-md-6" key={status}>
-            <div className="card shadow-sm h-100">
-              <div className="card-body">
+            <div className="card shadow-sm kanban-column">
+              <div className="card-body d-flex flex-column overflow-hidden">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h6 className="fw-semibold mb-0">{status}</h6>
 
@@ -153,7 +151,7 @@ function KanbanBoard({
                     No tasks in this column.
                   </p>
                 ) : (
-                  <div className="kanban-task-list d-flex flex-column gap-3">
+                  <div className="kanban-task-list d-flex flex-column flex-grow-1 gap-3">
                     {columnTasks.map((task) => renderTaskCard(task))}
                   </div>
                 )}
@@ -164,8 +162,8 @@ function KanbanBoard({
       })}
 
       <div className="col-12 col-md-6">
-        <div className="card shadow-sm h-100">
-          <div className="card-body">
+        <div className="card shadow-sm kanban-column">
+          <div className="card-body d-flex flex-column overflow-hidden">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h6 className="fw-semibold mb-0 text-danger">
                 Overdue
@@ -181,7 +179,7 @@ function KanbanBoard({
                 No overdue tasks.
               </p>
             ) : (
-              <div className="kanban-task-list d-flex flex-column gap-3">
+              <div className="kanban-task-list d-flex flex-column flex-grow-1 gap-3">
                 {overdueTasks.map((task) =>
                   renderTaskCard(task, true)
                 )}

@@ -168,7 +168,8 @@ function ProjectDetailsPage() {
   }
 
   const details = [
-        ["Start Date", formatDisplayDate(project.startDate)],
+    ["Project Manager", project.projectManager?.name || project.managerId?.name || "-"],
+    ["Start Date", formatDisplayDate(project.startDate)],
     ["Deadline", formatDisplayDate(project.currentDeadline)]
   ];
 

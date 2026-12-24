@@ -1,6 +1,4 @@
-
 import { useState } from "react";
-import { formatDisplayDate } from "../../utils/dateUtils";
 
 function ProjectMembers({
   members,
@@ -21,82 +19,81 @@ function ProjectMembers({
 
   return (
     <div>
-      {isManager && (
-        <div className="row g-2 align-items-end mb-3">
-          <div className="col-12 col-md-6 col-lg-5">
-            <label className="page-heading form-label fw-bold fs-5 ">Select Team Member</label>
+      <h4 className="page-heading fw-bold mb-4">Team Members</h4>
+        {isManager && (
+          <div className="row g-2 align-items-end mb-3">
+            <div className="col-12 col-md-6 col-lg-5">
+              <label className="page-heading form-label fw-bold fs-5 ">Select Team Member</label>
 
-            <select
-              className="form-select"
-              value={selectedUser}
-              onChange={(event) => setSelectedUser(event.target.value)}
-            >
-              <option value="">Select a team member</option>
+              <select
+                className="form-select"
+                value={selectedUser}
+                onChange={(event) => setSelectedUser(event.target.value)}
+              >
+                <option value="">Select a team member</option>
 
-              {availableMembers.map((user) => (
-                <option key={user._id} value={user._id}>
-                  {user.name} - {user.designation}
-                </option>
-              ))}
-            </select>
+                {availableMembers.map((user) => (
+                  <option key={user._id} value={user._id}>
+                    {user.name} - {user.designation}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-12 col-md-auto">
+              <button
+                className="btn btn-primary"
+                onClick={handleAdd}
+                disabled={!selectedUser || loading}
+              >
+                Add Member
+              </button>
+            </div>
           </div>
+        )}
 
-          <div className="col-12 col-md-auto">
-            <button
-              className="btn btn-primary"
-              onClick={handleAdd}
-              disabled={!selectedUser || loading}
-            >
-              Add Member
-            </button>
-          </div>
-        </div>
-      )}
-
-      {members.length === 0 ? (
-        <p className="text-muted mb-0">
-          No team members assigned yet.
-        </p>
-      ) : (
-        <div className="table-responsive">
-          <table className="table table-hover align-middle">
-            <thead className="table-light">
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone Number</th>
-                <th>Designation</th>
-                <th>Assigned Date</th>
-                {isManager && <th>Action</th>}
-              </tr>
-            </thead>
-
-            <tbody>
-              {members.map((member) => (
-                <tr key={member._id}>
-                  <td>{member.userId?.name || "-"}</td>
-                  <td>{member.userId?.email || "-"}</td>
-                  <td>{member.userId?.phone || "-"}</td>
-                  <td>{member.userId?.designation || "-"}</td>
-                  <td>{formatDisplayDate(member.assignedAt)}</td>
-
-                  {isManager && (
-                    <td>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => onRemove(member.userId?._id)}
-                        disabled={loading}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  )}
+        {members.length === 0 ? (
+          <p className="text-muted mb-0">
+            No team members assigned yet.
+          </p>
+        ) : (
+          <div className="table-responsive">
+            <table className="table table-hover align-middle">
+              <thead className="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone Number</th>
+                  <th>Designation</th>
+                  {isManager && <th>Action</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+
+              <tbody>
+                {members.map((member) => (
+                  <tr key={member._id}>
+                    <td>{member.userId?.name || "-"}</td>
+                    <td>{member.userId?.email || "-"}</td>
+                    <td>{member.userId?.phone || "-"}</td>
+                    <td>{member.userId?.designation || "-"}</td>
+
+                    {isManager && (
+                      <td>
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          onClick={() => onRemove(member.userId?._id)}
+                          disabled={loading}
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
     </div>
   );
 }

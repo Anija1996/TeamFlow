@@ -45,7 +45,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(formData.email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -62,8 +62,8 @@ function UserForm({ onSubmit, onCancel, loading }) {
       return;
     }
 
-    if (formData.phone && !/^\d{10}$/.test(formData.phone)) {
-      setError("Please enter a valid 10-digit phone number.");
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError("Phone number is required and must contain exactly 10 digits.");
       return;
     }
 
@@ -78,13 +78,14 @@ function UserForm({ onSubmit, onCancel, loading }) {
       ...userData,
       name: userData.name.trim(),
       email: userData.email.trim().toLowerCase(),
+      phone: userData.phone,
       designation: userData.designation.trim()
     });
   };
 
   return (
-    <div className="dashboard-panel shadow-lg p-4 mb-4">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div className="dashboard-panel shadow-lg p-4 p-md-5 mb-4">
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h5 className="fw-semibold mb-1">Create New User</h5>
           <p className="text-muted small mb-0">
@@ -173,9 +174,15 @@ function UserForm({ onSubmit, onCancel, loading }) {
               value={formData.phone}
               onChange={handleChange}
               maxLength={10}
+              minLength={10}
               inputMode="numeric"
-              placeholder="10-digit phone number"
+              pattern="[0-9]{10}"
+              placeholder="Enter 10-digit phone number"
+              required
             />
+            <small className="text-muted">
+              Exactly 10 digits are required.
+            </small>
           </div>
 
           <div className="col-12 col-md-6">
@@ -204,6 +211,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
               value={formData.designation}
               onChange={handleChange}
               placeholder="e.g. Frontend Developer"
+              required
             />
           </div>
         </div>

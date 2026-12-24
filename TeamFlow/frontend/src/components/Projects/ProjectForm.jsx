@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { formatDateInput } from "../../utils/dateUtils";
 
@@ -43,12 +44,17 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     setError("");
 
     if (!formData.projectName.trim()) {
-      setError("Project name cannot be empty.");
+      setError("Project title is required.");
+      return;
+    }
+
+    if (!formData.description.trim()) {
+      setError("Project description is required.");
       return;
     }
 
     if (!formData.startDate || !formData.originalDeadline) {
-      setError("Please provide all project dates.");
+      setError("Please provide the project start date and deadline.");
       return;
     }
 
@@ -123,6 +129,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           rows="3"
           value={formData.description}
           onChange={handleChange}
+          required
         />
       </div>
 

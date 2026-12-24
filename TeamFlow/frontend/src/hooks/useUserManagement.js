@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getUsers,
@@ -97,14 +98,15 @@ export default function useUserManagement(token, currentUserId) {
     }
   }
 
+  function clearMessage() {
+    setMessage("");
+  }
+
   const filteredUsers = useMemo(() => {
-    const searchText = search.toLowerCase();
+    const searchText = search.trim().toLowerCase();
 
     return users.filter((item) =>
-      item.name?.toLowerCase().includes(searchText) ||
-      item.email?.toLowerCase().includes(searchText) ||
-      item.role?.toLowerCase().includes(searchText) ||
-      item.designation?.toLowerCase().includes(searchText)
+      item.name?.toLowerCase().includes(searchText)
     );
   }, [users, search]);
 
@@ -117,6 +119,7 @@ export default function useUserManagement(token, currentUserId) {
     saving,
     error,
     message,
+    clearMessage,
     handleCreateUser,
     handleDeactivate,
     handleActivate,

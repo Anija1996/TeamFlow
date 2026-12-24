@@ -14,7 +14,7 @@ function SearchBar({
       <div className="input-group">
         <input
           id={id}
-          type="search"
+          type="text"
           className="form-control"
           placeholder={placeholder}
           value={value}

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import useAuth from "../hooks/useAuth";
 import useUserManagement from "../hooks/useUserManagement";
@@ -21,6 +22,7 @@ function UserManagementPage() {
     saving,
     error,
     message,
+    clearMessage,
     handleCreateUser,
     handleDeactivate,
     handleActivate
@@ -60,8 +62,8 @@ function UserManagementPage() {
 
   return (
     <div className="container-fluid py-4 px-3">
-      <div className="dashboard-panel shadow-lg p-4">
-        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div className="dashboard-panel shadow-lg p-4 p-md-5">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div>
             <h1 className="fw-semibold mb-1">
               User Management
@@ -75,7 +77,13 @@ function UserManagementPage() {
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary"
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              if (!showForm) {
+                clearMessage();
+              }
+
+              setShowForm(!showForm);
+            }}
           >
             <i className="bi bi-person-plus me-1"></i>
             {showForm ? "Close" : "Add User"}

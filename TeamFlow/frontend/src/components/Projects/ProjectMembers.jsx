@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { formatDisplayDate } from "../../utils/dateUtils";
 
@@ -24,6 +25,7 @@ function ProjectMembers({
         <div className="row g-2 align-items-end mb-3">
           <div className="col-12 col-md-6 col-lg-5">
             <label className="form-label">Select Team Member</label>
+
             <select
               className="form-select"
               value={selectedUser}
@@ -33,7 +35,7 @@ function ProjectMembers({
 
               {availableMembers.map((user) => (
                 <option key={user._id} value={user._id}>
-                  {user.name} - {user.email}
+                  {user.name} - {user.designation}
                 </option>
               ))}
             </select>
@@ -62,6 +64,7 @@ function ProjectMembers({
               <tr>
                 <th>Name</th>
                 <th>Email</th>
+                <th>Phone Number</th>
                 <th>Designation</th>
                 <th>Assigned Date</th>
                 {isManager && <th>Action</th>}
@@ -73,6 +76,7 @@ function ProjectMembers({
                 <tr key={member._id}>
                   <td>{member.userId?.name || "-"}</td>
                   <td>{member.userId?.email || "-"}</td>
+                  <td>{member.userId?.phone || "-"}</td>
                   <td>{member.userId?.designation || "-"}</td>
                   <td>{formatDisplayDate(member.assignedAt)}</td>
 

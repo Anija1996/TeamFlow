@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcrypt");
 const User = require("../models/userModel");
 const {
@@ -18,10 +19,10 @@ const createUser = async (req, res, next) => {
             designation
         } = req.body;
 
-        if (!name || !email || !password || !role) {
+        if (!name || !email || !password || !phone || !role) {
             return res.status(400).json({
                 success: false,
-                message: "Name, email, password and role are required."
+                message: "Name, email, password, phone number and role are required."
             });
         }
 
@@ -57,20 +58,15 @@ const createUser = async (req, res, next) => {
         }
 
         if (
-            phone !== undefined &&
-            phone !== null &&
-            (
-                typeof phone !== "string" ||
-                (phone.trim() !== "" && !isValidPhone(phone.trim()))
-            )
+            typeof phone !== "string" ||
+            !isValidPhone(phone.trim())
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide a valid 10-digit phone number."
+                message: "Phone number is required and must contain exactly 10 digits."
             });
         }
 
-        // Admin can create only Project Managers and Team Members.
         const allowedRoles = [
             "Project Manager",
             "Team Member"
@@ -84,8 +80,7 @@ const createUser = async (req, res, next) => {
         }
 
         const normalizedEmail = email.trim().toLowerCase();
-        const normalizedPhone =
-            typeof phone === "string" ? phone.trim() : "";
+        const normalizedPhone = phone.trim();
 
         const existingUser = await User.findOne({
             email: normalizedEmail
@@ -98,17 +93,15 @@ const createUser = async (req, res, next) => {
             });
         }
 
-        if (normalizedPhone) {
-            const existingPhone = await User.findOne({
-                phone: normalizedPhone
-            });
+        const existingPhone = await User.findOne({
+            phone: normalizedPhone
+        });
 
-            if (existingPhone) {
-                return res.status(409).json({
-                    success: false,
-                    message: "A user with this phone number already exists."
-                });
-            }
+        if (existingPhone) {
+            return res.status(409).json({
+                success: false,
+                message: "A user with this phone number already exists."
+            });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);

@@ -1,3 +1,4 @@
+
 function DetailsPanel({
   title,
   titleClassName = "fw-semibold mb-0 text-break",
@@ -9,10 +10,11 @@ function DetailsPanel({
   canEdit = false,
   onEdit,
   editButtonText = "Edit",
-  editDisabled = false
+  editDisabled = false,
+  paddingClassName = "p-4"
 }) {
   return (
-    <div className="dashboard-panel shadow-lg p-4 mb-4">
+    <div className={`dashboard-panel shadow-lg ${paddingClassName} mb-4`}>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h5 className={titleClassName}>
           {title}
@@ -43,7 +45,14 @@ function DetailsPanel({
 
       <div className="row g-3">
         {details.map(([label, value]) => (
-          <div className="col-12 col-md-6" key={label}>
+            <div
+                className={
+                    label === "Project Manager"
+                    ? "col-12"
+                    : "col-12 col-md-6"
+                }
+                key={label}
+            >
             <p className="dashboard-muted small mb-1">
               {label}
             </p>

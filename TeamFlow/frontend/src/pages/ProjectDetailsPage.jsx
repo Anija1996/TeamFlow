@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ConfirmationModal from "../components/common/ConfirmationModal";
@@ -170,13 +171,12 @@ function ProjectDetailsPage() {
   const details = [
     ["Project Manager", project.projectManager?.name || "-"],
     ["Start Date", formatDisplayDate(project.startDate)],
-    ["Original Deadline", formatDisplayDate(project.originalDeadline)],
-    ["Current Deadline", formatDisplayDate(project.currentDeadline)]
+    ["Deadline", formatDisplayDate(project.currentDeadline)]
   ];
 
   return (
     <div className="container-fluid py-4 px-3">
-      <Link to="/projects" className="btn btn-outline-secondary mb-3">
+      <Link to="/projects" className="btn btn-outline-secondary boder-0 mb-3">
         Back to Projects
       </Link>
 
@@ -202,13 +202,12 @@ function ProjectDetailsPage() {
           onEdit={() => setEditing(true)}
           editButtonText="Edit Project"
           editDisabled={saving}
+          paddingClassName="p-4 p-md-5"
         />
       )}
 
       {!isTeamMember && !editing && (
-        <div className="dashboard-panel shadow-lg p-4">
-          <h5 className="fw-semibold mb-3">Project Team</h5>
-
+<div className="dashboard-panel shadow-lg p-4 p-md-5  text-dark">
           <ProjectMembers
             members={members}
             availableMembers={availableMembers}

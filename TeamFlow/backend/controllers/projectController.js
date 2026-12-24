@@ -27,6 +27,7 @@ const validateProjectDates = (startDate, originalDeadline, currentDeadline) => {
     );
 };
 
+
 const createProject = async (req, res, next) => {
     try {
         const {
@@ -37,10 +38,18 @@ const createProject = async (req, res, next) => {
             currentDeadline
         } = req.body;
 
-        if (!projectName || !startDate || !originalDeadline || !currentDeadline) {
+        if (
+            typeof projectName !== "string" ||
+            !projectName.trim() ||
+            typeof description !== "string" ||
+            !description.trim() ||
+            !startDate ||
+            !originalDeadline ||
+            !currentDeadline
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide all required project details."
+                message: "Project title, description, start date and deadline are required."
             });
         }
 
@@ -56,8 +65,8 @@ const createProject = async (req, res, next) => {
         }
 
         const project = await Project.create({
-            projectName,
-            description,
+            projectName: projectName.trim(),
+            description: description.trim(),
             projectManager: req.user._id,
             startDate: start,
             originalDeadline: originalEnd,
@@ -80,6 +89,7 @@ const createProject = async (req, res, next) => {
         next(error);
     }
 };
+
 
 const getAllProjects = async (req, res, next) => {
     try {

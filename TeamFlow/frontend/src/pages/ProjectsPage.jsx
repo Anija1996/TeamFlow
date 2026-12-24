@@ -80,7 +80,7 @@ function ProjectsPage() {
 
   return (
     <div className="container-fluid py-4 px-3">
-      <div className="dashboard-panel shadow-lg p-4">
+      <div className="dashboard-panel shadow-lg p-4 p-md-5">
         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div className="mb-4">
             <h3 className="fw-bold mb-1">Projects</h3>
@@ -95,8 +95,12 @@ function ProjectsPage() {
               className="btn btn-sm btn-outline-secondary"
               onClick={() => setShowForm(!showForm)}
             >
-              <i className="bi bi-plus-circle me-1"></i>
-              {showForm ? "Close" : "Create Project"}
+              {showForm ? (
+                  <i className="bi bi-x-lg me-1"></i>
+                ) : (
+                  <i className="bi bi-plus-circle me-1"></i>
+                )}
+                {showForm ? "Close" : "Create Project"}
             </button>
           )}
         </div>

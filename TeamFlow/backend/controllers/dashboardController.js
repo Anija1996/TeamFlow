@@ -1,3 +1,4 @@
+
 const User = require("../models/userModel");
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
@@ -26,6 +27,10 @@ const getTodayStart = () => {
 
 const getAdminDashboard = async (req, res, next) => {
     try {
+        const employeeFilter = {
+            role: { $ne: "Admin" }
+        };
+
         const [
             totalUsers,
             activeUsers,
@@ -35,8 +40,11 @@ const getAdminDashboard = async (req, res, next) => {
             inProgressTasks,
             completedTasks
         ] = await Promise.all([
-            User.countDocuments(),
-            User.countDocuments({ isActive: true }),
+            User.countDocuments(employeeFilter),
+            User.countDocuments({
+                ...employeeFilter,
+                isActive: true
+            }),
             Project.countDocuments(),
             Task.countDocuments(),
             Task.countDocuments({ status: "To Do" }),

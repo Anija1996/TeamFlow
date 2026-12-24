@@ -142,6 +142,8 @@ function DashboardPage() {
     )
     .slice(0, 4);
 
+  const recentTeamMemberTasks = recentTasks.slice(0, 2);
+
   const taskCounts = tasks.reduce(
     (counts, task) => {
       if (task.status === "To Do") counts.todo++;
@@ -233,7 +235,7 @@ function DashboardPage() {
       {isTeamMember ? (
         <div className="row g-4 dashboard-section">
           <div className="col-12 col-lg-7">
-            <section className="dashboard-panel h-100">
+            <section className="dashboard-panel">
               <div className="dashboard-panel-heading">
                 <h5>Task Summary</h5>
                 <Link to="/tasks">View All</Link>
@@ -246,37 +248,71 @@ function DashboardPage() {
                   <p>Your assigned tasks will appear here.</p>
                 </div>
               ) : (
-              <div className="dashboard-workload-list">
-                <div className="row g-3">
-                  <div className="col-6">
-                    <div className="dashboard-workload-item">
-                      <span className="dashboard-muted">Low Priority</span>
-                      <h4 className="mb-0">{taskCounts.low}</h4>
-                    </div>
-                  </div>
+                <div className="dashboard-project-list">
+                  {recentTeamMemberTasks.map((task) => (
+                    <Link
+                      to={`/tasks/${task._id}`}
+                      className="dashboard-project-item"
+                      key={task._id}
+                    >
+                      <div>
+                        <strong>{task.title}</strong>
+                        <span>{task.status}</span>
+                      </div>
+                      <span className="dashboard-project-arrow">›</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
 
-                  <div className="col-6">
-                    <div className="dashboard-workload-item">
-                      <span className="dashboard-muted">Medium Priority</span>
-                      <h4 className="mb-0">{taskCounts.medium}</h4>
-                    </div>
-                  </div>
+          <div className="col-12 col-lg-5">
+            <section className="dashboard-panel dashboard-bottom-panel">
+              <div className="dashboard-panel-heading">
+                <h5>Task Workload</h5>
+                <Link to="/tasks">View All</Link>
+              </div>
 
-                  <div className="col-6">
-                    <div className="dashboard-workload-item">
-                      <span className="dashboard-muted">High Priority</span>
-                      <h4 className="mb-0">{taskCounts.high}</h4>
+              {tasks.length === 0 ? (
+                <div className="dashboard-empty">
+                  <div className="dashboard-workload-icon">✓</div>
+                  <p>
+                    Your task workload will appear here when tasks are assigned.
+                  </p>
+                </div>
+              ) : (
+                <div className="dashboard-workload-list">
+                  <div className="row g-3">
+                    <div className="col-6">
+                      <div className="dashboard-workload-item">
+                        <span className="dashboard-muted">Low Priority</span>
+                        <h4 className="mb-0">{taskCounts.low}</h4>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="col-6">
-                    <div className="dashboard-workload-item">
-                      <span className="dashboard-muted">Overdue Tasks</span>
-                      <h4 className="mb-0">{taskCounts.overdue}</h4>
+                    <div className="col-6">
+                      <div className="dashboard-workload-item">
+                        <span className="dashboard-muted">Medium Priority</span>
+                        <h4 className="mb-0">{taskCounts.medium}</h4>
+                      </div>
+                    </div>
+
+                    <div className="col-6">
+                      <div className="dashboard-workload-item">
+                        <span className="dashboard-muted">High Priority</span>
+                        <h4 className="mb-0">{taskCounts.high}</h4>
+                      </div>
+                    </div>
+
+                    <div className="col-6">
+                      <div className="dashboard-workload-item">
+                        <span className="dashboard-muted">Overdue Tasks</span>
+                        <h4 className="mb-0">{taskCounts.overdue}</h4>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
               )}
             </section>
           </div>

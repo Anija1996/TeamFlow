@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { formatDateInput } from "../../utils/dateUtils";
 
@@ -22,8 +21,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     originalDeadline: formatDateInput(initialData?.originalDeadline),
     currentDeadline: formatDateInput(
       initialData?.currentDeadline || initialData?.originalDeadline
-    ),
-    status: initialData?.status || "Not Started"
+    )
   });
 
   const [error, setError] = useState("");
@@ -111,10 +109,12 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="mb-3">
-        <label className="form-label">Project Name</label>
+        <label className="form-label fw-semibold text-dark">
+          Project Name
+        </label>
         <input
           name="projectName"
-          className="form-control"
+          className="form-control  border-secondary"
           value={formData.projectName}
           onChange={handleChange}
           required
@@ -122,10 +122,12 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       </div>
 
       <div className="mb-3">
-        <label className="form-label">Description</label>
+        <label className="form-label fw-semibold text-dark">
+          Description
+        </label>
         <textarea
           name="description"
-          className="form-control"
+          className="form-control border-secondary"
           rows="3"
           value={formData.description}
           onChange={handleChange}
@@ -133,29 +135,15 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
         />
       </div>
 
-      {isEditing && (
-        <div className="mb-3">
-          <label className="form-label">Project Status</label>
-          <select
-            name="status"
-            className="form-select"
-            value={formData.status}
-            onChange={handleChange}
-          >
-            <option value="Not Started">Not Started</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-          </select>
-        </div>
-      )}
-
       <div className="row">
         <div className="col-md-6 mb-3">
-          <label className="form-label">Start Date</label>
+          <label className="form-label fw-semibold text-dark">
+            Start Date
+          </label>
           <input
             type="date"
             name="startDate"
-            className="form-control"
+            className="form-control border-secondary"
             value={formData.startDate}
             onChange={handleChange}
             min={isEditing ? undefined : today}
@@ -165,11 +153,13 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label">Original Deadline</label>
+          <label className="form-label fw-semibold text-dark">
+            Original Deadline
+          </label>
           <input
             type="date"
             name="originalDeadline"
-            className="form-control"
+            className="form-control border-secondary"
             value={formData.originalDeadline}
             onChange={handleChange}
             min={
@@ -186,11 +176,13 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
 
         {isEditing && (
           <div className="col-md-6 mb-3">
-            <label className="form-label">Current Deadline</label>
+            <label className="form-label fw-semibold text-dark">
+              Current Deadline
+            </label>
             <input
               type="date"
               name="currentDeadline"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.currentDeadline}
               onChange={handleChange}
               min={formData.startDate}

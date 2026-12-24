@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const projectSchema = new mongoose.Schema(
@@ -30,8 +31,8 @@ const projectSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["Not Started", "In Progress", "Completed"],
-            default: "Not Started"
+            enum: ["To Do", "In Progress", "Completed"],
+            default: "To Do"
         },
         completedAt: {
             type: Date,

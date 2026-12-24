@@ -1,4 +1,3 @@
-
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
@@ -27,7 +26,6 @@ const validateProjectDates = (startDate, originalDeadline, currentDeadline) => {
         currentDeadline >= startDate
     );
 };
-
 
 const createProject = async (req, res, next) => {
     try {
@@ -90,7 +88,6 @@ const createProject = async (req, res, next) => {
         next(error);
     }
 };
-
 
 const getAllProjects = async (req, res, next) => {
     try {
@@ -237,9 +234,15 @@ const updateProject = async (req, res, next) => {
             "description",
             "startDate",
             "originalDeadline",
-            "currentDeadline",
-            "status"
+            "currentDeadline"
         ];
+
+        if (Object.keys(req.body).some(field => !allowedFields.includes(field))) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid project fields."
+            });
+        }
 
         const updates = {};
 
@@ -289,17 +292,10 @@ const updateProject = async (req, res, next) => {
             }
         }
 
-        const oldStatus = project.status;
         const oldDeadline = project.currentDeadline;
         const oldOriginalDeadline = project.originalDeadline;
 
         Object.assign(project, updates);
-
-        if (updates.status === "Completed" && oldStatus !== "Completed") {
-            project.completedAt = new Date();
-        } else if (updates.status && updates.status !== "Completed") {
-            project.completedAt = null;
-        }
 
         await project.save();
 

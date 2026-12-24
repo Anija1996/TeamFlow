@@ -1,3 +1,4 @@
+
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
@@ -14,6 +15,38 @@ const validateTaskDates = (originalDeadline, currentDeadline, project) => {
         currentDeadline >= originalDeadline &&
         currentDeadline <= project.currentDeadline
     );
+};
+
+const updateProjectStatus = async (projectId) => {
+    const tasks = await Task.find({ projectId }).select("status");
+    const project = await Project.findById(projectId);
+
+    if (!project) return;
+
+    let status = "To Do";
+
+    if (tasks.length > 0) {
+        const completedTasks = tasks.filter(
+            task => task.status === "Completed"
+        ).length;
+
+        const startedTasks = tasks.some(
+            task => task.status !== "To Do"
+        );
+
+        if (completedTasks === tasks.length) {
+            status = "Completed";
+        } else if (startedTasks) {
+            status = "In Progress";
+        }
+    }
+
+    project.status = status;
+    project.completedAt = status === "Completed"
+        ? project.completedAt || new Date()
+        : null;
+
+    await project.save();
 };
 
 const createTask = async (req, res, next) => {
@@ -121,6 +154,8 @@ const createTask = async (req, res, next) => {
                 newValue: assignedTo
             });
         }
+
+        await updateProjectStatus(projectId);
 
         res.status(201).json({
             success: true,
@@ -285,9 +320,7 @@ const updateTask = async (req, res, next) => {
                 });
             }
 
-            if (
-                Object.keys(req.body).some(field => field !== "status")
-            ) {
+            if (Object.keys(req.body).some(field => field !== "status")) {
                 return res.status(403).json({
                     success: false,
                     message: "You can update only the task status."
@@ -319,6 +352,8 @@ const updateTask = async (req, res, next) => {
                     newValue: task.status
                 });
             }
+
+            await updateProjectStatus(task.projectId);
 
             return res.status(200).json({
                 success: true,
@@ -353,10 +388,10 @@ const updateTask = async (req, res, next) => {
             });
         }
 
-        const oldStatus = task.status;
         const oldAssignee = task.assignedTo
             ? task.assignedTo.toString()
             : null;
+
         const oldOriginalDeadline = task.originalDeadline;
         const oldCurrentDeadline = task.currentDeadline;
 
@@ -413,16 +448,6 @@ const updateTask = async (req, res, next) => {
             });
         }
 
-        if (
-            req.body.status !== undefined &&
-            !["To Do", "In Progress", "Completed"].includes(req.body.status)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid task status."
-            });
-        }
-
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 task[field] = field === "assignedTo" && !req.body[field]
@@ -434,23 +459,7 @@ const updateTask = async (req, res, next) => {
         task.originalDeadline = originalDeadline;
         task.currentDeadline = currentDeadline;
 
-        task.completedAt = task.status === "Completed"
-            ? task.completedAt || new Date()
-            : null;
-
         await task.save();
-
-        if (oldStatus !== task.status) {
-            await ActivityLog.create({
-                projectId: task.projectId,
-                taskId: task._id,
-                performedBy: req.user._id,
-                activityType: "TASK_STATUS_CHANGED",
-                description: `Task "${task.title}" status changed from ${oldStatus} to ${task.status}.`,
-                oldValue: oldStatus,
-                newValue: task.status
-            });
-        }
 
         const newAssignee = task.assignedTo
             ? task.assignedTo.toString()
@@ -526,11 +535,15 @@ const deleteTask = async (req, res, next) => {
             });
         }
 
+        const projectId = task.projectId;
+
         await TaskComment.deleteMany({
             taskId: task._id
         });
 
         await task.deleteOne();
+
+        await updateProjectStatus(projectId);
 
         res.status(200).json({
             success: true,

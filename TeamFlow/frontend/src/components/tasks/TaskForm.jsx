@@ -87,16 +87,16 @@ function TaskForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="dashboard-panel shadow-lg p-4 mb-4"
+      className="dashboard-panel shadow-lg p-4 p-md-5 mb-4"
     >
-      <h5 className="fw-semibold mb-1">
+      <h5 className="fw-bold mb-4 page-heading">
         {initialData ? "Edit Task" : "Create New Task"}
       </h5>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="mb-3">
-        <label className="form-label">Project</label>
+        <label className="form-label fw-semibold text-dark">Project</label>
         <select
           name="projectId"
           className="form-select"
@@ -118,7 +118,7 @@ function TaskForm({
         <label className="form-label">Task Title</label>
         <input
           name="title"
-          className="form-control"
+          className="form-control  border-secondary"
           value={formData.title}
           onChange={handleChange}
           required
@@ -141,7 +141,7 @@ function TaskForm({
           <label className="form-label">Assign To</label>
           <select
             name="assignedTo"
-            className="form-select"
+            className="form-select  border-secondary"
             value={formData.assignedTo}
             onChange={handleChange}
           >

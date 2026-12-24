@@ -32,8 +32,8 @@ function TaskComments({
   };
 
   return (
-    <div className="dashboard-panel shadow-lg p-4 mt-4">
-      <h5 className="fw-semibold mb-3">Task Comments</h5>
+    <div className="dashboard-panel shadow-lg p-4 p-md-5 mt-4">
+      <h5 className="page-heading fw-bold fs-2 mb-3">Task Comments</h5>
 
       {error && <div className="alert alert-danger">{error}</div>}
 

@@ -185,7 +185,7 @@ function ProjectsPage() {
 
               return (
                 <div className="col-12 col-md-6" key={status}>
-                  <div className="card shadow-sm h-100">
+                  <div className="card shadow-sm kanban-column">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center mb-3">
                         <h6 className="fw-semibold mb-0">
@@ -220,7 +220,7 @@ function ProjectsPage() {
             })}
 
             <div className="col-12 col-md-6">
-              <div className="card shadow-sm h-100">
+              <div className="card shadow-sm kanban-column">
                 <div className="card-body">
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <h6 className="fw-semibold mb-0 text-danger">

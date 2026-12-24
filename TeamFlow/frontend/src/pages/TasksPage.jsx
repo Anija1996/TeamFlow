@@ -226,13 +226,19 @@ function TasksPage() {
           onPriorityChange={setPriority}
         />
 
-        <KanbanBoard
-          tasks={filteredTasks}
-          role={user?.role}
-          onStatusChange={handleStatusChange}
-          updatingTaskId={updatingTaskId}
-          onDelete={handleDelete}
-        />
+        <div className="mt-4">
+          <h5 className="page-heading fw-bold mb-3">
+            Kanban Board
+          </h5>
+
+          <KanbanBoard
+            tasks={filteredTasks}
+            role={user?.role}
+            onStatusChange={handleStatusChange}
+            updatingTaskId={updatingTaskId}
+            onDelete={handleDelete}
+          />
+        </div>
       </div>
 
       <ConfirmationModal

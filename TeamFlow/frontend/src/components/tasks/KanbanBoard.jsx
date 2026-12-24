@@ -43,10 +43,13 @@ function KanbanBoard({
                     No tasks in this column.
                   </p>
                 ) : (
-                  <div className="d-flex flex-column gap-3">
+                  <div
+                    className="d-flex flex-column gap-3 overflow-auto"
+                   
+                  >
                     {columnTasks.map((task) => (
                       <div
-                        className="card shadow-sm h-100"
+                        className="card shadow-sm flex-shrink-0"
                         key={task._id}
                       >
                         <div className="card-body">

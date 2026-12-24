@@ -1169,3 +1169,7 @@ body {
   height: 500px !important;
   min-height: 500px;
 }
+
+.project-card {
+  height: 300px;
+}

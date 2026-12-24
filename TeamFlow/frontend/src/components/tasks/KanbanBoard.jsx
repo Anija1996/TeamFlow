@@ -28,6 +28,7 @@ function KanbanBoard({
 }) {
   const canUpdateStatus = role === "Team Member";
   const canManage = role === "Project Manager";
+  const showProjectManager = role !== "Project Manager";
 
   const overdueTasks = tasks.filter(isTaskOverdue);
 
@@ -57,6 +58,13 @@ function KanbanBoard({
           <strong>Project:</strong>{" "}
           {task.projectId?.projectName || "-"}
         </p>
+
+        {showProjectManager && (
+          <p className="small mb-2">
+            <strong>Project Manager:</strong>{" "}
+            {task.projectId?.projectManager?.name || "-"}
+          </p>
+        )}
 
         <p className="small mb-2">
           <strong>Start Date:</strong>{" "}

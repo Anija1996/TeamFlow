@@ -99,6 +99,7 @@ function TaskDetailsPage() {
 
     const details = [
       ["Project", task.projectId?.projectName || "-"],
+      ["Project Manager", task.projectId?.projectManager?.name || "-"],
       ["Assigned To", task.assignedTo?.name || "Unassigned"],
       ["Start Date", formatDisplayDate(task.projectId?.startDate)],
       ["Priority", task.priority || "-"],

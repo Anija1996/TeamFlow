@@ -132,14 +132,14 @@ function DashboardPage() {
       (a, b) =>
         new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
     )
-    .slice(0, 3);
+    .slice(0, 4);
 
   const recentTasks = [...tasks]
     .sort(
       (a, b) =>
         new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
     )
-    .slice(0, 3);
+    .slice(0, 4);
 
   const taskCounts = tasks.reduce(
     (counts, task) => {
@@ -204,7 +204,7 @@ function DashboardPage() {
       (a, b) =>
         new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
     )
-    .slice(0, 3);
+    .slice(0, 2);
 
   return (
     <div className="container-fluid py-4 px-3">

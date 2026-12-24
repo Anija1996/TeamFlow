@@ -197,7 +197,14 @@ const getAllTasks = async (req, res, next) => {
         }
 
         const tasks = await Task.find(filter)
-            .populate("projectId", "projectName startDate currentDeadline status")
+            .populate({
+                path: "projectId",
+                select: "projectName projectManager startDate currentDeadline status",
+                populate: {
+                    path: "projectManager",
+                    select: "name"
+                }
+            })
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email")
             .sort({ createdAt: -1 });
@@ -222,7 +229,14 @@ const getTaskById = async (req, res, next) => {
         }
 
         const task = await Task.findById(req.params.id)
-            .populate("projectId", "projectName projectManager startDate")
+            .populate({
+                path: "projectId",
+                select: "projectName projectManager startDate",
+                populate: {
+                    path: "projectManager",
+                    select: "name"
+                }
+            })
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email");
 

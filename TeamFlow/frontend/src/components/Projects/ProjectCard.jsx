@@ -1,11 +1,10 @@
-
 import { Link } from "react-router-dom";
 import { formatDisplayDate } from "../../utils/dateUtils";
 
 function ProjectCard({ project, isManager, onDelete, isOverdue = false }) {
   return (
     <div
-      className={`card h-100 shadow p-3 border border-secondary-subtle ${
+      className={`card project-card h-100 shadow p-3 border border-secondary-subtle d-flex flex-column ${
         isOverdue ? "opacity-50" : ""
       }`}
     >
@@ -18,6 +17,11 @@ function ProjectCard({ project, isManager, onDelete, isOverdue = false }) {
           <span className="badge bg-danger">Overdue</span>
         )}
       </div>
+
+      <p className="small mt-2 mb-2">
+        <strong>Project Manager:</strong>{" "}
+        {project.projectManager?.name || "-"}
+      </p>
 
       <p className="dashboard-muted small mt-3 mb-3">
         {project.description || "No description provided."}

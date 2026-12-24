@@ -1158,7 +1158,8 @@ body {
 
 /* Kanban Board Scrolling */
 
-.kanban-task-list {
+.kanban-task-list,
+.kanban-project-list {
   max-height: 500px;
   overflow-y: auto;
   overflow-x: hidden;

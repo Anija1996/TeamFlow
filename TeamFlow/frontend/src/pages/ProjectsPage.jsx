@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import {
@@ -9,6 +10,8 @@ import ProjectCard from "../components/Projects/ProjectCard";
 import ProjectForm from "../components/Projects/ProjectForm";
 import ConfirmationModal from "../components/common/ConfirmationModal";
 import SearchBar from "../components/common/SearchBar";
+
+const statuses = ["To Do", "In Progress", "Completed"];
 
 function ProjectsPage() {
   const { token, user } = useAuth();
@@ -29,14 +32,14 @@ function ProjectsPage() {
     setError("");
 
     try {
-      const result = await getProjects(token, search);
+      const result = await getProjects(token);
       setProjects(result.data || []);
     } catch (error) {
       setError(error.message);
     } finally {
       setLoading(false);
     }
-  }, [token, search]);
+  }, [token]);
 
   useEffect(() => {
     loadProjects();
@@ -78,6 +81,10 @@ function ProjectsPage() {
     }
   };
 
+  const filteredProjects = projects.filter((project) =>
+    project.projectName.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
   return (
     <div className="container-fluid py-4 px-3">
       <div className="dashboard-panel shadow-lg p-4 p-md-5">
@@ -96,11 +103,11 @@ function ProjectsPage() {
               onClick={() => setShowForm(!showForm)}
             >
               {showForm ? (
-                  <i className="bi bi-x-lg me-1"></i>
-                ) : (
-                  <i className="bi bi-plus-circle me-1"></i>
-                )}
-                {showForm ? "Close" : "Create Project"}
+                <i className="bi bi-x-lg me-1"></i>
+              ) : (
+                <i className="bi bi-plus-circle me-1"></i>
+              )}
+              {showForm ? "Close" : "Create Project"}
             </button>
           )}
         </div>
@@ -132,12 +139,14 @@ function ProjectsPage() {
         </div>
 
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="fw-semibold mb-0">Project List</h6>
+          <h5 className="page-heading fw-bold mb-0">
+            Kanban Board
+          </h5>
 
           {!loading && (
             <span className="text-muted small">
-              {projects.length}{" "}
-              {projects.length === 1 ? "Project" : "Projects"}
+              {filteredProjects.length}{" "}
+              {filteredProjects.length === 1 ? "Project" : "Projects"}
             </span>
           )}
         </div>
@@ -155,37 +164,52 @@ function ProjectsPage() {
               Loading projects...
             </p>
           </div>
-        ) : projects.length > 0 ? (
-          <div
-            className="row g-3 overflow-auto"
-            style={{ maxHeight: "600px" }}
-          >            
-            {projects.map((project) => (
-              <div
-                className="col-12 col-md-6 col-xl-4"
-                key={project._id}
-              >
-                <ProjectCard
-                  project={project}
-                  isManager={isManager}
-                  onDelete={handleDelete}
-                />
-              </div>
-            ))}
-          </div>
         ) : (
-          <div className="text-center py-5">
-            <i className="bi bi-folder2-open fs-1 text-muted"></i>
+          <div className="row g-3">
+            {statuses.map((status) => {
+              const columnProjects = filteredProjects.filter(
+                (project) => project.status === status
+              );
 
-            <h6 className="fw-semibold mt-3">
-              No Projects Found
-            </h6>
+              return (
+                <div className="col-12 col-md-6 col-xl-4" key={status}>
+                  <div className="card shadow-sm h-100">
+                    <div className="card-body">
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <h6 className="fw-semibold mb-0">
+                          {status}
+                        </h6>
 
-            <p className="dashboard-muted mb-0">
-              {search
-                ? "No projects match your search."
-                : "There are currently no projects to display."}
-            </p>
+                        <span className="badge bg-secondary">
+                          {columnProjects.length}
+                        </span>
+                      </div>
+
+                      {columnProjects.length === 0 ? (
+                        <p className="text-muted small mb-0">
+                          No projects in this column.
+                        </p>
+                      ) : (
+                        <div className="kanban-project-list d-flex flex-column gap-3">
+                          {columnProjects.map((project) => (
+                            <div
+                              key={project._id}
+                              className="flex-shrink-0"
+                            >
+                              <ProjectCard
+                                project={project}
+                                isManager={isManager}
+                                onDelete={handleDelete}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

@@ -8,12 +8,6 @@ function ProjectCard({ project, isManager, onDelete }) {
         <h6 className="fw-semibold mb-0 text-break">
           {project.projectName}
         </h6>
-
-        {project.status !== "Not Started" && (
-          <span className="badge bg-secondary">
-            {project.status}
-          </span>
-        )}
       </div>
 
       <p className="dashboard-muted small mt-3 mb-3">

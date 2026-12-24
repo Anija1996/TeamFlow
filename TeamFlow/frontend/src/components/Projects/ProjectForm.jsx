@@ -107,7 +107,6 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           className="form-control border-secondary"
           value={formData.projectName}
           onChange={handleChange}
-          disabled
         />
       </div>
 

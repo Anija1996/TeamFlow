@@ -168,7 +168,7 @@ function TaskForm({
               .filter((member) => member.userId?.role === "Team Member")
               .map((member) => (
                 <option key={member.userId._id} value={member.userId._id}>
-                  {member.userId.name}
+                  {member.userId.name} - {member.userId.designation}
                 </option>
               ))}
           </select>

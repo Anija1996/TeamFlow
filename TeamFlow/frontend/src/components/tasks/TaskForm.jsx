@@ -116,7 +116,7 @@ function TaskForm({
         <label className="form-label fw-semibold text-dark">Project</label>
         <select
           name="projectId"
-          className="form-control"
+          className="form-select"
           value={formData.projectId}
           onChange={handleChange}
           disabled={Boolean(initialData)}
@@ -189,7 +189,7 @@ function TaskForm({
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label fw-semibold text-dark">Current Deadline</label>
+          <label className="form-label fw-semibold text-dark">Deadline</label>
           <input
             type="date"
             name="currentDeadline"

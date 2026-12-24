@@ -156,7 +156,10 @@ function ProjectsPage() {
             </p>
           </div>
         ) : projects.length > 0 ? (
-          <div className="row g-3">
+          <div
+            className="row g-3 overflow-auto"
+            style={{ maxHeight: "600px" }}
+          >            
             {projects.map((project) => (
               <div
                 className="col-12 col-md-6 col-xl-4"

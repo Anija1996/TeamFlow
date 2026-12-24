@@ -97,13 +97,13 @@ function TaskDetailsPage() {
     );
   }
 
-  const details = [
-    ["Project", task.projectId?.projectName || "-"],
-    ["Assigned To", task.assignedTo?.name || "Unassigned"],
-    ["Priority", task.priority || "-"],
-    ["Original Deadline", formatDisplayDate(task.originalDeadline)],
-    ["Current Deadline", formatDisplayDate(task.currentDeadline)]
-  ];
+    const details = [
+      ["Project", task.projectId?.projectName || "-"],
+      ["Assigned To", task.assignedTo?.name || "Unassigned"],
+      ["Priority", task.priority || "-"],
+      ["Start Date", formatDisplayDate(task.projectId?.startDate)],
+      ["Current Deadline", formatDisplayDate(task.currentDeadline)]
+    ];
 
   return (
     <div className="container-fluid py-4 px-3">

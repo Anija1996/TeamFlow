@@ -86,8 +86,8 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       return;
     }
 
-    if (currentDeadline < formData.originalDeadline) {
-      setError("Current deadline cannot be before the original deadline.");
+    if (currentDeadline < formData.startDate) {
+      setError("Current deadline cannot be before the project start date.");
       return;
     }
 
@@ -102,11 +102,11 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="dashboard-panel shadow-lg p-4 mb-4"
+      className="dashboard-panel shadow-lg p-4 p-md-5 mb-4"
     >
-      <h5 className="fw-semibold mb-3">
+      <h2 className="fw-bold mb-4 page-heading">
         {isEditing ? "Edit Project" : "Create New Project"}
-      </h5>
+      </h2>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
@@ -193,7 +193,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
               className="form-control"
               value={formData.currentDeadline}
               onChange={handleChange}
-              min={formData.originalDeadline}
+              min={formData.startDate}
               required
             />
           </div>

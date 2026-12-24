@@ -193,6 +193,7 @@ function ProjectDetailsPage() {
       ) : (
         <DetailsPanel
           title={project.projectName}
+          titleClassName="fw-bold fs-2 mb-0 text-break text-primary"
           status={project.status}
           showStatus={project.status !== "Not Started"}
           overdue={Boolean(isOverdue)}
@@ -207,7 +208,7 @@ function ProjectDetailsPage() {
       )}
 
       {!isTeamMember && !editing && (
-<div className="dashboard-panel shadow-lg p-4 p-md-5  text-dark">
+        <div className="dashboard-panel shadow-lg p-4 p-md-5 text-dark">
           <ProjectMembers
             members={members}
             availableMembers={availableMembers}

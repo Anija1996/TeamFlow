@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { formatDisplayDate } from "../../utils/dateUtils";
 
@@ -60,6 +61,11 @@ function KanbanBoard({
                           <p className="small mb-2">
                             <strong>Project:</strong>{" "}
                             {task.projectId?.projectName || "-"}
+                          </p>
+
+                          <p className="small mb-2">
+                            <strong>Start Date:</strong>{" "}
+                            {formatDisplayDate(task.projectId?.startDate)}
                           </p>
 
                           {!canUpdateStatus && (

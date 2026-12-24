@@ -1,4 +1,3 @@
-
 const Task = require("../models/taskModel");
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
@@ -198,7 +197,7 @@ const getAllTasks = async (req, res, next) => {
         }
 
         const tasks = await Task.find(filter)
-            .populate("projectId", "projectName")
+            .populate("projectId", "projectName startDate")
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email")
             .sort({ createdAt: -1 });
@@ -223,7 +222,7 @@ const getTaskById = async (req, res, next) => {
         }
 
         const task = await Task.findById(req.params.id)
-            .populate("projectId", "projectName projectManager")
+            .populate("projectId", "projectName projectManager startDate")
             .populate("assignedTo", "name email")
             .populate("createdBy", "name email");
 

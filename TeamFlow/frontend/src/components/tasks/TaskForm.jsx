@@ -31,6 +31,13 @@ function TaskForm({
     setFormData(getFormData(initialData));
   }, [initialData]);
 
+  const selectedProject = projects.find(
+    (project) => project._id === formData.projectId
+  );
+
+  const projectStartDate = formatDateInput(selectedProject?.startDate);
+  const projectEndDate = formatDateInput(selectedProject?.currentDeadline);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -73,8 +80,25 @@ function TaskForm({
       return;
     }
 
-    if (currentDeadline < formData.originalDeadline) {
-      setError("Current deadline cannot be before the original deadline.");
+        if (!projectStartDate || !projectEndDate) {
+      setError("Project date range is not available.");
+      return;
+    }
+
+    if (
+      !initialData &&
+      (formData.originalDeadline < projectStartDate ||
+        formData.originalDeadline > projectEndDate)
+    ) {
+      setError("Original deadline must be within the project date range.");
+      return;
+    }
+
+    if (
+      currentDeadline < projectStartDate ||
+      currentDeadline > projectEndDate
+    ) {
+      setError("Current deadline must be within the project date range.");
       return;
     }
 
@@ -192,6 +216,8 @@ function TaskForm({
               className="form-control"
               value={formData.originalDeadline}
               onChange={handleChange}
+              min={projectStartDate}
+              max={projectEndDate}
               required
             />
           </div>
@@ -205,7 +231,8 @@ function TaskForm({
             className="form-control"
             value={formData.currentDeadline}
             onChange={handleChange}
-            min={formData.originalDeadline}
+            min={projectStartDate}
+            max={projectEndDate}
             required
           />
         </div>

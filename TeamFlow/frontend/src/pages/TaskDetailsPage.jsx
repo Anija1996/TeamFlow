@@ -103,7 +103,7 @@ function TaskDetailsPage() {
       ["Assigned To", task.assignedTo?.name || "Unassigned"],
       ["Start Date", formatDisplayDate(task.projectId?.startDate)],
       ["Priority", task.priority || "-"],
-      ["Current Deadline", formatDisplayDate(task.currentDeadline)]
+      ["Deadline", formatDisplayDate(task.currentDeadline)]
     ];
 
   return (

@@ -10,7 +10,7 @@ function TaskFilters({
 }) {
   return (
     <div className="row g-3 mb-4 align-items-end">
-      <div className="col-12 col-md-4">
+      <div className="col-12 col-md-3">
         <SearchBar
           id="taskSearch"
           label="Search Tasks"
@@ -20,7 +20,7 @@ function TaskFilters({
         />
       </div>
 
-      <div className="col-12 col-md-4">
+      <div className="col-12 col-md-3">
         <label className="form-label fw-semibold">
           Status
         </label>
@@ -37,7 +37,7 @@ function TaskFilters({
         </select>
       </div>
 
-      <div className="col-12 col-md-4">
+      <div className="col-12 col-md-3">
         <label className="form-label fw-semibold">
           Priority
         </label>

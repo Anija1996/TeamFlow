@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { formatDateInput } from "../../utils/dateUtils";
 
@@ -19,7 +18,6 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
     projectName: initialData?.projectName || "",
     description: initialData?.description || "",
     startDate: formatDateInput(initialData?.startDate),
-    originalDeadline: formatDateInput(initialData?.originalDeadline),
     currentDeadline: formatDateInput(
       initialData?.currentDeadline || initialData?.originalDeadline
     )
@@ -52,24 +50,20 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       return;
     }
 
-    const deadline = isEditing
-      ? formData.currentDeadline
-      : formData.originalDeadline;
-
-    if (!formData.startDate || !deadline) {
+    if (!formData.startDate || !formData.currentDeadline) {
       setError("Please provide the project start date and deadline.");
       return;
     }
 
     if (
       !isEditing &&
-      (formData.startDate < today || deadline < today)
+      (formData.startDate < today || formData.currentDeadline < today)
     ) {
       setError("Past dates are not allowed.");
       return;
     }
 
-    if (deadline < formData.startDate) {
+    if (formData.currentDeadline < formData.startDate) {
       setError("Deadline cannot be before the project start date.");
       return;
     }
@@ -79,10 +73,12 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       description: formData.description.trim(),
       startDate: formData.startDate,
       ...(isEditing
-        ? { currentDeadline: deadline }
+        ? {
+            currentDeadline: formData.currentDeadline
+          }
         : {
-            originalDeadline: deadline,
-            currentDeadline: deadline
+            originalDeadline: formData.currentDeadline,
+            currentDeadline: formData.currentDeadline
           })
     });
   };
@@ -107,6 +103,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           className="form-control border-secondary"
           value={formData.projectName}
           onChange={handleChange}
+          required
         />
       </div>
 
@@ -141,43 +138,28 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           />
         </div>
 
-        {!isEditing && (
-          <div className="col-md-6 mb-3">
-            <label className="form-label fw-semibold text-dark">
-              Original Deadline
-            </label>
-            <input
-              type="date"
-              name="originalDeadline"
-              className="form-control border-secondary"
-              value={formData.originalDeadline}
-              onChange={handleChange}
-              min={
-                formData.startDate > today
+        
+
+        <div className="col-md-6 mb-3">
+          <label className="form-label fw-semibold text-dark">
+            Deadline
+          </label>
+          <input
+            type="date"
+            name="currentDeadline"
+            className="form-control border-secondary"
+            value={formData.currentDeadline}
+            onChange={handleChange}
+            min={
+              isEditing
+                ? formData.startDate
+                : formData.startDate > today
                   ? formData.startDate
                   : today
-              }
-              required
-            />
-          </div>
-        )}
-
-        {isEditing && (
-          <div className="col-md-6 mb-3">
-            <label className="form-label fw-semibold text-dark">
-              Deadline
-            </label>
-            <input
-              type="date"
-              name="currentDeadline"
-              className="form-control border-secondary"
-              value={formData.currentDeadline}
-              onChange={handleChange}
-              min={formData.startDate}
-              required
-            />
-          </div>
-        )}
+            }
+            required
+          />
+        </div>
       </div>
 
       <div className="d-flex gap-2">

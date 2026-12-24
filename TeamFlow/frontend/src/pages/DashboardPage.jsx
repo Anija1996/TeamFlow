@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -81,6 +82,13 @@ function DashboardPage() {
   const cards = {
     Admin: [
       ...commonCards,
+      {
+        label: "Completed Projects",
+        value: projects.filter(
+          (project) => project.status === "Completed"
+        ).length,
+        icon: "✓"
+      },
       {
         label: "Total Users",
         value: dashboard.totalUsers ?? 0,

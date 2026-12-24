@@ -60,13 +60,18 @@ function TaskForm({
       return;
     }
 
-    if (!formData.originalDeadline) {
+    if (!initialData && !formData.originalDeadline) {
       setError("Please select an original deadline.");
       return;
     }
 
     const currentDeadline =
       formData.currentDeadline || formData.originalDeadline;
+
+    if (!currentDeadline) {
+      setError("Please select a current deadline.");
+      return;
+    }
 
     if (currentDeadline < formData.originalDeadline) {
       setError("Current deadline cannot be before the original deadline.");
@@ -78,12 +83,12 @@ function TaskForm({
       description: formData.description.trim(),
       assignedTo: formData.assignedTo || null,
       priority: formData.priority,
-      originalDeadline: formData.originalDeadline,
       currentDeadline
     };
 
     if (!initialData) {
       data.projectId = formData.projectId;
+      data.originalDeadline = formData.originalDeadline;
     }
 
     onSubmit(data);

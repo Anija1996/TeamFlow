@@ -125,7 +125,8 @@ function TaskDetailsPage() {
       ) : (
         <DetailsPanel
           title={task.title}
-          titleClassName="fw-semibold text-primary mb-0 text-break"
+          titleClassName="page-heading fw-bold fs-2 mb-0 text-break"
+          paddingClassName="p-4 p-md-5"
           status={task.status}
           description={task.description}
           details={details}

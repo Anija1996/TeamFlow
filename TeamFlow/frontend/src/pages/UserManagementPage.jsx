@@ -64,12 +64,12 @@ function UserManagementPage() {
     <div className="container-fluid py-4 px-3">
           <div className="dashboard-panel shadow-lg p-4 p-md-5">
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div>
+          <div className="mb-4">
             <h1 className="page-heading fw-semibold mb-1">
               User Management
             </h1>
 
-            <p className="dashboard-muted mb-0">
+            <p className="text-muted mb-0">
               Create and manage company user accounts.
             </p>
           </div>

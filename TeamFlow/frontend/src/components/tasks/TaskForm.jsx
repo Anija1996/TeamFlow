@@ -89,7 +89,7 @@ function TaskForm({
       onSubmit={handleSubmit}
       className="dashboard-panel shadow-lg p-4 mb-4"
     >
-      <h5 className="fw-semibold mb-3">
+      <h5 className="fw-semibold mb-1">
         {initialData ? "Edit Task" : "Create New Task"}
       </h5>
 

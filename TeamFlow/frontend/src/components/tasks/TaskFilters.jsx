@@ -26,7 +26,7 @@ function TaskFilters({
         </label>
 
         <select
-          className="form-select"
+          className="form-select border-2"
           value={status}
           onChange={(event) => onStatusChange(event.target.value)}
         >
@@ -43,7 +43,7 @@ function TaskFilters({
         </label>
 
         <select
-          className="form-select"
+          className="form-select border-2"
           value={priority}
           onChange={(event) => onPriorityChange(event.target.value)}
         >

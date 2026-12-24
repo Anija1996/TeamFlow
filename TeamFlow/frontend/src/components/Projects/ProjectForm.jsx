@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { formatDateInput } from "../../utils/dateUtils";
 
@@ -51,49 +52,38 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
       return;
     }
 
-    if (!formData.startDate || !formData.originalDeadline) {
+    const deadline = isEditing
+      ? formData.currentDeadline
+      : formData.originalDeadline;
+
+    if (!formData.startDate || !deadline) {
       setError("Please provide the project start date and deadline.");
       return;
     }
 
     if (
       !isEditing &&
-      (formData.startDate < today ||
-        formData.originalDeadline < today)
+      (formData.startDate < today || deadline < today)
     ) {
       setError("Past dates are not allowed.");
       return;
     }
 
-    if (formData.originalDeadline < formData.startDate) {
-      setError("Original deadline cannot be before the start date.");
-      return;
-    }
-
-    const currentDeadline = isEditing
-      ? formData.currentDeadline
-      : formData.originalDeadline;
-
-    if (!currentDeadline) {
-      setError("Please provide a current deadline.");
-      return;
-    }
-
-    if (!isEditing && currentDeadline < today) {
-      setError("Current deadline cannot be in the past.");
-      return;
-    }
-
-    if (currentDeadline < formData.startDate) {
-      setError("Current deadline cannot be before the project start date.");
+    if (deadline < formData.startDate) {
+      setError("Deadline cannot be before the project start date.");
       return;
     }
 
     onSubmit({
-      ...formData,
       projectName: formData.projectName.trim(),
       description: formData.description.trim(),
-      currentDeadline
+      startDate: formData.startDate,
+      ...(isEditing
+        ? { currentDeadline: deadline }
+        : {
+            originalDeadline: deadline,
+            currentDeadline: deadline
+          })
     });
   };
 
@@ -114,7 +104,7 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
         </label>
         <input
           name="projectName"
-          className="form-control  border-secondary"
+          className="form-control border-secondary"
           value={formData.projectName}
           onChange={handleChange}
           disabled
@@ -152,32 +142,31 @@ function ProjectForm({ onSubmit, onCancel, loading, initialData, isEditing }) {
           />
         </div>
 
-        <div className="col-md-6 mb-3">
-          <label className="form-label fw-semibold text-dark">
-            Original Deadline
-          </label>
-          <input
-            type="date"
-            name="originalDeadline"
-            className="form-control border-secondary"
-            value={formData.originalDeadline}
-            onChange={handleChange}
-            min={
-              isEditing
-                ? undefined
-                : formData.startDate > today
+        {!isEditing && (
+          <div className="col-md-6 mb-3">
+            <label className="form-label fw-semibold text-dark">
+              Original Deadline
+            </label>
+            <input
+              type="date"
+              name="originalDeadline"
+              className="form-control border-secondary"
+              value={formData.originalDeadline}
+              onChange={handleChange}
+              min={
+                formData.startDate > today
                   ? formData.startDate
                   : today
-            }
-            disabled={isEditing}
-            required
-          />
-        </div>
+              }
+              required
+            />
+          </div>
+        )}
 
         {isEditing && (
           <div className="col-md-6 mb-3">
             <label className="form-label fw-semibold text-dark">
-              Current Deadline
+              Deadline
             </label>
             <input
               type="date"

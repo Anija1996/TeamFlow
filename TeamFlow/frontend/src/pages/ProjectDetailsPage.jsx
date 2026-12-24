@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ConfirmationModal from "../components/common/ConfirmationModal";
@@ -169,8 +168,7 @@ function ProjectDetailsPage() {
   }
 
   const details = [
-    ["Project Manager", project.projectManager?.name || "-"],
-    ["Start Date", formatDisplayDate(project.startDate)],
+        ["Start Date", formatDisplayDate(project.startDate)],
     ["Deadline", formatDisplayDate(project.currentDeadline)]
   ];
 

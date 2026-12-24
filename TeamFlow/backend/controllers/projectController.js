@@ -1,3 +1,4 @@
+
 const Project = require("../models/projectModel");
 const ProjectMember = require("../models/projectMemberModel");
 const Task = require("../models/taskModel");
@@ -233,7 +234,6 @@ const updateProject = async (req, res, next) => {
             "projectName",
             "description",
             "startDate",
-            "originalDeadline",
             "currentDeadline"
         ];
 
@@ -253,9 +253,7 @@ const updateProject = async (req, res, next) => {
         });
 
         const startDate = new Date(updates.startDate ?? project.startDate);
-        const originalDeadline = new Date(
-            updates.originalDeadline ?? project.originalDeadline
-        );
+        const originalDeadline = new Date(project.originalDeadline);
         const currentDeadline = new Date(
             updates.currentDeadline ?? project.currentDeadline
         );
@@ -269,7 +267,6 @@ const updateProject = async (req, res, next) => {
 
         const projectDatesChanged =
             startDate.getTime() !== project.startDate.getTime() ||
-            originalDeadline.getTime() !== project.originalDeadline.getTime() ||
             currentDeadline.getTime() !== project.currentDeadline.getTime();
 
         if (projectDatesChanged) {
@@ -293,23 +290,19 @@ const updateProject = async (req, res, next) => {
         }
 
         const oldDeadline = project.currentDeadline;
-        const oldOriginalDeadline = project.originalDeadline;
 
         Object.assign(project, updates);
 
         await project.save();
 
-        if (
-            oldDeadline.getTime() !== project.currentDeadline.getTime() ||
-            oldOriginalDeadline.getTime() !== project.originalDeadline.getTime()
-        ) {
+        if (oldDeadline.getTime() !== project.currentDeadline.getTime()) {
             await ActivityLog.create({
                 projectId: project._id,
                 performedBy: req.user._id,
                 activityType: "PROJECT_DEADLINE_CHANGED",
                 description: `Project "${project.projectName}" deadline was changed.`,
                 oldValue: {
-                    originalDeadline: oldOriginalDeadline,
+                    originalDeadline: project.originalDeadline,
                     currentDeadline: oldDeadline
                 },
                 newValue: {

@@ -3,7 +3,7 @@ import { formatDisplayDate } from "../../utils/dateUtils";
 
 function ProjectCard({ project, isManager, onDelete, isOverdue = false }) {
   return (
-    <div className="card h-100 shadow p-3 border border-secondary-subtle">
+    <div className="card shadow p-3 border border-secondary-subtle">
       <div className="d-flex justify-content-between align-items-start gap-2">
         <h6 className="fw-semibold mb-0 text-break">
           {project.projectName}

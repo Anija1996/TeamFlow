@@ -185,8 +185,8 @@ function ProjectsPage() {
 
               return (
                 <div className="col-12 col-md-6" key={status}>
-                  <div className="card shadow-sm kanban-column">
-                    <div className="card-body">
+                  <div className="card shadow-sm kanban-column overflow-hidden">
+                    <div className="card-body d-flex flex-column overflow-hidden">
                       <div className="d-flex justify-content-between align-items-center mb-3">
                         <h6 className="fw-semibold mb-0">
                           {status}
@@ -202,7 +202,7 @@ function ProjectsPage() {
                           No projects in this column.
                         </p>
                       ) : (
-                        <div className="kanban-project-list d-flex flex-column gap-3">
+                        <div className="kanban-project-list d-flex flex-column flex-grow-1 overflow-auto gap-3">
                           {columnProjects.map((project) => (
                             <ProjectCard
                               key={project._id}
@@ -220,8 +220,8 @@ function ProjectsPage() {
             })}
 
             <div className="col-12 col-md-6">
-              <div className="card shadow-sm kanban-column">
-                <div className="card-body">
+              <div className="card shadow-sm kanban-column overflow-hidden">
+                <div className="card-body d-flex flex-column overflow-hidden">
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <h6 className="fw-semibold mb-0 text-danger">
                       Overdue
@@ -237,7 +237,7 @@ function ProjectsPage() {
                       No overdue projects.
                     </p>
                   ) : (
-                    <div className="kanban-project-list d-flex flex-column gap-3">
+                    <div className="kanban-project-list d-flex flex-column flex-grow-1 overflow-auto gap-3">
                       {overdueProjects.map((project) => (
                         <ProjectCard
                           key={project._id}

@@ -1170,3 +1170,14 @@ body {
   min-height: 500px;
 }
 
+/* Team Member dashboard card heights */
+.dashboard-team-member-panel {
+  min-height: auto;
+  height: auto;
+}
+
+.dashboard-team-member-panel .dashboard-empty,
+.dashboard-team-member-panel .dashboard-project-empty {
+  min-height: auto;
+  padding: 25px 0;
+}

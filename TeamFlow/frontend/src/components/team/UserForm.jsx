@@ -136,7 +136,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="text"
               name="name"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.name}
               onChange={handleChange}
               required
@@ -150,7 +150,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="email"
               name="email"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.email}
               onChange={handleChange}
               required
@@ -164,7 +164,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="password"
               name="password"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.password}
               onChange={handleChange}
               autoComplete="new-password"
@@ -185,7 +185,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="password"
               name="confirmPassword"
-              className={`form-control ${
+              className={`form-control border-secondary${
                 formData.confirmPassword
                   ? passwordsMatch
                     ? "is-valid"
@@ -218,7 +218,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="tel"
               name="phone"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.phone}
               onChange={handleChange}
               maxLength={10}
@@ -239,7 +239,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             </label>
             <select
               name="role"
-              className="form-select"
+              className="form-select border-secondary"
               value={formData.role}
               onChange={handleChange}
             >
@@ -255,7 +255,7 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="text"
               name="designation"
-              className="form-control"
+              className="form-control border-secondary"
               value={formData.designation}
               onChange={handleChange}
               placeholder="e.g. Frontend Developer"

@@ -235,7 +235,7 @@ function DashboardPage() {
       {isTeamMember ? (
         <div className="row g-4 dashboard-section">
           <div className="col-12 col-lg-7">
-            <section className="dashboard-panel">
+            <section className="dashboard-panel dashboard-team-member-panel">
               <div className="dashboard-panel-heading">
                 <h5>Task Summary</h5>
                 <Link to="/tasks">View All</Link>

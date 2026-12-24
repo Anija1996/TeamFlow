@@ -53,21 +53,19 @@ function TaskFilters({
           <option value="High">High</option>
         </select>
       </div>
-            {(search || status || priority) && (
-        <div className="col-12 d-flex justify-content-end">
-          <button
-            type="button"
-            className="btn btn-outline-secondary"
-            onClick={() => {
-              onSearchChange("");
-              onStatusChange("");
-              onPriorityChange("");
-            }}
-          >
-            Clear All
-          </button>
-        </div>
-      )}
+      <div className="col-12 col-md-3 d-flex align-items-end">
+        <button
+          type="button"
+          className="btn btn-outline-secondary w-100"
+          onClick={() => {
+            onSearchChange("");
+            onStatusChange("");
+            onPriorityChange("");
+          }}
+        >
+          Clear All
+        </button>
+      </div>
     </div>
   );
 }

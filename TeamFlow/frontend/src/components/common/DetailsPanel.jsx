@@ -37,7 +37,9 @@ function DetailsPanel({
 
       <hr className="my-3" />
 
-      <p className="dashboard-muted fs-6 mb-3">
+      <h6 className="fw-semibold mb-2">Description</h6>
+
+      <p className="text-dark fs-6 mb-3">
         {description || "No description provided."}
       </p>
 

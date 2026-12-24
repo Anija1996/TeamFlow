@@ -23,10 +23,6 @@ function ProjectCard({ project, isManager, onDelete }) {
       <hr className="my-2" />
 
       <div className="mt-auto">
-        <p className="small mb-2">
-          <strong>Project Manager:</strong>{" "}
-          {project.projectManager?.name || "-"}
-        </p>
 
         <p className="small mb-2">
           <strong>Start Date:</strong>{" "}

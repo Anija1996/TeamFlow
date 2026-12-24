@@ -24,7 +24,7 @@ function ProjectMembers({
       {isManager && (
         <div className="row g-2 align-items-end mb-3">
           <div className="col-12 col-md-6 col-lg-5">
-            <label className="form-label">Select Team Member</label>
+            <label className="page-heading form-label fw-bold fs-5 ">Select Team Member</label>
 
             <select
               className="form-select"

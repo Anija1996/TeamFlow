@@ -193,7 +193,7 @@ function ProjectDetailsPage() {
       ) : (
         <DetailsPanel
           title={project.projectName}
-          titleClassName="fw-bold fs-2 mb-0 text-break text-primary"
+          titleClassName="page-heading fw-bold fs-2 mb-0 text-break "
           status={project.status}
           showStatus={project.status !== "Not Started"}
           overdue={Boolean(isOverdue)}

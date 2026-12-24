@@ -49,9 +49,6 @@ function KanbanBoard({
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h6 className="fw-semibold mb-0">{task.title}</h6>
 
-          {isOverdue && (
-            <span className="badge bg-danger">Overdue</span>
-          )}
         </div>
 
         <p className="text-muted small mb-3">

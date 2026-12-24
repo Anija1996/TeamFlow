@@ -17,6 +17,7 @@ import EditProfilePage from "../pages/EditProfilePage";
 import ChangePasswordPage from "../pages/ChangePasswordPage";
 import ActivityHistoryPage from "../pages/ActivityHistoryPage";
 
+import PublicLayout from "../components/Layout/PublicLayout";
 import NotFound from "../pages/NotFound";
 
 import MainLayout from "../components/Layout/MainLayout";
@@ -26,11 +27,13 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Public Routes */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-
+      {/* Public Routes */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+      </Route>
       {/* Protected Application Routes */}
       <Route
         element={
@@ -62,7 +65,9 @@ function AppRoutes() {
       </Route>
 
       {/* Not Found */}
-      <Route path="*" element={<NotFound />} />
+      <Route element={<PublicLayout />}>
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   );
 }

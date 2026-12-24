@@ -4,7 +4,7 @@ import { formatDisplayDate } from "../../utils/dateUtils";
 function ProjectCard({ project, isManager, onDelete, isOverdue = false }) {
   return (
     <div
-      className={`card project-card h-100 shadow p-3 border border-secondary-subtle d-flex flex-column ${
+      className={`card project-card shadow p-3 border border-secondary-subtle d-flex flex-column ${
         isOverdue ? "opacity-50" : ""
       }`}
     >

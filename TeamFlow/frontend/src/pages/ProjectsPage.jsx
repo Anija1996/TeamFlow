@@ -135,7 +135,8 @@ function ProjectsPage() {
           />
         )}
 
-        <div className="mb-4">
+        <div className="row g-3 mb-4 align-items-end">
+        <div className="col-12 col-md-4">
           <SearchBar
             id="projectSearch"
             label="Search Projects"
@@ -144,6 +145,17 @@ function ProjectsPage() {
             onChange={setSearch}
           />
         </div>
+
+        <div className="col-12 col-md-auto">
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={() => setSearch("")}
+          >
+            Clear
+          </button>
+        </div>
+      </div>
 
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="page-heading fw-bold mb-0">

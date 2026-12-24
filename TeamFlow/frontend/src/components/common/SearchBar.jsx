@@ -1,3 +1,4 @@
+
 function SearchBar({
   value,
   onChange,
@@ -21,15 +22,13 @@ function SearchBar({
           onChange={(event) => onChange(event.target.value)}
         />
 
-        {value && (
-          <button
-            type="button"
-            className="btn btn-outline-secondary"
-            onClick={() => onChange("")}
-          >
-            Clear
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          onClick={() => onChange("")}
+        >
+          Clear
+        </button>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+
 import SearchBar from "../common/SearchBar";
 
 function TaskFilters({
@@ -10,7 +11,7 @@ function TaskFilters({
 }) {
   return (
     <div className="row g-3 mb-4 align-items-end">
-      <div className="col-12 col-md-3">
+      <div className="col-12 col-md-6">
         <SearchBar
           id="taskSearch"
           label="Search Tasks"
@@ -53,10 +54,11 @@ function TaskFilters({
           <option value="High">High</option>
         </select>
       </div>
-      <div className="col-12 col-md-3 d-flex align-items-end">
+
+      <div className="col-12">
         <button
           type="button"
-          className="btn btn-outline-secondary w-100"
+          className="btn btn-outline-secondary"
           onClick={() => {
             onSearchChange("");
             onStatusChange("");

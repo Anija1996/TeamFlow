@@ -15,7 +15,7 @@ function SearchBar({
         <input
           id={id}
           type="text"
-          className="form-control"
+          className="form-control border-2"
           placeholder={placeholder}
           value={value}
           onChange={(event) => onChange(event.target.value)}

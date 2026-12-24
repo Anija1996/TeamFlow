@@ -182,7 +182,7 @@ function TaskForm({
         </div>
 
         {!initialData && (
-          <div className="mb-3">
+          <div className="col-md-6 mb-3">
             <label className="form-label fw-semibold text-dark">
               Original Deadline
             </label>

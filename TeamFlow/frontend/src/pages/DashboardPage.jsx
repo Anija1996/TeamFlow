@@ -246,57 +246,37 @@ function DashboardPage() {
                   <p>Your assigned tasks will appear here.</p>
                 </div>
               ) : (
-                <div className="dashboard-project-list">
-                  {recentTasks.map((task) => (
-                    <Link
-                      to={`/tasks/${task._id}`}
-                      className="dashboard-project-item"
-                      key={task._id}
-                    >
-                      <div>
-                        <strong>{task.title}</strong>
-                        <span>{task.status}</span>
-                      </div>
-                      <span className="dashboard-project-arrow">›</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
+              <div className="dashboard-workload-list">
+                <div className="row g-3">
+                  <div className="col-6">
+                    <div className="dashboard-workload-item">
+                      <span className="dashboard-muted">Low Priority</span>
+                      <h4 className="mb-0">{taskCounts.low}</h4>
+                    </div>
+                  </div>
 
-          <div className="col-12 col-lg-5">
-            <section className="dashboard-panel dashboard-bottom-panel h-100">
-              <div className="dashboard-panel-heading">
-                <h5>Task Workload</h5>
-                <Link to="/tasks">View All</Link>
+                  <div className="col-6">
+                    <div className="dashboard-workload-item">
+                      <span className="dashboard-muted">Medium Priority</span>
+                      <h4 className="mb-0">{taskCounts.medium}</h4>
+                    </div>
+                  </div>
+
+                  <div className="col-6">
+                    <div className="dashboard-workload-item">
+                      <span className="dashboard-muted">High Priority</span>
+                      <h4 className="mb-0">{taskCounts.high}</h4>
+                    </div>
+                  </div>
+
+                  <div className="col-6">
+                    <div className="dashboard-workload-item">
+                      <span className="dashboard-muted">Overdue Tasks</span>
+                      <h4 className="mb-0">{taskCounts.overdue}</h4>
+                    </div>
+                  </div>
+                </div>
               </div>
-
-              {tasks.length === 0 ? (
-                <div className="dashboard-empty">
-                  <div className="dashboard-workload-icon">✓</div>
-                  <p>
-                    Your task workload will appear here when tasks are assigned.
-                  </p>
-                </div>
-              ) : (
-                <div className="dashboard-workload-list">
-                  {recentTasks.map((task) => (
-                    <Link
-                      to={`/tasks/${task._id}`}
-                      className="dashboard-project-item"
-                      key={task._id}
-                    >
-                      <div>
-                        <strong>{task.title}</strong>
-                        <span>
-                          {task.priority} Priority · {task.status}
-                        </span>
-                      </div>
-                      <span className="dashboard-project-arrow">›</span>
-                    </Link>
-                  ))}
-                </div>
               )}
             </section>
           </div>

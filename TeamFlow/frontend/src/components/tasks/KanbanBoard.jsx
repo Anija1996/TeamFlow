@@ -7,6 +7,19 @@ import {
 
 const statuses = ["To Do", "In Progress", "Completed"];
 
+function isTaskOverdue(task) {
+  if (task.status === "Completed") return false;
+
+  const projectIsOverdue =
+    task.projectId?.status !== "Completed" &&
+    isDateOverdue(task.projectId?.currentDeadline);
+
+  return (
+    isDateOverdue(task.currentDeadline) ||
+    projectIsOverdue
+  );
+}
+
 function KanbanBoard({
   tasks,
   role,
@@ -17,11 +30,7 @@ function KanbanBoard({
   const canUpdateStatus = role === "Team Member";
   const canManage = role === "Project Manager";
 
-  const overdueTasks = tasks.filter(
-    (task) =>
-      task.status !== "Completed" &&
-      isDateOverdue(task.currentDeadline)
-  );
+  const overdueTasks = tasks.filter(isTaskOverdue);
 
   const getPriorityClass = (priority) => {
     if (priority === "High") return "bg-danger";
@@ -39,6 +48,10 @@ function KanbanBoard({
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h6 className="fw-semibold mb-0">{task.title}</h6>
+
+          {isOverdue && (
+            <span className="badge bg-danger">Overdue</span>
+          )}
         </div>
 
         <p className="text-muted small mb-3">
@@ -123,10 +136,7 @@ function KanbanBoard({
         const columnTasks = tasks.filter(
           (task) =>
             task.status === status &&
-            !(
-              task.status !== "Completed" &&
-              isDateOverdue(task.currentDeadline)
-            )
+            !isTaskOverdue(task)
         );
 
         return (
@@ -160,7 +170,9 @@ function KanbanBoard({
         <div className="card shadow-sm h-100">
           <div className="card-body">
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h6 className="fw-semibold mb-0 text-danger">Overdue</h6>
+              <h6 className="fw-semibold mb-0 text-danger">
+                Overdue
+              </h6>
 
               <span className="badge bg-danger">
                 {overdueTasks.length}

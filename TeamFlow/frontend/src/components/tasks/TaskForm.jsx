@@ -89,9 +89,9 @@ function TaskForm({
       onSubmit={handleSubmit}
       className="dashboard-panel shadow-lg p-4 p-md-5 mb-4"
     >
-      <h5 className="fw-bold mb-4 page-heading">
+      <h2 className="fw-bold mb-4 page-heading">
         {initialData ? "Edit Task" : "Create New Task"}
-      </h5>
+      </h2>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
@@ -115,7 +115,7 @@ function TaskForm({
       </div>
 
       <div className="mb-3">
-        <label className="form-label">Task Title</label>
+        <label className="form-label fw-semibold text-dark">Task Title</label>
         <input
           name="title"
           className="form-control  border-secondary"
@@ -126,7 +126,7 @@ function TaskForm({
       </div>
 
       <div className="mb-3">
-        <label className="form-label">Description</label>
+        <label className="form-label fw-semibold text-dark">Description</label>
         <textarea
           name="description"
           className="form-control"
@@ -138,7 +138,7 @@ function TaskForm({
 
       <div className="row">
         <div className="col-md-6 mb-3">
-          <label className="form-label">Assign To</label>
+          <label className="form-label fw-semibold text-dark">Assign To</label>
           <select
             name="assignedTo"
             className="form-select  border-secondary"
@@ -157,7 +157,7 @@ function TaskForm({
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label">Priority</label>
+          <label className="form-label fw-semibold text-dark">Priority</label>
           <select
             name="priority"
             className="form-select"
@@ -171,7 +171,7 @@ function TaskForm({
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label">Original Deadline</label>
+          <label className="form-label fw-semibold text-dark">Original Deadline</label>
           <input
             type="date"
             name="originalDeadline"
@@ -183,7 +183,7 @@ function TaskForm({
         </div>
 
         <div className="col-md-6 mb-3">
-          <label className="form-label">Current Deadline</label>
+          <label className="form-label fw-semibold text-dark">Current Deadline</label>
           <input
             type="date"
             name="currentDeadline"

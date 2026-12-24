@@ -11,7 +11,7 @@ const validateTaskDates = (originalDeadline, currentDeadline, project) => {
         !isNaN(currentDeadline.getTime()) &&
         originalDeadline >= project.startDate &&
         originalDeadline <= project.currentDeadline &&
-        currentDeadline >= originalDeadline &&
+        currentDeadline >= project.startDate &&
         currentDeadline <= project.currentDeadline
     );
 };
@@ -433,7 +433,7 @@ const updateTask = async (req, res, next) => {
         if (!validateTaskDates(originalDeadline, currentDeadline, project)) {
             return res.status(400).json({
                 success: false,
-                message: "Task deadlines must be within the project dates, and the current deadline cannot be earlier than the original deadline."
+                message: "Task deadlines must be within the project dates"
             });
         }
 

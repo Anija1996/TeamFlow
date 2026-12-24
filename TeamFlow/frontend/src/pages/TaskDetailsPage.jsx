@@ -100,8 +100,8 @@ function TaskDetailsPage() {
     const details = [
       ["Project", task.projectId?.projectName || "-"],
       ["Assigned To", task.assignedTo?.name || "Unassigned"],
-      ["Priority", task.priority || "-"],
       ["Start Date", formatDisplayDate(task.projectId?.startDate)],
+      ["Priority", task.priority || "-"],
       ["Current Deadline", formatDisplayDate(task.currentDeadline)]
     ];
 

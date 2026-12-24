@@ -10,6 +10,7 @@ import ProjectCard from "../components/Projects/ProjectCard";
 import ProjectForm from "../components/Projects/ProjectForm";
 import ConfirmationModal from "../components/common/ConfirmationModal";
 import SearchBar from "../components/common/SearchBar";
+import { isDateOverdue } from "../utils/dateUtils";
 
 const statuses = ["To Do", "In Progress", "Completed"];
 
@@ -83,6 +84,12 @@ function ProjectsPage() {
 
   const filteredProjects = projects.filter((project) =>
     project.projectName.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  const overdueProjects = filteredProjects.filter(
+    (project) =>
+      project.status !== "Completed" &&
+      isDateOverdue(project.currentDeadline)
   );
 
   return (
@@ -168,11 +175,16 @@ function ProjectsPage() {
           <div className="row g-3">
             {statuses.map((status) => {
               const columnProjects = filteredProjects.filter(
-                (project) => project.status === status
+                (project) =>
+                  project.status === status &&
+                  !(
+                    project.status !== "Completed" &&
+                    isDateOverdue(project.currentDeadline)
+                  )
               );
 
               return (
-                <div className="col-12 col-md-6 col-xl-4" key={status}>
+                <div className="col-12 col-md-6" key={status}>
                   <div className="card shadow-sm h-100">
                     <div className="card-body">
                       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -192,16 +204,12 @@ function ProjectsPage() {
                       ) : (
                         <div className="kanban-project-list d-flex flex-column gap-3">
                           {columnProjects.map((project) => (
-                            <div
+                            <ProjectCard
                               key={project._id}
-                              className="flex-shrink-0"
-                            >
-                              <ProjectCard
-                                project={project}
-                                isManager={isManager}
-                                onDelete={handleDelete}
-                              />
-                            </div>
+                              project={project}
+                              isManager={isManager}
+                              onDelete={handleDelete}
+                            />
                           ))}
                         </div>
                       )}
@@ -210,6 +218,40 @@ function ProjectsPage() {
                 </div>
               );
             })}
+
+            <div className="col-12 col-md-6">
+              <div className="card shadow-sm h-100">
+                <div className="card-body">
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h6 className="fw-semibold mb-0 text-danger">
+                      Overdue
+                    </h6>
+
+                    <span className="badge bg-danger">
+                      {overdueProjects.length}
+                    </span>
+                  </div>
+
+                  {overdueProjects.length === 0 ? (
+                    <p className="text-muted small mb-0">
+                      No overdue projects.
+                    </p>
+                  ) : (
+                    <div className="kanban-project-list d-flex flex-column gap-3">
+                      {overdueProjects.map((project) => (
+                        <ProjectCard
+                          key={project._id}
+                          project={project}
+                          isManager={isManager}
+                          onDelete={handleDelete}
+                          isOverdue
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -1,14 +1,5 @@
-import { useState } from "react";
 
-function isStrongPassword(password) {
-  return (
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password) &&
-    /[0-9]/.test(password) &&
-    /[^A-Za-z0-9]/.test(password)
-  );
-}
+import { useState } from "react";
 
 function UserForm({ onSubmit, onCancel, loading }) {
   const [formData, setFormData] = useState({
@@ -23,14 +14,44 @@ function UserForm({ onSubmit, onCancel, loading }) {
 
   const [error, setError] = useState("");
 
+  const password = formData.password;
+
+  const passwordChecks = [
+    password.length >= 8,
+    /[A-Z]/.test(password),
+    /[a-z]/.test(password),
+    /[0-9]/.test(password),
+    /[^A-Za-z0-9]/.test(password)
+  ];
+
+  const strengthScore = passwordChecks.filter(Boolean).length;
+
+  let passwordStrength = "Weak";
+  let strengthColor = "text-danger";
+
+  if (strengthScore >= 3) {
+    passwordStrength = "Medium";
+    strengthColor = "text-warning";
+  }
+
+  if (strengthScore === 5) {
+    passwordStrength = "Strong";
+    strengthColor = "text-success";
+  }
+
+  const passwordsMatch =
+    formData.confirmPassword.length > 0 &&
+    formData.password === formData.confirmPassword;
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: name === "phone"
-        ? value.replace(/\D/g, "").slice(0, 10)
-        : value
+      [name]:
+        name === "phone"
+          ? value.replace(/\D/g, "").slice(0, 10)
+          : value
     }));
 
     setError("");
@@ -45,12 +66,16 @@ function UserForm({ onSubmit, onCancel, loading }) {
       return;
     }
 
-    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(formData.email.trim())) {
+    if (
+      !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+        formData.email.trim()
+      )
+    ) {
       setError("Please enter a valid email address.");
       return;
     }
 
-    if (!isStrongPassword(formData.password)) {
+    if (strengthScore !== 5) {
       setError(
         "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character."
       );
@@ -63,7 +88,9 @@ function UserForm({ onSubmit, onCancel, loading }) {
     }
 
     if (!/^\d{10}$/.test(formData.phone)) {
-      setError("Phone number is required and must contain exactly 10 digits.");
+      setError(
+        "Phone number is required and must contain exactly 10 digits."
+      );
       return;
     }
 
@@ -84,11 +111,11 @@ function UserForm({ onSubmit, onCancel, loading }) {
   };
 
   return (
-        <div className="dashboard-panel shadow-lg p-4 p-md-5 mb-4">
-          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div className="dashboard-panel shadow-lg p-4 p-md-5 mb-4">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
           <h5 className="fw-semibold mb-1">Create New User</h5>
-          <p className="text-muted small mb-0">
+          <p className="text-muted mb-0">
             Enter the details to create a company account.
           </p>
         </div>
@@ -143,9 +170,12 @@ function UserForm({ onSubmit, onCancel, loading }) {
               autoComplete="new-password"
               required
             />
-            <small className="text-muted">
-              At least 8 characters, including uppercase, lowercase, number and special character.
-            </small>
+
+            {formData.password && (
+              <small className={`d-block mt-1 fw-semibold ${strengthColor}`}>
+                Password strength: {passwordStrength}
+              </small>
+            )}
           </div>
 
           <div className="col-12 col-md-6">
@@ -155,12 +185,30 @@ function UserForm({ onSubmit, onCancel, loading }) {
             <input
               type="password"
               name="confirmPassword"
-              className="form-control"
+              className={`form-control ${
+                formData.confirmPassword
+                  ? passwordsMatch
+                    ? "is-valid"
+                    : "is-invalid"
+                  : ""
+              }`}
               value={formData.confirmPassword}
               onChange={handleChange}
               autoComplete="new-password"
               required
             />
+
+            {formData.confirmPassword && (
+              <small
+                className={`d-block mt-1 ${
+                  passwordsMatch ? "text-success" : "text-danger"
+                }`}
+              >
+                {passwordsMatch
+                  ? "Passwords match."
+                  : "Passwords do not match."}
+              </small>
+            )}
           </div>
 
           <div className="col-12 col-md-6">

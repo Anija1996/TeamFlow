@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
@@ -224,19 +225,19 @@ function DashboardPage() {
                   <p>Your assigned tasks will appear here.</p>
                 </div>
               ) : (
-                <div className="dashboard-workload-list">
-                  {[
-                    { label: "To Do", value: taskCounts.todo },
-                    { label: "In Progress", value: taskCounts.inProgress },
-                    { label: "Completed", value: taskCounts.completed }
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="d-flex justify-content-between align-items-center border-bottom py-3"
+                <div className="dashboard-project-list">
+                  {tasks.slice(0, 4).map((task) => (
+                    <Link
+                      to={`/tasks/${task._id}`}
+                      className="dashboard-project-item"
+                      key={task._id}
                     >
-                      <span>{item.label}</span>
-                      <strong>{item.value}</strong>
-                    </div>
+                      <div>
+                        <strong>{task.title}</strong>
+                        <span>{task.status}</span>
+                      </div>
+                      <span className="dashboard-project-arrow">›</span>
+                    </Link>
                   ))}
                 </div>
               )}

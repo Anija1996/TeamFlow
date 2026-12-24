@@ -1,4 +1,3 @@
-
 function SearchBar({
   value,
   onChange,
@@ -12,24 +11,14 @@ function SearchBar({
         {label}
       </label>
 
-      <div className="input-group">
-        <input
-          id={id}
-          type="text"
-          className="form-control border-2"
-          placeholder={placeholder}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
-
-        <button
-          type="button"
-          className="btn btn-outline-secondary"
-          onClick={() => onChange("")}
-        >
-          Clear
-        </button>
-      </div>
+      <input
+        id={id}
+        type="text"
+        className="form-control border-2"
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </div>
   );
 }

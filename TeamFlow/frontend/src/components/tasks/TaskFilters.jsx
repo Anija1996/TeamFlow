@@ -1,4 +1,3 @@
-
 import SearchBar from "../common/SearchBar";
 
 function TaskFilters({
@@ -11,7 +10,7 @@ function TaskFilters({
 }) {
   return (
     <div className="row g-3 mb-4 align-items-end">
-      <div className="col-12 col-md-6">
+      <div className="col-12 col-md-4">
         <SearchBar
           id="taskSearch"
           label="Search Tasks"
@@ -55,7 +54,7 @@ function TaskFilters({
         </select>
       </div>
 
-      <div className="col-12">
+      <div className="col-12 col-md-2">
         <button
           type="button"
           className="btn btn-outline-secondary"
